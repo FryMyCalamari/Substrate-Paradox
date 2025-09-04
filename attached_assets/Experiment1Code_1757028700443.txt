@@ -1,0 +1,822 @@
+﻿Okay, this is an exciting challenge! Creating a full-fledged, production-ready system with GPU acceleration, WebAssembly, and a distributed backend is beyond the scope of a single response. However, I can provide you with substantial conceptual code snippets and outlines in various languages and frameworks that represent the core ideas from your vision and the image.
+My goal here is to give you a strong starting point and illustrate how different parts might connect, rather than a single runnable application. I'll focus on:
+1. Frontend (React/Three.js/Babylon.js conceptual structure): How to visualize the 2D grid and the spherical projection.
+2. Simulation Logic (Python/JAX for Lenia/Clusters): The mathematical core of the organisms.
+3. Backend (Node.js/WebSocket/SpacetimeDB conceptual): How the server might handle communication and data.
+Let's break it down into manageable parts.
+________________
+
+
+Part 1: Frontend - React, Three.js/Babylon.js for Visualization
+This section will focus on how you might structure your React components to display the 2D grid, the resource heatmaps, Lenia, Clusters, and the 3D spherical projection. We'll use a mix of conceptual React, and pseudo-code for the rendering logic.
+src/App.js (High-Level Structure)
+code Jsx
+downloadcontent_copy
+expand_less
+   import React, { useState, useEffect, useRef } from 'react';
+import io from 'socket.io-client';
+import Simulation2DView from './components/Simulation2DView';
+import Simulation3DView from './components/Simulation3DView';
+import ExperimentDashboard from './components/ExperimentDashboard';
+import './App.css'; // For basic styling
+
+
+const SOCKET_SERVER_URL = 'http://localhost:4000'; // Your WebSocket server
+
+
+function App() {
+    const [simulationState, setSimulationState] = useState(null);
+    const [viewMode, setViewMode] = useState('2D'); // '2D' or '3D'
+    const socketRef = useRef(null);
+
+
+    useEffect(() => {
+        // Initialize WebSocket connection
+        socketRef.current = io(SOCKET_SERVER_URL);
+
+
+        socketRef.current.on('connect', () => {
+            console.log('Connected to WebSocket server');
+            // Request initial state or start simulation
+            socketRef.current.emit('request_initial_state');
+        });
+
+
+        socketRef.current.on('simulation_update', (newState) => {
+            setSimulationState(newState);
+            // console.log('Received simulation update', newState);
+        });
+
+
+        socketRef.current.on('disconnect', () => {
+            console.log('Disconnected from WebSocket server');
+        });
+
+
+        // Cleanup on unmount
+        return () => {
+            socketRef.current.disconnect();
+        };
+    }, []);
+
+
+    const sendCommand = (command, payload) => {
+        if (socketRef.current) {
+            socketRef.current.emit('command', { type: command, payload });
+        }
+    };
+
+
+    if (!simulationState) {
+        return <div>Loading Simulation...</div>;
+    }
+
+
+    return (
+        <div className="App">
+            <header className="App-header">
+                <h1>Hybrid ALife Simulation</h1>
+                <nav>
+                    <button onClick={() => setViewMode('2D')} disabled={viewMode === '2D'}>2D View</button>
+                    <button onClick={() => setViewMode('3D')} disabled={viewMode === '3D'}>3D View</button>
+                </nav>
+            </header>
+
+
+            <main className="App-main">
+                <div className="simulation-container">
+                    {viewMode === '2D' ? (
+                        <Simulation2DView simulationState={simulationState} />
+                    ) : (
+                        <Simulation3DView simulationState={simulationState} />
+                    )}
+                </div>
+                <div className="dashboard-container">
+                    <ExperimentDashboard sendCommand={sendCommand} currentSettings={simulationState.settings} />
+                </div>
+            </main>
+        </div>
+    );
+}
+
+
+export default App;
+ 
+src/components/Simulation2DView.js (Conceptual Canvas/WebGL/WASM Rendering)
+This component would ideally delegate drawing to a highly optimized WebGL canvas or a WebAssembly module for performance. Here, I'll show a conceptual React structure that would call into such a module.
+code Jsx
+downloadcontent_copy
+expand_less
+IGNORE_WHEN_COPYING_START
+IGNORE_WHEN_COPYING_END
+   import React, { useRef, useEffect } from 'react';
+
+
+// Assume you have a WASM module or a custom WebGL renderer exposed
+// For example:
+// import { render2DSimulation } from '../wasm/simulation_renderer'; // Or a JS/WebGL wrapper
+
+
+const Simulation2DView = ({ simulationState }) => {
+    const canvasRef = useRef(null);
+    const cellSize = 10; // Pixels per grid cell
+    const environmentSize = simulationState.environment.gridSize; // e.g., 200
+
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+
+
+        // Set canvas dimensions
+        canvas.width = environmentSize * cellSize;
+        canvas.height = environmentSize * cellSize;
+
+
+        // In a real application, you would pass simulationState to your
+        // highly optimized rendering function (WASM/WebGL).
+        // For demonstration, let's use a conceptual 2D drawing context.
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+            console.error("2D canvas context not supported.");
+            return;
+        }
+
+
+        // --- Clear and Draw Background (Land/Water) ---
+        // This is a simplified representation. Actual rendering would involve
+        // drawing texture atlases or using shaders.
+        const drawEnvironment = (env) => {
+            env.grid.forEach((row, y) => {
+                row.forEach((cell, x) => {
+                    // Conceptual: Draw land vs water
+                    if (cell.type === 'land') {
+                        ctx.fillStyle = '#654321'; // Brown for land
+                    } else {
+                        ctx.fillStyle = '#006699'; // Blue for water
+                    }
+                    ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                });
+            });
+        };
+        drawEnvironment(simulationState.environment);
+
+
+
+
+        // --- Draw Resources (Heatmaps) ---
+        // This would be done with semi-transparent overlays or blending in WebGL.
+        const drawResources = (resources) => {
+            // R1 (e.g., green/yellow gradient)
+            resources.R1.forEach((row, y) => {
+                row.forEach((value, x) => {
+                    const alpha = value; // Max value 1, min 0
+                    ctx.fillStyle = `rgba(0, 255, 0, ${alpha * 0.4})`; // Greenish overlay
+                    ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                });
+            });
+            // R2 (e.g., purple/magenta gradient)
+            resources.R2.forEach((row, y) => {
+                row.forEach((value, x) => {
+                    const alpha = value;
+                    ctx.fillStyle = `rgba(128, 0, 128, ${alpha * 0.4})`; // Purplish overlay
+                    ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                });
+            });
+        };
+        drawResources(simulationState.resources);
+
+
+        // --- Draw Lenia Organisms ---
+        simulationState.leniaOrganisms.forEach(lenia => {
+            // Lenia are patterns, so you'd render their 'grid' state
+            // For simplicity, let's just draw their approximate bounding box center as a blob
+            ctx.beginPath();
+            ctx.arc(
+                lenia.position.x * cellSize + cellSize / 2,
+                lenia.position.y * cellSize + cellSize / 2,
+                lenia.radius * cellSize / 2, // Approximate size
+                0,
+                2 * Math.PI
+            );
+            ctx.fillStyle = `rgba(255, 255, 255, ${lenia.energy / 100})`; // White, opacity based on energy
+            ctx.fill();
+            ctx.strokeStyle = 'cyan';
+            ctx.stroke();
+        });
+
+
+        // --- Draw Clusters Organisms ---
+        simulationState.clustersOrganisms.forEach(cluster => {
+            // Draw particles
+            cluster.particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(
+                    p.x * cellSize + cellSize / 2,
+                    p.y * cellSize + cellSize / 2,
+                    3, // Particle radius
+                    0,
+                    2 * Math.PI
+                );
+                ctx.fillStyle = cluster.isLeader ? 'red' : 'orange'; // Leader or not
+                ctx.fill();
+            });
+
+
+            // Draw springs
+            cluster.springs.forEach(s => {
+                const p1 = cluster.particles[s.p1Index];
+                const p2 = cluster.particles[s.p2Index];
+                ctx.beginPath();
+                ctx.moveTo(p1.x * cellSize + cellSize / 2, p1.y * cellSize + cellSize / 2);
+                ctx.lineTo(p2.x * cellSize + cellSize / 2, p2.y * cellSize + cellSize / 2);
+                ctx.strokeStyle = 'rgba(255, 255, 0, 0.7)'; // Yellowish springs
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+        });
+
+
+        // If using WASM, call render2DSimulation(canvas, simulationState) here
+        // render2DSimulation(canvas, simulationState);
+
+
+    }, [simulationState, environmentSize, cellSize]); // Redraw when simulationState changes
+
+
+    return (
+        <div className="simulation-2d-view">
+            <canvas ref={canvasRef} style={{ border: '1px solid #333', background: '#0a0a0a' }} />
+            {/* Optional: Overlay UI elements */}
+            <div className="minimap-placeholder" style={{
+                position: 'absolute', top: '10px', right: '10px',
+                width: '100px', height: '100px', background: 'rgba(0,0,0,0.5)',
+                borderRadius: '5px', border: '1px solid #555'
+            }}>
+                {/* A smaller canvas or render target for the minimap */}
+            </div>
+        </div>
+    );
+};
+
+
+export default Simulation2DView;
+ 
+src/components/Simulation3DView.js (Conceptual Babylon.js/Three.js)
+This component would leverage a 3D library to project the 2D toroidal world onto a sphere.
+code Jsx
+downloadcontent_copy
+expand_less
+IGNORE_WHEN_COPYING_START
+IGNORE_WHEN_COPYING_END
+   import React, { useRef, useEffect } from 'react';
+import * as BABYLON from 'babylonjs'; // Or 'three' from 'three'
+
+
+const Simulation3DView = ({ simulationState }) => {
+    const reactCanvas = useRef(null);
+    const engine = useRef(null);
+    const scene = useRef(null);
+    const sphereMesh = useRef(null);
+    const material = useRef(null);
+
+
+    useEffect(() => {
+        const canvas = reactCanvas.current;
+        if (!canvas) return;
+
+
+        engine.current = new BABYLON.Engine(canvas, true);
+        scene.current = new BABYLON.Scene(engine.current);
+        scene.current.clearColor = new BABYLON.Color4(0.05, 0.05, 0.1, 1);
+
+
+        const camera = new BABYLON.ArcRotateCamera("camera", -Math.PI / 2, Math.PI / 2.5, 10, BABYLON.Vector3.Zero(), scene.current);
+        camera.attachControl(canvas, true);
+
+
+        const light = new BABYLON.HemisphericLight("light", new BABYLON.Vector3(0, 1, 0), scene.current);
+        light.intensity = 0.7;
+
+
+        // Create a spherical mesh to project the 2D world onto
+        sphereMesh.current = BABYLON.MeshBuilder.CreateSphere("sphere", { diameter: 5, segments: 64 }, scene.current);
+
+
+        // Custom Shader Material (conceptual)
+        // This is where the magic happens: mapping 2D grid data to a 3D sphere texture/material
+        material.current = new BABON.ShaderMaterial(
+            "sphereShader",
+            scene.current,
+            {
+                vertexSource: `
+                    // vertex shader code to project onto sphere
+                    attribute vec3 position;
+                    attribute vec2 uv; // uv coordinates for texture lookup
+                    uniform mat4 worldViewProjection;
+
+
+                    varying vec2 vUV;
+
+
+                    void main() {
+                        gl_Position = worldViewProjection * vec4(position, 1.0);
+                        vUV = uv;
+                    }
+                `,
+                fragmentSource: `
+                    // fragment shader code to sample 2D data
+                    precision highp float;
+
+
+                    varying vec2 vUV; // The 0-1 UV coordinate on the sphere
+                    uniform sampler2D u_environmentTexture; // Texture baked from 2D grid data
+                    uniform sampler2D u_leniaTexture;       // Lenia organism heatmap
+                    uniform sampler2D u_clustersTexture;    // Clusters organism positions
+                    uniform float u_time; // For animation, if needed
+
+
+                    void main() {
+                        // Map vUV to your 2D grid coordinate system if needed (equirectangular)
+                        vec2 gridCoords = vec2(vUV.x, 1.0 - vUV.y); // Adjust Y-axis if necessary
+
+
+                        vec4 envColor = texture2D(u_environmentTexture, gridCoords);
+                        vec4 leniaColor = texture2D(u_leniaTexture, gridCoords);
+                        vec4 clustersColor = texture2D(u_clustersTexture, gridCoords);
+
+
+                        // Simple blending for demonstration
+                        vec3 finalColor = envColor.rgb;
+                        finalColor = mix(finalColor, leniaColor.rgb, leniaColor.a);
+                        finalColor = mix(finalColor, clustersColor.rgb, clustersColor.a);
+
+
+                        gl_FragColor = vec4(finalColor, 1.0);
+                    }
+                `,
+            },
+            {
+                attributes: ["position", "uv"],
+                uniforms: ["worldViewProjection", "u_environmentTexture", "u_leniaTexture", "u_clustersTexture", "u_time"],
+                samplers: ["u_environmentTexture", "u_leniaTexture", "u_clustersTexture"]
+            }
+        );
+        sphereMesh.current.material = material.current;
+
+
+        engine.current.runRenderLoop(() => {
+            scene.current.render();
+        });
+
+
+        const resize = () => {
+            engine.current.resize();
+        };
+        window.addEventListener('resize', resize);
+
+
+        return () => {
+            window.removeEventListener('resize', resize);
+            if (engine.current) {
+                engine.current.dispose();
+            }
+        };
+    }, []);
+
+
+    // Effect to update textures when simulationState changes
+    useEffect(() => {
+        if (!material.current || !simulationState) return;
+
+
+        // --- Create Textures from Simulation State ---
+        // This is a crucial part: Convert your 2D grid data (environment, resources, organisms)
+        // into WebGL textures that can be sampled by the shader.
+        // This involves creating a JavaScript ImageData object or directly a GL texture.
+
+
+        const environmentGridSize = simulationState.environment.gridSize;
+        const envData = new Uint8Array(environmentGridSize * environmentGridSize * 4); // RGBA
+        const leniaData = new Uint8Array(environmentGridSize * environmentGridSize * 4);
+        const clustersData = new Uint8Array(environmentGridSize * environmentGridSize * 4);
+
+
+        // Populate envData (land/water, resource blend)
+        simulationState.environment.grid.forEach((row, y) => {
+            row.forEach((cell, x) => {
+                const i = (y * environmentGridSize + x) * 4;
+                // Simple color based on land/water and resource concentration
+                let r = 0, g = 0, b = 0;
+                if (cell.type === 'land') {
+                    r = 101; g = 67; b = 33; // Brown
+                } else {
+                    r = 0; g = 102; b = 153; // Blue
+                }
+
+
+                // Add resource color influence (blend as per your image)
+                const r1Val = simulationState.resources.R1[y][x];
+                const r2Val = simulationState.resources.R2[y][x];
+
+
+                r = Math.min(255, r + Math.floor(r2Val * 100)); // More red for R2 (purple)
+                g = Math.min(255, g + Math.floor(r1Val * 150)); // More green for R1 (cyan/green)
+                b = Math.min(255, b + Math.floor(r2Val * 150)); // More blue for R2 (purple)
+
+
+                envData[i + 0] = r;
+                envData[i + 1] = g;
+                envData[i + 2] = b;
+                envData[i + 3] = 255;
+            });
+        });
+
+
+        // Populate leniaData (e.g., white blobs with opacity)
+        // This would involve rendering Lenia patterns to an offscreen buffer or directly computing pixels
+        // For now, a simplified point render:
+        simulationState.leniaOrganisms.forEach(lenia => {
+            const x = Math.floor(lenia.position.x);
+            const y = Math.floor(lenia.position.y);
+            // Simulate a "glow" around lenia by affecting nearby pixels
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    const nx = (x + dx + environmentGridSize) % environmentGridSize;
+                    const ny = (y + dy + environmentGridSize) % environmentGridSize;
+                    const i = (ny * environmentGridSize + nx) * 4;
+                    leniaData[i + 0] = 255; // White
+                    leniaData[i + 1] = 255;
+                    leniaData[i + 2] = 255;
+                    leniaData[i + 3] = Math.min(255, Math.floor(lenia.energy * 2.5)); // Opacity based on energy
+                }
+            }
+        });
+
+
+        // Populate clustersData (e.g., orange/red dots with opacity)
+        simulationState.clustersOrganisms.forEach(cluster => {
+            cluster.particles.forEach(p => {
+                const x = Math.floor(p.x);
+                const y = Math.floor(p.y);
+                const i = (y * environmentGridSize + x) * 4;
+                clustersData[i + 0] = cluster.isLeader ? 255 : 255; // Red or Orange
+                clustersData[i + 1] = cluster.isLeader ? 0 : 165;
+                clustersData[i + 2] = cluster.isLeader ? 0 : 0;
+                clustersData[i + 3] = 255;
+            });
+        });
+
+
+
+
+        // Create Babylon.js Textures from Uint8Array
+        const envTexture = new BABYLON.RawTexture(envData, environmentGridSize, environmentGridSize,
+            BABYLON.Engine.TEXTUREFORMAT_RGBA, scene.current, false, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
+        const leniaTexture = new BABYLON.RawTexture(leniaData, environmentGridSize, environmentGridSize,
+            BABYLON.Engine.TEXTUREFORMAT_RGBA, scene.current, false, false, BABYLON.Texture.LINEAR_SAMPLINGMODE);
+        const clustersTexture = new BABYLON.RawTexture(clustersData, environmentGridSize, environmentGridSize,
+            BABYLON.Engine.TEXTUREFORMAT_RGBA, scene.current, false, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
+
+
+
+
+        material.current.setTexture("u_environmentTexture", envTexture);
+        material.current.setTexture("u_leniaTexture", leniaTexture);
+        material.current.setTexture("u_clustersTexture", clustersTexture);
+
+
+        // Dispose old textures if they exist to prevent memory leaks
+        return () => {
+            envTexture.dispose();
+            leniaTexture.dispose();
+            clustersTexture.dispose();
+        };
+
+
+    }, [simulationState]); // Only re-run when simulationState object itself changes
+
+
+    return (
+        <canvas ref={reactCanvas} style={{ width: '100%', height: '100%', outline: 'none' }} />
+    );
+};
+
+
+export default Simulation3DView;
+ 
+src/components/ExperimentDashboard.js (UI for Controls)
+code Jsx
+downloadcontent_copy
+expand_less
+IGNORE_WHEN_COPYING_START
+IGNORE_WHEN_COPYING_END
+   import React, { useState, useEffect } from 'react';
+
+
+const ExperimentDashboard = ({ sendCommand, currentSettings }) => {
+    const [foodAmount, setFoodAmount] = useState(currentSettings.foodAmount || 0.5);
+    const [waterAmount, setWaterAmount] = useState(currentSettings.waterAmount || 0.5);
+    const [startingLenia, setStartingLenia] = useState(currentSettings.startingLenia || 5);
+    const [startingClusters, setStartingClusters] = useState(currentSettings.startingClusters || 5);
+    const [foodDropInterval, setFoodDropInterval] = useState(currentSettings.foodDropInterval || 0); // 0 for manual
+    const [eatEachOther, setEatEachOther] = useState(currentSettings.eatEachOther || false);
+
+
+    useEffect(() => {
+        setFoodAmount(currentSettings.foodAmount);
+        setWaterAmount(currentSettings.waterAmount);
+        setStartingLenia(currentSettings.startingLenia);
+        setStartingClusters(currentSettings.startingClusters);
+        setFoodDropInterval(currentSettings.foodDropInterval);
+        setEatEachOther(currentSettings.eatEachOther);
+    }, [currentSettings]);
+
+
+    const handleApplySettings = () => {
+        sendCommand('update_settings', {
+            foodAmount,
+            waterAmount,
+            startingLenia,
+            startingClusters,
+            foodDropInterval,
+            eatEachOther,
+        });
+    };
+
+
+    const handleDropFoodManually = () => {
+        sendCommand('drop_food_manual');
+    };
+
+
+    const handleResetSimulation = () => {
+        if (window.confirm("Are you sure you want to reset the simulation? This cannot be undone.")) {
+            sendCommand('reset_simulation');
+        }
+    };
+
+
+    return (
+        <div className="experiment-dashboard">
+            <h2>Experiment Controls</h2>
+
+
+            <div className="control-group">
+                <label>Food Availability (R1): {foodAmount.toFixed(2)}</label>
+                <input
+                    type="range" min="0" max="1" step="0.01"
+                    value={foodAmount}
+                    onChange={(e) => setFoodAmount(parseFloat(e.target.value))}
+                />
+            </div>
+
+
+            <div className="control-group">
+                <label>Water Availability (R2): {waterAmount.toFixed(2)}</label>
+                <input
+                    type="range" min="0" max="1" step="0.01"
+                    value={waterAmount}
+                    onChange={(e) => setWaterAmount(parseFloat(e.target.value))}
+                />
+            </div>
+
+
+            <div className="control-group">
+                <label>Starting Lenia Organisms: {startingLenia}</label>
+                <input
+                    type="range" min="0" max="20" step="1"
+                    value={startingLenia}
+                    onChange={(e) => setStartingLenia(parseInt(e.target.value))}
+                />
+            </div>
+
+
+            <div className="control-group">
+                <label>Starting Clusters Organisms: {startingClusters}</label>
+                <input
+                    type="range" min="0" max="20" step="1"
+                    value={startingClusters}
+                    onChange={(e) => setStartingClusters(parseInt(e.target.value))}
+                />
+            </div>
+
+
+            <div className="control-group">
+                <label>Food Drop Interval (seconds, 0 for manual): {foodDropInterval}</label>
+                <input
+                    type="range" min="0" max="60" step="5"
+                    value={foodDropInterval}
+                    onChange={(e) => setFoodDropInterval(parseInt(e.target.value))}
+                />
+                <button onClick={handleDropFoodManually} disabled={foodDropInterval > 0}>Drop Food Now</button>
+            </div>
+
+
+            <div className="control-group checkbox-group">
+                <input
+                    type="checkbox"
+                    id="eatEachOther"
+                    checked={eatEachOther}
+                    onChange={(e) => setEatEachOther(e.target.checked)}
+                />
+                <label htmlFor="eatEachOther">Organisms can consume each other</label>
+            </div>
+
+
+            <button onClick={handleApplySettings} className="action-button">Apply Settings</button>
+            <button onClick={handleResetSimulation} className="action-button reset-button">Reset Simulation</button>
+
+
+            <h3>Real-time Metrics (Conceptual)</h3>
+            <p>Lenia Population: {currentSettings.leniaPopulation}</p>
+            <p>Clusters Population: {currentSettings.clustersPopulation}</p>
+            <p>Average Lenia Energy: {currentSettings.avgLeniaEnergy?.toFixed(2)}</p>
+            <p>Average Cluster Size: {currentSettings.avgClusterSize?.toFixed(2)}</p>
+            {/* Add more graphs/charts here */}
+        </div>
+    );
+};
+
+
+export default ExperimentDashboard;
+ 
+________________
+
+
+Part 2: Simulation Logic - Python with JAX (for GPU acceleration)
+This section outlines the core simulation logic for Lenia, Clusters, and the environment. JAX is an excellent choice for GPU acceleration due to its NumPy-like API and automatic differentiation/compilation (jit).
+simulation_worker/environment.py
+code Python
+downloadcontent_copy
+expand_less
+IGNORE_WHEN_COPYING_START
+IGNORE_WHEN_COPYING_END
+   import jax
+import jax.numpy as jnp
+from functools import partial
+
+
+# Define a simple Cell type
+class Cell:
+    def __init__(self, cell_type='land', resource_gen_rate=(0.0, 0.0)):
+        self.type = cell_type # 'land' or 'water'
+        self.resource_gen_rate = jnp.array(resource_gen_rate, dtype=jnp.float32) # (R1_rate, R2_rate)
+
+
+class Environment:
+    def __init__(self, grid_size=(200, 200), water_percentage=0.3, initial_resource_amount=(0.5, 0.5)):
+        self.grid_size = grid_size
+        self.width, self.height = grid_size
+        self.water_percentage = water_percentage
+
+
+        # Initialize environment grid (conceptual, in JAX you'd use arrays)
+        # For simplicity, let's create a placeholder 2D grid
+        self.grid = self._generate_terrain()
+
+
+        # Resources (R1, R2) as JAX arrays
+        self.resources = jnp.zeros((2, self.height, self.width), dtype=jnp.float32)
+        # Apply initial resource amounts
+        self.resources = self.resources.at[0].set(initial_resource_amount[0]) # R1
+        self.resources = self.resources.at[1].set(initial_resource_amount[1]) # R2
+
+
+        # Fluid dynamics parameters (simplified)
+        self.diffusion_rate = 0.01
+        self.advection_strength = 0.05 # For water cells
+
+
+        # Precompute resource generation locations and rates
+        self._resource_gen_mask_r1 = jnp.array([[cell.resource_gen_rate[0] for cell in row] for row in self.grid])
+        self._resource_gen_mask_r2 = jnp.array([[cell.resource_gen_rate[1] for cell in row] for row in self.grid])
+
+
+    def _generate_terrain(self):
+        # A simple procedural terrain generation
+        # In a real system, you might use Perlin noise or Voronoi diagrams.
+        grid_types = jnp.full(self.grid_size, 'land')
+        num_water_cells = int(self.width * self.height * self.water_percentage)
+
+
+        # Randomly place water patches
+        rng = jax.random.PRNGKey(0) # Use a fixed seed for reproducibility for now
+        water_indices = jax.random.choice(rng, self.width * self.height, (num_water_cells,), replace=False)
+        flat_grid_types = jnp.array([c.type for row in self.grid for c in row]) if isinstance(self.grid[0][0], Cell) else jnp.ravel(grid_types)
+        flat_grid_types = jax.ops.index_update(flat_grid_types, water_indices, 'water')
+        grid_types = flat_grid_types.reshape(self.grid_size)
+
+
+        # Convert to Cell objects (this part is not JAX-friendly directly, so keep as Python list for metadata)
+        # For JAX calculations, we will extract relevant arrays.
+        terrain_grid = []
+        for y in range(self.height):
+            row = []
+            for x in range(self.width):
+                cell_type = 'land'
+                if (x + y) % 5 == 0: # Simple pattern for initial water
+                    cell_type = 'water'
+
+
+                # Conceptual resource generation rates based on cell type
+                if cell_type == 'land':
+                    gen_rate = (0.01, 0.005) # Land generates R1 more
+                else: # water
+                    gen_rate = (0.005, 0.015) # Water generates R2 more
+                row.append(Cell(cell_type, gen_rate))
+            terrain_grid.append(row)
+        return terrain_grid
+
+
+
+
+    @partial(jax.jit, static_argnums=(0,))
+    def _update_resources_jax(self, resources_state, settings):
+        # Unpack resource arrays
+        r1, r2 = resources_state[0], resources_state[1]
+
+
+        # 1. Generation based on environment settings
+        r1_gen_rate_map = self._resource_gen_mask_r1 * settings['foodAmount']
+        r2_gen_rate_map = self._resource_gen_mask_r2 * settings['waterAmount']
+        r1 += r1_gen_rate_map
+        r2 += r2_gen_rate_map
+
+
+        # 2. Diffusion (simplified 2D convolution for all neighbors)
+        kernel = jnp.array([[0.125, 0.125, 0.125],
+                            [0.125, 0.0,   0.125],
+                            [0.125, 0.125, 0.125]]) # Average of neighbors
+
+
+        # Padding for wrap-around (toroidal)
+        r1_padded = jnp.pad(r1, 1, mode='wrap')
+        r2_padded = jnp.pad(r2, 1, mode='wrap')
+
+
+        # Apply convolution - this is a conceptual way to do it.
+        # JAX's `jax.scipy.signal.convolve` might be used for efficiency.
+        # For a true diffusion, you'd use a Laplacian operator.
+        diffused_r1 = jax.scipy.signal.convolve(r1_padded, kernel, mode='valid') * self.diffusion_rate + r1 * (1.0 - self.diffusion_rate)
+        diffused_r2 = jax.scipy.signal.convolve(r2_padded, kernel, mode='valid') * self.diffusion_rate + r2 * (1.0 - self.diffusion_rate)
+
+
+        # 3. Clamp resource values
+        r1 = jnp.clip(diffused_r1, 0.0, 1.0) # Resources max out at 1.0
+        r2 = jnp.clip(diffused_r2, 0.0, 1.0)
+
+
+        # Advection (fluid flow) would be significantly more complex and depend on water velocity fields.
+        # This is a placeholder that assumes a basic, non-physical "drift" for water cells.
+        # For actual fluid dynamics, consider a Lattice Boltzmann Method or Navier-Stokes approximation.
+        # Here, we'll just show the concept of advection influencing resource movement.
+        # For this example, let's skip a full advection model to keep it focused.
+
+
+        return jnp.stack([r1, r2])
+
+
+    def update(self, settings):
+        self.resources = self._update_resources_jax(self.resources, settings)
+
+
+    def consume_resource(self, position, resource_index, amount):
+        x, y = int(position[0]), int(position[1])
+        x = x % self.width
+        y = y % self.height
+        # Atomically subtract resource (JAX's `at` for updates)
+        self.resources = self.resources.at[resource_index, y, x].set(
+            jnp.maximum(0.0, self.resources[resource_index, y, x] - amount)
+        )
+        return amount # Return actual amount consumed
+ 
+simulation_worker/lenia.py (Adapted from common Lenia implementations)
+code Python
+downloadcontent_copy
+expand_less
+IGNORE_WHEN_COPYING_START
+IGNORE_WHEN_COPYING_END
+   import jax
+import jax.numpy as jnp
+from jax.scipy.signal import convolve
+from functools import partial
+
+
+# A single Lenia organism's state and parameters
+class Lenia:
+    def __init__(self, key, position, genome):
+        self.id = str(jax.random.uuid(key)) # Unique ID
+        self.position = jnp.array(position, dtype=jnp.float32) # Center of the Lenia
+        self.genome = genome # Dict of Lenia parameters (K_radius, K_peaks, G_mean, G_width)
+        self.grid = jnp.zeros((32, 32), dtype=jnp.float32) # Sub-grid for Lenia's pattern
+        self.energy = 100.0
+        self.age = 0
+        self.epigenome = jnp.array([0.0] * len(genome), dtype=jnp.float32) # Epigenetic markers
+
+
+    @staticmethod
+    @partial(jax.jit, static_argnums=(0,))
+    def _apply_growth_function(grid, growth_params):
+        # G_mean, G_width (mu, sigma)
+        mu, sigma = growth_params['G
