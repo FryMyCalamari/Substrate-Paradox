@@ -76,8 +76,8 @@ export class RealLenia {
   public update(deltaTime: number, worldSize: { width: number; height: number }): void {
     this.age += deltaTime;
     
-    // Update field using Lenia rules
-    this.updateLeniaField(deltaTime);
+    // Update field using Lenia rules - MUCH FASTER
+    this.updateLeniaField(deltaTime * 10); // 10x faster Lenia evolution
     
     // Move based on pattern asymmetry (like real Lenia organisms)
     this.updateMovement(deltaTime, worldSize);
@@ -168,8 +168,8 @@ export class RealLenia {
       momentumX /= totalMass;
       momentumY /= totalMass;
       
-      // Move based on pattern asymmetry (Lenia organisms naturally locomote)
-      const speed = 0.5 * dt;
+      // Move based on pattern asymmetry (Lenia organisms naturally locomote) - MUCH FASTER
+      const speed = 10.0 * dt; // 20x faster movement
       this.position.x += momentumX * speed;
       this.position.y += momentumY * speed;
       

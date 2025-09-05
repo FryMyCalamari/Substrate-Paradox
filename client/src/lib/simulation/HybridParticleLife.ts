@@ -148,7 +148,7 @@ export class HybridParticleLife {
       
       // Apply environmental gravity modifications with stronger effect
       const gravityMultiplier = isInWater ? 1.5 : 0.8;
-      fy += this.settings.gravity * gravityMultiplier * 50; // Much stronger gravity effect
+      fy += this.settings.gravity * gravityMultiplier * 100; // Much stronger gravity effect
       
       // 3. LENIA ORGANISM INTERACTIONS (as requested - viscous barriers)
       let insideLenia = false;

@@ -97,7 +97,7 @@ const NewSimulationCanvas: React.FC = () => {
       }
     }
     
-    // Draw Lenia organisms as real cellular automata patterns
+    // Draw Lenia organisms with smooth, organic rendering
     const leniaOrganisms = particleLife.getLeniaOrganisms();
     for (const lenia of leniaOrganisms) {
       const centerX = lenia.position.x;
@@ -106,24 +106,52 @@ const NewSimulationCanvas: React.FC = () => {
       const fieldSize = fieldData.size;
       const field = fieldData.data;
       
-      // Draw actual Lenia cellular pattern
-      const cellSize = 2; // Size of each cell in pixels
+      // Draw with smooth gradients and multiple colors for organic look
+      const cellSize = 3; // Slightly larger for smoother appearance
       const startX = centerX - (fieldSize * cellSize) / 2;
       const startY = centerY - (fieldSize * cellSize) / 2;
       
       for (let y = 0; y < fieldSize; y++) {
         for (let x = 0; x < fieldSize; x++) {
           const intensity = field[y * fieldSize + x];
-          if (intensity > 0.1) { // Only draw significant cells
-            // Use intensity to determine color
-            const alpha = intensity;
-            ctx.fillStyle = `rgba(0, 255, 255, ${alpha})`; // Cyan with varying transparency
-            ctx.fillRect(
-              startX + x * cellSize, 
-              startY + y * cellSize, 
-              cellSize, 
-              cellSize
+          if (intensity > 0.05) { // Lower threshold for more detail
+            // Multi-color gradient based on intensity and position
+            const distFromCenter = Math.sqrt((x - fieldSize/2)**2 + (y - fieldSize/2)**2) / (fieldSize/2);
+            
+            // Create rainbow-like colors based on intensity and distance
+            const hue = (intensity * 360 + distFromCenter * 180) % 360;
+            const saturation = Math.min(100, intensity * 150);
+            const lightness = Math.min(80, 30 + intensity * 60);
+            const alpha = Math.min(0.8, intensity * 2);
+            
+            ctx.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${alpha})`;
+            
+            // Draw smooth circles instead of squares
+            ctx.beginPath();
+            ctx.arc(
+              startX + x * cellSize + cellSize/2, 
+              startY + y * cellSize + cellSize/2, 
+              cellSize * 0.8, // Slightly smaller radius for smoother overlap
+              0, 
+              2 * Math.PI
             );
+            ctx.fill();
+            
+            // Add glow effect for high intensity cells
+            if (intensity > 0.7) {
+              ctx.shadowColor = `hsla(${hue}, ${saturation}%, ${lightness}%, 0.6)`;
+              ctx.shadowBlur = cellSize * 2;
+              ctx.beginPath();
+              ctx.arc(
+                startX + x * cellSize + cellSize/2, 
+                startY + y * cellSize + cellSize/2, 
+                cellSize * 0.4, 
+                0, 
+                2 * Math.PI
+              );
+              ctx.fill();
+              ctx.shadowBlur = 0; // Reset shadow
+            }
           }
         }
       }
