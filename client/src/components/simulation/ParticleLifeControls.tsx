@@ -121,15 +121,44 @@ export const ParticleLifeControls: React.FC = () => {
           </div>
         </div>
 
-        {/* Particle-Life Settings */}
+        {/* Environmental Settings */}
         <div className="space-y-3 border-t border-gray-600 pt-3">
-          <Label className="text-sm font-bold text-gray-100">Particle Physics</Label>
+          <Label className="text-sm font-bold text-gray-100">Environment</Label>
           
           <div>
-            <Label className="text-gray-200 font-medium">Interaction Radius: 80</Label>
-            <div className="text-xs text-gray-400 mt-1">
-              Fixed radius for all colors (original particle-life)
-            </div>
+            <Label className="text-gray-200 font-medium">Land/Water Ratio: {settings.landWaterRatio?.toFixed(2) || '0.30'}</Label>
+            <Slider
+              value={[settings.landWaterRatio || 0.3]}
+              onValueChange={(value) => updateSettings({ landWaterRatio: value[0] })}
+              min={0.1}
+              max={0.9}
+              step={0.05}
+              className="mt-2 slider-white"
+            />
+          </div>
+
+          <div>
+            <Label className="text-gray-200 font-medium">Lenia Population: {settings.leniaPopulation || 3}</Label>
+            <Slider
+              value={[settings.leniaPopulation || 3]}
+              onValueChange={(value) => updateSettings({ leniaPopulation: value[0] })}
+              min={0}
+              max={8}
+              step={1}
+              className="mt-2 slider-white"
+            />
+          </div>
+
+          <div>
+            <Label className="text-gray-200 font-medium">Lenia Viscosity: {settings.leniaViscosity?.toFixed(2) || '0.10'}</Label>
+            <Slider
+              value={[settings.leniaViscosity || 0.1]}
+              onValueChange={(value) => updateSettings({ leniaViscosity: value[0] })}
+              min={0.01}
+              max={0.5}
+              step={0.01}
+              className="mt-2 slider-white"
+            />
           </div>
         </div>
 
@@ -155,10 +184,11 @@ export const ParticleLifeControls: React.FC = () => {
 
         {/* Instructions */}
         <div className="text-xs text-gray-300 space-y-1 border-t border-gray-600 pt-3">
-          <div className="mb-2 text-xs font-bold text-gray-100">Pure Particle Life:</div>
-          <p>• Particles attract/repel based on color rules</p>
-          <p>• Random rules generate complex behaviors</p>
-          <p>• Different colors = different species</p>
+          <div className="mb-2 text-xs font-bold text-gray-100">Hybrid Artificial Life:</div>
+          <p>• Brown areas = Land (less gravity)</p>
+          <p>• Blue areas = Water (more gravity)</p>
+          <p>• Cyan blobs = Lenia organisms (viscous barriers)</p>
+          <p>• Particles can be trapped in Lenia!</p>
           
           <div className="mt-3 text-xs font-bold text-gray-100">Controls:</div>
           <p><strong className="text-white">Click:</strong> Attract particles</p>
