@@ -97,7 +97,7 @@ const NewSimulationCanvas: React.FC = () => {
       }
     }
     
-    // Draw Lenia organisms with smooth, organic rendering
+    // Draw Lenia organisms as completely smooth organic blobs - NO GRID LINES
     const leniaOrganisms = particleLife.getLeniaOrganisms();
     for (const lenia of leniaOrganisms) {
       const centerX = lenia.position.x;
@@ -106,55 +106,58 @@ const NewSimulationCanvas: React.FC = () => {
       const fieldSize = fieldData.size;
       const field = fieldData.data;
       
-      // Draw with smooth gradients and multiple colors for organic look
-      const cellSize = 3; // Slightly larger for smoother appearance
-      const startX = centerX - (fieldSize * cellSize) / 2;
-      const startY = centerY - (fieldSize * cellSize) / 2;
+      // Create smooth metaball-like rendering with gradients
+      ctx.save();
       
-      for (let y = 0; y < fieldSize; y++) {
-        for (let x = 0; x < fieldSize; x++) {
-          const intensity = field[y * fieldSize + x];
-          if (intensity > 0.05) { // Lower threshold for more detail
-            // Multi-color gradient based on intensity and position
-            const distFromCenter = Math.sqrt((x - fieldSize/2)**2 + (y - fieldSize/2)**2) / (fieldSize/2);
-            
-            // Create rainbow-like colors based on intensity and distance
-            const hue = (intensity * 360 + distFromCenter * 180) % 360;
-            const saturation = Math.min(100, intensity * 150);
-            const lightness = Math.min(80, 30 + intensity * 60);
-            const alpha = Math.min(0.8, intensity * 2);
-            
-            ctx.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${alpha})`;
-            
-            // Draw smooth circles instead of squares
-            ctx.beginPath();
-            ctx.arc(
-              startX + x * cellSize + cellSize/2, 
-              startY + y * cellSize + cellSize/2, 
-              cellSize * 0.8, // Slightly smaller radius for smoother overlap
-              0, 
-              2 * Math.PI
-            );
-            ctx.fill();
-            
-            // Add glow effect for high intensity cells
-            if (intensity > 0.7) {
-              ctx.shadowColor = `hsla(${hue}, ${saturation}%, ${lightness}%, 0.6)`;
-              ctx.shadowBlur = cellSize * 2;
-              ctx.beginPath();
-              ctx.arc(
-                startX + x * cellSize + cellSize/2, 
-                startY + y * cellSize + cellSize/2, 
-                cellSize * 0.4, 
-                0, 
-                2 * Math.PI
-              );
-              ctx.fill();
-              ctx.shadowBlur = 0; // Reset shadow
-            }
+      // Create radial gradients for smooth organic appearance
+      const maxRadius = fieldSize * 2;
+      for (let pass = 0; pass < 3; pass++) { // Multiple passes for smooth blending
+        const passRadius = maxRadius * (1 - pass * 0.3);
+        const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, passRadius);
+        
+        // Sample field at strategic points for smooth interpolation
+        const samples = 16; // Circular sampling
+        let avgIntensity = 0;
+        let maxIntensity = 0;
+        
+        for (let i = 0; i < samples; i++) {
+          const angle = (i / samples) * 2 * Math.PI;
+          const sampleRadius = passRadius * 0.3;
+          const sampleX = Math.floor((centerX + Math.cos(angle) * sampleRadius - centerX) + fieldSize/2);
+          const sampleY = Math.floor((centerY + Math.sin(angle) * sampleRadius - centerY) + fieldSize/2);
+          
+          if (sampleX >= 0 && sampleX < fieldSize && sampleY >= 0 && sampleY < fieldSize) {
+            const intensity = field[sampleY * fieldSize + sampleX];
+            avgIntensity += intensity;
+            maxIntensity = Math.max(maxIntensity, intensity);
           }
         }
+        avgIntensity /= samples;
+        
+        if (avgIntensity > 0.02) {
+          // Create flowing rainbow colors based on age and intensity
+          const timeHue = (lenia.age * 50) % 360;
+          const hue = (timeHue + avgIntensity * 120) % 360;
+          const saturation = Math.min(90, 40 + avgIntensity * 80);
+          const lightness = Math.min(70, 30 + avgIntensity * 60);
+          
+          // Multiple color stops for smooth organic gradient
+          gradient.addColorStop(0, `hsla(${hue}, ${saturation}%, ${lightness}%, ${maxIntensity * 0.8})`);
+          gradient.addColorStop(0.3, `hsla(${(hue + 60) % 360}, ${saturation * 0.8}%, ${lightness * 0.9}%, ${avgIntensity * 0.6})`);
+          gradient.addColorStop(0.7, `hsla(${(hue + 120) % 360}, ${saturation * 0.6}%, ${lightness * 0.8}%, ${avgIntensity * 0.3})`);
+          gradient.addColorStop(1, `hsla(${(hue + 180) % 360}, ${saturation * 0.4}%, ${lightness * 0.7}%, 0)`);
+          
+          ctx.fillStyle = gradient;
+          ctx.globalCompositeOperation = pass === 0 ? 'source-over' : 'screen';
+          
+          // Draw smooth circle - no squares!
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, passRadius, 0, 2 * Math.PI);
+          ctx.fill();
+        }
       }
+      
+      ctx.restore();
     }
 
     // Draw particles/atoms as circles with particle-life physics

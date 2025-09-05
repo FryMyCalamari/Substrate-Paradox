@@ -20,9 +20,9 @@ interface ParticleLifeState {
 }
 
 const defaultSettings: HybridParticleLifeSettings = {
-  atomsPerColor: 200,
-  numColors: 4,
-  timeScale: 5.0, // Much faster simulation
+  atomsPerColor: 400, // WAY more particles for cell formations like real particle-life
+  numColors: 6, // More colors for complex interactions
+  timeScale: 2.0, // Balanced speed for complex formations
   viscosity: 0.95, // Less viscous for faster movement
   gravity: 0.0,
   wallRepel: 40,
