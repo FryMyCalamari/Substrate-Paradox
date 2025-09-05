@@ -49,29 +49,95 @@ export class Environment {
       }
     }
     
-    // Generate water patches using simple noise-like approach
-    const numWaterPatches = Math.floor(this.width * this.height * this.waterPercentage / 100);
+    // Generate fewer but larger water bodies for more natural ponds
+    const numWaterBodies = Math.floor(this.width * this.height * this.waterPercentage / 400); // Fewer centers
     
-    for (let i = 0; i < numWaterPatches; i++) {
+    for (let i = 0; i < numWaterBodies; i++) {
       const centerX = Math.floor(Math.random() * this.width);
       const centerY = Math.floor(Math.random() * this.height);
-      const radius = Math.floor(randomInRange(3, 8));
+      const baseRadius = randomInRange(15, 30); // Much larger base radius
       
-      // Create circular water patches
-      for (let dy = -radius; dy <= radius; dy++) {
-        for (let dx = -radius; dx <= radius; dx++) {
-          const x = Math.floor((centerX + dx + this.width) % this.width);
-          const y = Math.floor((centerY + dy + this.height) % this.height);
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          
-          if (dist <= radius && Math.random() < 0.7) {
-            this.grid[y][x].type = 'water';
+      // Create irregular water bodies using multiple overlapping circles
+      const numSubCircles = Math.floor(randomInRange(3, 8));
+      for (let j = 0; j < numSubCircles; j++) {
+        const offsetX = randomInRange(-baseRadius * 0.5, baseRadius * 0.5);
+        const offsetY = randomInRange(-baseRadius * 0.5, baseRadius * 0.5);
+        const subRadius = baseRadius * randomInRange(0.6, 1.2);
+        
+        const subCenterX = centerX + offsetX;
+        const subCenterY = centerY + offsetY;
+        
+        // Fill the sub-circle
+        for (let dy = -subRadius; dy <= subRadius; dy++) {
+          for (let dx = -subRadius; dx <= subRadius; dx++) {
+            const x = Math.floor((subCenterX + dx + this.width) % this.width);
+            const y = Math.floor((subCenterY + dy + this.height) % this.height);
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            
+            // Use a more organic shape with noise
+            const noise = Math.sin(x * 0.1) * Math.cos(y * 0.1) * 3;
+            const effectiveRadius = subRadius + noise;
+            
+            if (dist <= effectiveRadius && Math.random() < 0.9) { // Higher probability for solid water bodies
+              this.grid[y][x].type = 'water';
+            }
           }
         }
       }
     }
     
-    // Set generation rates based on terrain type
+    // Post-process to smooth water edges and create more natural shapes
+    this.smoothWaterBodies();
+  }
+
+  private smoothWaterBodies(): void {
+    // Apply cellular automata-like smoothing to create more natural water shapes
+    const newGrid: Cell[][] = [];
+    for (let y = 0; y < this.height; y++) {
+      newGrid[y] = [];
+      for (let x = 0; x < this.width; x++) {
+        newGrid[y][x] = { ...this.grid[y][x] };
+      }
+    }
+
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        let waterNeighbors = 0;
+        let totalNeighbors = 0;
+
+        // Check 3x3 neighborhood
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = (x + dx + this.width) % this.width;
+            const ny = (y + dy + this.height) % this.height;
+            
+            if (this.grid[ny][nx].type === 'water') {
+              waterNeighbors++;
+            }
+            totalNeighbors++;
+          }
+        }
+
+        // Apply smoothing rules
+        if (this.grid[y][x].type === 'water') {
+          // Water stays water if it has enough water neighbors
+          if (waterNeighbors < 4) {
+            newGrid[y][x].type = 'land';
+          }
+        } else {
+          // Land becomes water if it has many water neighbors
+          if (waterNeighbors > 6) {
+            newGrid[y][x].type = 'water';
+          }
+        }
+      }
+    }
+
+    this.grid = newGrid;
+  }
+
+  private initializeResources(): void {
+    // Set generation rates and initialize resources based on terrain type
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
         const cell = this.grid[y][x];
@@ -84,15 +150,8 @@ export class Environment {
           cell.generationRate.R1 = randomInRange(0.002, 0.005);
           cell.generationRate.R2 = randomInRange(0.010, 0.020);
         }
-      }
-    }
-  }
-
-  private initializeResources(): void {
-    // Initialize with some base resource levels
-    for (let y = 0; y < this.height; y++) {
-      for (let x = 0; x < this.width; x++) {
-        const cell = this.grid[y][x];
+        
+        // Initialize with some base resource levels
         cell.resources.R1 = randomInRange(0.1, 0.3);
         cell.resources.R2 = randomInRange(0.1, 0.3);
       }
