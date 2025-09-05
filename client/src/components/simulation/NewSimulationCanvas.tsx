@@ -44,7 +44,64 @@ const NewSimulationCanvas: React.FC = () => {
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, width, height);
 
-    // Draw atoms with maximum performance
+    // Draw environment first (terrain)
+    const environment = particleLife.getEnvironment();
+    const terrainData = new ImageData(width, height);
+    
+    for (let y = 0; y < height; y += 4) { // Sample every 4 pixels for performance
+      for (let x = 0; x < width; x += 4) {
+        const cell = environment.getCell(x, y);
+        const isLand = cell.type === 'land';
+        
+        // Fill 4x4 block
+        for (let dy = 0; dy < 4 && y + dy < height; dy++) {
+          for (let dx = 0; dx < 4 && x + dx < width; dx++) {
+            const i = ((y + dy) * width + (x + dx)) * 4;
+            if (isLand) {
+              terrainData.data[i] = 40;     // R - brown land
+              terrainData.data[i + 1] = 30; // G
+              terrainData.data[i + 2] = 15; // B
+            } else {
+              terrainData.data[i] = 0;      // R - dark blue water
+              terrainData.data[i + 1] = 20; // G
+              terrainData.data[i + 2] = 60; // B
+            }
+            terrainData.data[i + 3] = 255; // Alpha
+          }
+        }
+      }
+    }
+    ctx.putImageData(terrainData, 0, 0);
+    
+    // Draw Lenia organisms as semi-transparent cellular patterns
+    const leniaOrganisms = particleLife.getLeniaOrganisms();
+    for (const lenia of leniaOrganisms) {
+      const centerX = lenia.position.x;
+      const centerY = lenia.position.y;
+      const radius = lenia.radius;
+      
+      // Draw as a translucent cellular blob
+      ctx.globalAlpha = 0.4;
+      ctx.fillStyle = '#00ffff'; // Cyan for Lenia
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+      ctx.fill();
+      
+      // Draw cellular pattern details
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * 2 * Math.PI;
+        const x = centerX + Math.cos(angle) * radius * 0.6;
+        const y = centerY + Math.sin(angle) * radius * 0.6;
+        ctx.beginPath();
+        ctx.arc(x, y, radius * 0.2, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1.0; // Reset alpha
+    }
+
+    // Draw particles/atoms with maximum performance
     const atoms = particleLife.getAtoms();
     const colors = particleLife.getColors();
     

@@ -29,6 +29,11 @@ const defaultSettings: ParticleLifeSettings = {
   atomRadius: 2,
   rules: [], // Will be generated
   radii: [], // Will be generated
+  // Environmental settings
+  landWaterRatio: 0.3,
+  terrainViscosity: 0.2,
+  leniaPopulation: 3,
+  leniaViscosity: 0.1, // Very viscous inside Lenia (0.1 = 10x slower)
 };
 
 export const useParticleLife = create<ParticleLifeState>((set, get) => ({

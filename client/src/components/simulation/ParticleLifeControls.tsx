@@ -112,6 +112,47 @@ export const ParticleLifeControls: React.FC = () => {
           </div>
         </div>
 
+        {/* Environmental Settings */}
+        <div className="space-y-3">
+          <Label className="text-sm font-medium">Environment</Label>
+          
+          <div>
+            <Label>Land/Water Ratio: {settings.landWaterRatio.toFixed(2)}</Label>
+            <Slider
+              value={[settings.landWaterRatio]}
+              onValueChange={(value) => updateSettings({ landWaterRatio: value[0] })}
+              min={0.1}
+              max={0.9}
+              step={0.05}
+              className="mt-2"
+            />
+          </div>
+
+          <div>
+            <Label>Lenia Population: {settings.leniaPopulation}</Label>
+            <Slider
+              value={[settings.leniaPopulation]}
+              onValueChange={(value) => updateSettings({ leniaPopulation: value[0] })}
+              min={0}
+              max={10}
+              step={1}
+              className="mt-2"
+            />
+          </div>
+
+          <div>
+            <Label>Lenia Viscosity: {settings.leniaViscosity.toFixed(2)}</Label>
+            <Slider
+              value={[settings.leniaViscosity]}
+              onValueChange={(value) => updateSettings({ leniaViscosity: value[0] })}
+              min={0.01}
+              max={0.5}
+              step={0.01}
+              className="mt-2"
+            />
+          </div>
+        </div>
+
         {/* Color Rules Matrix */}
         <div className="space-y-2">
           <Label className="text-sm font-medium">Attraction/Repulsion Rules</Label>
@@ -134,6 +175,13 @@ export const ParticleLifeControls: React.FC = () => {
 
         {/* Instructions */}
         <div className="text-xs text-muted-foreground space-y-1">
+          <div className="mb-2 text-xs font-medium">Environment Features:</div>
+          <p>• Brown areas = Land (less gravity)</p>
+          <p>• Blue areas = Water (more gravity)</p>
+          <p>• Cyan blobs = Lenia organisms</p>
+          <p>• Particles get trapped in Lenia!</p>
+          
+          <div className="mt-3 text-xs font-medium">Controls:</div>
           <p><strong>Click:</strong> Attract particles</p>
           <p><strong>Shift+Click:</strong> Repel particles</p>
           <p><strong>R key:</strong> Random rules</p>
