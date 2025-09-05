@@ -70,12 +70,13 @@ function App() {
           <ControlPanel />
         </div>
 
-        {/* Statistics - Right Panel */}
+        {/* Statistics - Right Side Vertical Panel */}
         <div style={{
           position: 'absolute',
           top: '20px',
           right: '20px',
-          maxWidth: 'calc(100% - 380px)', // Leave space for control panel (320px) + margins
+          bottom: '20px',
+          width: '200px',
           pointerEvents: 'auto'
         }}>
           <Statistics />
