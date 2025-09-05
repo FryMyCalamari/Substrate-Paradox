@@ -180,15 +180,13 @@ const SimulationCanvas: React.FC = () => {
       shaderMaterial.uniforms.uTime.value = time;
     }
     
-    // Update textures every few frames for performance
-    if (Math.floor(time * 30) % 2 === 0) {
-      const { envTexture, orgTexture } = createDataTextures();
-      
-      // Update shader uniforms
-      if (shaderMaterial && shaderMaterial.uniforms) {
-        shaderMaterial.uniforms.uEnvironmentTexture.value = envTexture;
-        shaderMaterial.uniforms.uOrganismTexture.value = orgTexture;
-      }
+    // Update textures for smooth continuous motion
+    const { envTexture, orgTexture } = createDataTextures();
+    
+    // Update shader uniforms
+    if (shaderMaterial && shaderMaterial.uniforms) {
+      shaderMaterial.uniforms.uEnvironmentTexture.value = envTexture;
+      shaderMaterial.uniforms.uOrganismTexture.value = orgTexture;
     }
   });
 
