@@ -46,7 +46,7 @@ const defaultSettings: SimulationSettings = {
   mutationRate: 0.01,
   enableCompetition: true,
   enableReproduction: true,
-  simulationSpeed: 1.0
+  simulationSpeed: 0.5
 };
 
 export const useSimulation = create<SimulationState>((set, get) => ({
@@ -108,14 +108,11 @@ export const useSimulation = create<SimulationState>((set, get) => ({
     
     if (!core || !isRunning) return;
 
-    // Apply speed multiplier
-    const adjustedDeltaTime = deltaTime * settings.simulationSpeed;
-
-    // Update simulation core
-    core.update(adjustedDeltaTime, settings);
+    // Update simulation core with raw delta time (speed adjustment already applied in Canvas)
+    core.update(deltaTime, settings);
     
     set(state => ({
-      simulationTime: state.simulationTime + adjustedDeltaTime,
+      simulationTime: state.simulationTime + deltaTime,
       leniaOrganisms: [...core.leniaOrganisms],
       particleOrganisms: [...core.particleOrganisms],
       environment: core.environment

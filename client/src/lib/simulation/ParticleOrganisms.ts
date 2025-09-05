@@ -49,7 +49,7 @@ export class ParticleOrganism {
       cohesionRadius: genome?.cohesionRadius ?? randomInRange(15, 25),
       separationRadius: genome?.separationRadius ?? randomInRange(5, 10),
       alignmentRadius: genome?.alignmentRadius ?? randomInRange(10, 20),
-      maxSpeed: genome?.maxSpeed ?? randomInRange(30, 60),
+      maxSpeed: genome?.maxSpeed ?? randomInRange(12, 20),
       feedingEfficiency: genome?.feedingEfficiency ?? randomInRange(0.7, 1.3)
     };
     
@@ -71,8 +71,8 @@ export class ParticleOrganism {
       this.particles.push({
         x,
         y,
-        vx: randomInRange(-10, 10),
-        vy: randomInRange(-10, 10),
+        vx: randomInRange(-3, 3),
+        vy: randomInRange(-3, 3),
         mass: randomInRange(0.8, 1.2)
       });
     }

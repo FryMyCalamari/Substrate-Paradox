@@ -179,7 +179,7 @@ export class LeniaOrganism {
     // Normalize and apply movement
     const magnitude = Math.sqrt(dirX * dirX + dirY * dirY);
     if (magnitude > 0) {
-      const speed = 20 * deltaTime; // Movement speed
+      const speed = 8 * deltaTime; // Movement speed (reduced for smoother motion)
       this.position.x += (dirX / magnitude) * speed;
       this.position.y += (dirY / magnitude) * speed;
       
