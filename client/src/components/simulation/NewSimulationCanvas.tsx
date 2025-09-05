@@ -23,6 +23,29 @@ const NewSimulationCanvas: React.FC = () => {
   }, [initialize]);
 
   // Animation loop with high performance
+  // Helper function for smooth field sampling  
+  const sampleFieldSmooth = useCallback((field: Float32Array, x: number, y: number, fieldSize: number): number => {
+    if (x < 0 || y < 0 || x >= fieldSize || y >= fieldSize) return 0;
+    
+    const x1 = Math.floor(x);
+    const y1 = Math.floor(y);
+    const x2 = Math.min(fieldSize - 1, x1 + 1);
+    const y2 = Math.min(fieldSize - 1, y1 + 1);
+    
+    const fx = x - x1;
+    const fy = y - y1;
+    
+    const v11 = field[y1 * fieldSize + x1] || 0;
+    const v21 = field[y1 * fieldSize + x2] || 0;
+    const v12 = field[y2 * fieldSize + x1] || 0;
+    const v22 = field[y2 * fieldSize + x2] || 0;
+    
+    // Bilinear interpolation for smooth values
+    const v1 = v11 * (1 - fx) + v21 * fx;
+    const v2 = v12 * (1 - fx) + v22 * fx;
+    return v1 * (1 - fy) + v2 * fy;
+  }, []);
+
   const animate = useCallback((currentTime: number) => {
     if (!canvasRef.current || !particleLife) {
       animationFrameRef.current = requestAnimationFrame(animate);
@@ -97,7 +120,7 @@ const NewSimulationCanvas: React.FC = () => {
       }
     }
     
-    // Draw ACTUAL Lenia cellular automata patterns - pixel by pixel field data rendering
+    // Draw ORGANIC Lenia cellular automata with SMOOTH continuous patterns
     const leniaOrganisms = particleLife.getLeniaOrganisms();
     for (const lenia of leniaOrganisms) {
       const centerX = lenia.position.x;
@@ -108,54 +131,60 @@ const NewSimulationCanvas: React.FC = () => {
       
       ctx.save();
       
-      // Calculate the pixel scale for proper resolution
-      const pixelScale = 2; // Scale up for visibility
-      const startX = centerX - (fieldSize * pixelScale) / 2;
-      const startY = centerY - (fieldSize * pixelScale) / 2;
+      // Create SMOOTH organic rendering using continuous field sampling
+      if (!field || fieldSize <= 0) continue;
       
-      // Render ACTUAL field data pixel by pixel - showing real cellular patterns
-      for (let y = 0; y < fieldSize; y++) {
-        for (let x = 0; x < fieldSize; x++) {
-          const intensity = field[y * fieldSize + x];
+      const renderRadius = Math.max(fieldSize * 1.2, 30); // Ensure minimum visible size
+      const resolution = 1.0; // Pixel-perfect sampling for performance
+      
+      // Sample the field in a continuous, organic way
+      for (let dy = -renderRadius; dy <= renderRadius; dy += resolution) {
+        for (let dx = -renderRadius; dx <= renderRadius; dx += resolution) {
+          const worldX = centerX + dx;
+          const worldY = centerY + dy;
           
-          if (intensity > 0.01) { // Only draw visible cells
-            // Calculate world position for this cell
-            const worldX = startX + x * pixelScale;
-            const worldY = startY + y * pixelScale;
+          // Sample field with smooth interpolation
+          const fieldX = ((dx + renderRadius) / (renderRadius * 2)) * (fieldSize - 1);
+          const fieldY = ((dy + renderRadius) / (renderRadius * 2)) * (fieldSize - 1);
+          
+          // Bilinear sampling for smooth field values
+          const intensity = sampleFieldSmooth(field, fieldX, fieldY, fieldSize);
+          
+          if (intensity > 0.015) { // Draw significant cells
+            // ORGANIC color mapping like reference images
+            const baseHue = (lenia.age * 15 + fieldX * 5 + fieldY * 3) % 360;
             
-            // Dynamic color based on intensity and organism age
-            const baseHue = (lenia.age * 20) % 360;
-            let hue = baseHue;
-            let saturation = 80;
-            let lightness = 30;
+            let hue, saturation, lightness, alpha;
             
-            // Color mapping based on intensity (like reference images)
-            if (intensity < 0.2) {
-              // Low intensity - darker colors
-              hue = (baseHue + 240) % 360; // Blue-purple region
-              lightness = 20 + intensity * 150;
-              saturation = 60;
-            } else if (intensity < 0.5) {
-              // Medium intensity - bright colors  
-              hue = (baseHue + 60) % 360; // Yellow-green region
-              lightness = 50 + intensity * 100;
+            if (intensity < 0.15) {
+              // Edge regions - darker, cooler colors
+              hue = (baseHue + 200) % 360; // Blue-purple
+              saturation = 70;
+              lightness = 25 + intensity * 120;
+              alpha = intensity * 3;
+            } else if (intensity < 0.4) {
+              // Active regions - bright warm colors  
+              hue = (baseHue + 45) % 360; // Yellow-orange
               saturation = 90;
+              lightness = 45 + intensity * 90;
+              alpha = intensity * 2.5;
+            } else if (intensity < 0.7) {
+              // Core regions - brilliant colors
+              hue = baseHue; // Pure hue
+              saturation = 95;
+              lightness = 60 + intensity * 35;
+              alpha = intensity * 2;
             } else {
-              // High intensity - brilliant colors (like golden reference)
-              hue = baseHue; // Original hue
-              lightness = 70 + intensity * 30;
+              // Peak activity - golden highlights (like reference)
+              hue = (baseHue + 20) % 360; // Golden tones
               saturation = 100;
+              lightness = 75 + intensity * 25;
+              alpha = Math.min(1, intensity * 1.8);
             }
             
-            // Sharp pixelated rendering - no antialiasing
-            ctx.fillStyle = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-            ctx.fillRect(Math.floor(worldX), Math.floor(worldY), pixelScale, pixelScale);
-            
-            // Add bright highlights for high-intensity cells
-            if (intensity > 0.7) {
-              ctx.fillStyle = `hsla(${hue}, 100%, 90%, 0.8)`;
-              ctx.fillRect(Math.floor(worldX), Math.floor(worldY), pixelScale, pixelScale);
-            }
+            // Smooth organic rendering with slight glow
+            ctx.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${Math.min(alpha, 0.9)})`;
+            ctx.fillRect(Math.floor(worldX), Math.floor(worldY), resolution, resolution);
           }
         }
       }
