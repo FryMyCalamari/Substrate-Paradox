@@ -20,7 +20,7 @@ interface ParticleLifeState {
 }
 
 const defaultSettings: ParticleLifeSettings = {
-  atomsPerColor: 200,
+  atomsPerColor: 100, // Further reduced for better performance
   numColors: 4,
   timeScale: 1.0,
   viscosity: 0.7,
@@ -32,7 +32,7 @@ const defaultSettings: ParticleLifeSettings = {
   // Environmental settings
   landWaterRatio: 0.3,
   terrainViscosity: 0.2,
-  leniaPopulation: 3,
+  leniaPopulation: 1, // Just 1 for now to test performance
   leniaViscosity: 0.1, // Very viscous inside Lenia (0.1 = 10x slower)
 };
 
