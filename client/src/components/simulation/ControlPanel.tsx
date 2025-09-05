@@ -62,7 +62,7 @@ const ControlPanel: React.FC = () => {
                 min={0.1}
                 max={5.0}
                 step={0.1}
-                className="w-full"
+                className="w-full [&_[data-orientation=horizontal]]:bg-white/30 [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
               />
             </div>
           </div>
@@ -80,7 +80,7 @@ const ControlPanel: React.FC = () => {
                   min={0}
                   max={1}
                   step={0.01}
-                  className="w-full [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
+                  className="w-full [&_[data-orientation=horizontal]]:bg-white/30 [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
                 />
               </div>
             </div>
@@ -94,7 +94,7 @@ const ControlPanel: React.FC = () => {
                   min={0}
                   max={1}
                   step={0.01}
-                  className="w-full [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
+                  className="w-full [&_[data-orientation=horizontal]]:bg-white/30 [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
                 />
               </div>
             </div>
@@ -113,7 +113,7 @@ const ControlPanel: React.FC = () => {
                   min={0}
                   max={50}
                   step={1}
-                  className="w-full [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
+                  className="w-full [&_[data-orientation=horizontal]]:bg-white/30 [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
                 />
               </div>
             </div>
@@ -127,7 +127,7 @@ const ControlPanel: React.FC = () => {
                   min={0}
                   max={30}
                   step={1}
-                  className="w-full [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
+                  className="w-full [&_[data-orientation=horizontal]]:bg-white/30 [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
                 />
               </div>
             </div>
@@ -155,7 +155,7 @@ const ControlPanel: React.FC = () => {
                   min={0}
                   max={0.1}
                   step={0.001}
-                  className="w-full [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
+                  className="w-full [&_[data-orientation=horizontal]]:bg-white/30 [&_[role=slider]]:bg-white [&_[role=slider]]:border-white"
                 />
               </div>
             </div>
