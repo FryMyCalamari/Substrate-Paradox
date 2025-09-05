@@ -83,33 +83,38 @@ export class LeniaOrganism {
 
   private updatePattern(): void {
     const newPattern = new Float32Array(this.pattern.length);
-    const radius = Math.floor(this.genome.kernelRadius);
+    const radius = this.genome.kernelRadius; // Keep as float for smoother calculations
     
     for (let y = 0; y < this.patternSize; y++) {
       for (let x = 0; x < this.patternSize; x++) {
         let sum = 0;
-        let count = 0;
+        let weightSum = 0;
         
-        // Convolve with circular kernel
-        for (let dy = -radius; dy <= radius; dy++) {
-          for (let dx = -radius; dx <= radius; dx++) {
-            const nx = (x + dx + this.patternSize) % this.patternSize;
-            const ny = (y + dy + this.patternSize) % this.patternSize;
+        // Use higher resolution kernel sampling for smoother results
+        const kernelSamples = Math.ceil(radius * 2 + 1);
+        for (let dy = -radius; dy <= radius; dy += 0.5) {
+          for (let dx = -radius; dx <= radius; dx += 0.5) {
+            const nx = ((x + dx) + this.patternSize) % this.patternSize;
+            const ny = ((y + dy) + this.patternSize) % this.patternSize;
             const dist = Math.sqrt(dx * dx + dy * dy);
             
             if (dist <= radius) {
               const weight = this.getKernelWeight(dist / radius);
-              sum += this.pattern[ny * this.patternSize + nx] * weight;
-              count += weight;
+              // Bilinear interpolation for smoother sampling
+              const value = this.samplePatternBilinear(nx, ny);
+              sum += value * weight;
+              weightSum += weight;
             }
           }
         }
         
-        if (count > 0) {
-          const u = sum / count;
-          newPattern[y * this.patternSize + x] = this.growthFunction(u);
+        if (weightSum > 0) {
+          const u = sum / weightSum;
+          const growth = this.growthFunction(u);
+          // Apply temporal smoothing for more stable patterns
+          newPattern[y * this.patternSize + x] = this.pattern[y * this.patternSize + x] * 0.1 + growth * 0.9;
         } else {
-          newPattern[y * this.patternSize + x] = 0;
+          newPattern[y * this.patternSize + x] = this.pattern[y * this.patternSize + x] * 0.95; // Gradual decay
         }
       }
     }
@@ -117,14 +122,36 @@ export class LeniaOrganism {
     this.pattern = newPattern;
   }
 
+  private samplePatternBilinear(x: number, y: number): number {
+    const x0 = Math.floor(x) % this.patternSize;
+    const y0 = Math.floor(y) % this.patternSize;
+    const x1 = (x0 + 1) % this.patternSize;
+    const y1 = (y0 + 1) % this.patternSize;
+    
+    const fx = x - Math.floor(x);
+    const fy = y - Math.floor(y);
+    
+    const v00 = this.pattern[y0 * this.patternSize + x0];
+    const v10 = this.pattern[y0 * this.patternSize + x1];
+    const v01 = this.pattern[y1 * this.patternSize + x0];
+    const v11 = this.pattern[y1 * this.patternSize + x1];
+    
+    const v0 = v00 * (1 - fx) + v10 * fx;
+    const v1 = v01 * (1 - fx) + v11 * fx;
+    
+    return v0 * (1 - fy) + v1 * fy;
+  }
+
   private getKernelWeight(normalizedDistance: number): number {
-    // Multi-peak kernel based on genome
+    // Multi-peak kernel based on genome - more sophisticated than simple gaussian
     let weight = 0;
     for (const peak of this.genome.kernelPeaks) {
       const diff = normalizedDistance - peak;
-      weight += Math.exp(-diff * diff / 0.01);
+      weight += Math.exp(-diff * diff / 0.015); // Slightly wider for smoother blending
     }
-    return weight;
+    // Add some oscillation for more interesting patterns
+    weight *= (1 + 0.1 * Math.sin(normalizedDistance * Math.PI * 6));
+    return Math.max(0, weight);
   }
 
   private growthFunction(u: number): number {

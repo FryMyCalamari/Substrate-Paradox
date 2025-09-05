@@ -115,23 +115,25 @@ const SimulationCanvas: React.FC = () => {
         let leniaValue = 0;
         let particleValue = 0;
         
-        // Check for Lenia organisms at this position
+        // Check for Lenia organisms at this position (50% smaller)
         leniaOrganisms.forEach(lenia => {
           const dx = x - lenia.position.x;
           const dy = y - lenia.position.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < lenia.radius) {
-            leniaValue = Math.max(leniaValue, lenia.energy / 100);
+          if (dist < lenia.radius * 0.5) {
+            // Use pattern intensity for smoother visualization
+            const patternIntensity = lenia.getPatternIntensityAt(x, y);
+            leniaValue = Math.max(leniaValue, patternIntensity * (lenia.energy / 100));
           }
         });
         
-        // Check for particle organisms at this position
+        // Check for particle organisms at this position (50% smaller)
         particleOrganisms.forEach(particle => {
           particle.particles.forEach(p => {
             const dx = x - p.x;
             const dy = y - p.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 3) {
+            if (dist < 1.5) { // Reduced from 3 to 1.5
               particleValue = Math.max(particleValue, 0.8);
             }
           });
@@ -155,21 +157,23 @@ const SimulationCanvas: React.FC = () => {
   };
 
   // Update textures and run simulation
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (!materialRef.current) return;
     
     // Update simulation
     if (isRunning) {
-      update(1/60); // 60fps timestep
+      update(delta); // Use actual frame time
     }
     
     // Update shader uniforms
     materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
     
-    // Update data textures
-    const { envTexture, orgTexture } = createDataTextures();
-    materialRef.current.uniforms.uEnvironmentTexture.value = envTexture;
-    materialRef.current.uniforms.uOrganismTexture.value = orgTexture;
+    // Update data textures less frequently for better performance
+    if (state.clock.getElapsedTime() % 0.1 < delta) { // Update every ~100ms
+      const { envTexture, orgTexture } = createDataTextures();
+      materialRef.current.uniforms.uEnvironmentTexture.value = envTexture;
+      materialRef.current.uniforms.uOrganismTexture.value = orgTexture;
+    }
   });
 
   useEffect(() => {
