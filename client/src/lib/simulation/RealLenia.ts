@@ -17,6 +17,8 @@ export class RealLenia {
   public field: Float32Array;
   public fieldSize: number;
   public age: number = 0;
+  public energy: number = 1.0; // Energy from absorbed particles
+  public velocity: { x: number; y: number } = { x: 0, y: 0 };
   
   constructor(position: { x: number; y: number }, genome?: Partial<LeniaGenome>) {
     this.position = { ...position };
@@ -168,10 +170,25 @@ export class RealLenia {
       momentumX /= totalMass;
       momentumY /= totalMass;
       
-      // Move based on pattern asymmetry (Lenia organisms naturally locomote) - MUCH FASTER
-      const speed = 10.0 * dt; // 20x faster movement
-      this.position.x += momentumX * speed;
-      this.position.y += momentumY * speed;
+      // Apply physics-like movement with acceleration and energy influence
+      const baseSpeed = 15.0 * dt * this.energy; // Energy affects movement speed
+      const accelerationX = momentumX * baseSpeed;
+      const accelerationY = momentumY * baseSpeed;
+      
+      // Update velocity with acceleration
+      this.velocity.x += accelerationX * dt;
+      this.velocity.y += accelerationY * dt;
+      
+      // Apply damping
+      this.velocity.x *= 0.95;
+      this.velocity.y *= 0.95;
+      
+      // Update position with velocity
+      this.position.x += this.velocity.x;
+      this.position.y += this.velocity.y;
+      
+      // Gradually decrease energy over time
+      this.energy = Math.max(0.5, this.energy * 0.999);
       
       // Wrap around world boundaries
       if (this.position.x < 0) this.position.x = worldSize.width;
@@ -179,6 +196,11 @@ export class RealLenia {
       if (this.position.y < 0) this.position.y = worldSize.height;
       if (this.position.y > worldSize.height) this.position.y = 0;
     }
+  }
+  
+  // Add energy from absorbed particles
+  public addEnergy(amount: number): void {
+    this.energy = Math.min(3.0, this.energy + amount); // Cap max energy
   }
   
   // Get pattern intensity at world coordinates

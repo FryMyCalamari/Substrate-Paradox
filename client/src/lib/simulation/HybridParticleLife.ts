@@ -160,16 +160,37 @@ export class HybridParticleLife {
         const dist = Math.sqrt(dx * dx + dy * dy);
         
         if (dist < lenia.radius) {
-          // Check if actually inside the Lenia pattern (cellular barrier)
+          // Check if actually inside the Lenia pattern
           const intensity = lenia.getPatternIntensityAt(atomA[0], atomA[1]);
-          if (intensity > 0.3) { // Inside cell wall - acts as viscous barrier
-            insideLenia = true;
-            leniaViscosityFactor = this.settings.leniaViscosity; // Much higher viscosity
+          if (intensity > 0.2) { // Inside cellular structure
             
-            // Apply outward pressure from Lenia (particles can be pushed through with force)
-            const pushForce = 0.5;
-            fx += (dx / dist) * pushForce;
-            fy += (dy / dist) * pushForce;
+            // Calculate particle velocity magnitude for force interaction
+            const velocityMag = Math.sqrt(atomA[2] * atomA[2] + atomA[3] * atomA[3]);
+            const forceThreshold = 0.8; // Threshold for absorption
+            
+            if (velocityMag > forceThreshold) {
+              // HIGH VELOCITY: Particle gets absorbed into Lenia
+              // Move particle toward Lenia center and slow it down
+              const absorptionForce = 2.0 * intensity;
+              fx += -(dx / dist) * absorptionForce; // Pull inward
+              fy += -(dy / dist) * absorptionForce;
+              
+              // Reduce velocity drastically (getting absorbed)
+              atomA[2] *= 0.3;
+              atomA[3] *= 0.3;
+              
+              // Add energy to Lenia organism (makes it grow/move)
+              lenia.addEnergy(velocityMag * 0.1);
+              
+            } else {
+              // LOW VELOCITY: Lenia repels the particle
+              const repelForce = 1.5 * intensity;
+              fx += (dx / dist) * repelForce; // Push outward
+              fy += (dy / dist) * repelForce;
+              
+              insideLenia = true;
+              leniaViscosityFactor = this.settings.leniaViscosity;
+            }
           }
         }
       }
