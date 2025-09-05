@@ -23,9 +23,9 @@ export class RealLenia {
   constructor(position: { x: number; y: number }, genome?: Partial<LeniaGenome>) {
     this.position = { ...position };
     
-    // Orbium genome from the real Lenia research
+    // Orbium genome from the real Lenia research - LARGER SIZE for complex patterns
     this.genome = {
-      R: genome?.R ?? 13,           // Interaction radius
+      R: genome?.R ?? 25,           // LARGER interaction radius
       T: genome?.T ?? 10,           // Time steps per update
       m: genome?.m ?? 0.15,         // Growth function mean
       s: genome?.s ?? 0.017,        // Growth function std dev
@@ -34,7 +34,7 @@ export class RealLenia {
     };
     
     this.radius = this.genome.R;
-    this.fieldSize = Math.floor(this.genome.R * 2) + 1;
+    this.fieldSize = Math.floor(this.genome.R * 3) + 1; // MUCH LARGER field for complex patterns
     
     // Initialize field with Orbium pattern
     this.field = new Float32Array(this.fieldSize * this.fieldSize);
