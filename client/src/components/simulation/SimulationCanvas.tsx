@@ -19,16 +19,6 @@ const SimulationCanvas: React.FC = () => {
     settings
   } = useSimulation();
 
-  // Initialize textures with simulation data
-  useEffect(() => {
-    const { envTexture, orgTexture } = createDataTextures();
-    
-    if (shaderMaterial && shaderMaterial.uniforms) {
-      shaderMaterial.uniforms.uEnvironmentTexture.value = envTexture;
-      shaderMaterial.uniforms.uOrganismTexture.value = orgTexture;
-    }
-  }, [environment, leniaOrganisms, particleOrganisms, shaderMaterial]);
-
   // Create textures for data visualization (simplified for now)
   const createDataTextures = () => {
     const size = 256; // Simulation grid size
@@ -162,6 +152,16 @@ const SimulationCanvas: React.FC = () => {
       depthWrite: true
     });
   }, []);
+
+  // Initialize textures with simulation data
+  useEffect(() => {
+    const { envTexture, orgTexture } = createDataTextures();
+    
+    if (shaderMaterial && shaderMaterial.uniforms) {
+      shaderMaterial.uniforms.uEnvironmentTexture.value = envTexture;
+      shaderMaterial.uniforms.uOrganismTexture.value = orgTexture;
+    }
+  }, [environment, leniaOrganisms, particleOrganisms, shaderMaterial]);
 
   // Update simulation and textures
   useFrame((state, delta) => {
