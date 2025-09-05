@@ -2,7 +2,7 @@
 // Exactly as requested - particles use particle-life physics, terrain affects movement, Lenia acts as viscous barriers
 
 import { Environment } from './Environment';
-import { SimpleLenia } from './SimpleLenia';
+import { RealLenia } from './RealLenia';
 
 export interface HybridParticleLifeSettings {
   atomsPerColor: number;
@@ -33,7 +33,7 @@ export class HybridParticleLife {
   
   // Environmental features
   private environment: Environment;
-  private leniaOrganisms: SimpleLenia[] = [];
+  private leniaOrganisms: RealLenia[] = [];
 
   constructor(worldWidth: number, worldHeight: number, settings: HybridParticleLifeSettings) {
     this.worldWidth = worldWidth;
@@ -49,21 +49,23 @@ export class HybridParticleLife {
   }
 
   private generateRandomRules(): void {
-    // EXACT particle-life rules generation
+    // EXACT particle-life rules generation with MORE VARIATION
     this.settings.rules = [];
     this.settings.radii = [];
     
     for (let i = 0; i < this.settings.numColors; i++) {
       this.settings.rules[i] = [];
       for (let j = 0; j < this.settings.numColors; j++) {
-        // Random attraction/repulsion between -1 and 1 - EXACTLY as original
-        this.settings.rules[i][j] = Math.random() * 2 - 1;
+        // More extreme attraction/repulsion for stronger movements
+        const rule = Math.random() * 4 - 2; // Range -2 to 2 for stronger forces
+        this.settings.rules[i][j] = rule;
       }
-      // Default interaction radius - EXACTLY as original
-      this.settings.radii[i] = 80;
+      // Varied interaction radii for different behaviors
+      this.settings.radii[i] = 60 + Math.random() * 40; // Range 60-100
     }
     
-    console.log('Generated hybrid rules:', this.settings.rules);
+    console.log('Generated stronger hybrid rules:', this.settings.rules);
+    console.log('Generated varied radii:', this.settings.radii);
   }
 
   private createAtoms(): void {
@@ -94,7 +96,7 @@ export class HybridParticleLife {
         x: Math.random() * (this.worldWidth - 100) + 50,
         y: Math.random() * (this.worldHeight - 100) + 50
       };
-      const lenia = new SimpleLenia(position);
+      const lenia = new RealLenia(position);
       this.leniaOrganisms.push(lenia);
     }
     
@@ -144,9 +146,9 @@ export class HybridParticleLife {
       const terrainCell = this.environment.getCell(Math.floor(atomA[0]), Math.floor(atomA[1]));
       const isInWater = terrainCell.type === 'water';
       
-      // Apply environmental gravity modifications
+      // Apply environmental gravity modifications with stronger effect
       const gravityMultiplier = isInWater ? 1.5 : 0.8;
-      fy += this.settings.gravity * gravityMultiplier;
+      fy += this.settings.gravity * gravityMultiplier * 50; // Much stronger gravity effect
       
       // 3. LENIA ORGANISM INTERACTIONS (as requested - viscous barriers)
       let insideLenia = false;
@@ -256,7 +258,7 @@ export class HybridParticleLife {
     return this.environment;
   }
   
-  public getLeniaOrganisms(): SimpleLenia[] {
+  public getLeniaOrganisms(): RealLenia[] {
     return this.leniaOrganisms;
   }
 

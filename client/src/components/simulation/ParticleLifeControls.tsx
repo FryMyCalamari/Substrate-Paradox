@@ -28,21 +28,25 @@ export const ParticleLifeControls: React.FC = () => {
         <div className="flex gap-2">
           <Button 
             onClick={isRunning ? pause : play} 
-            className="bg-gray-700 hover:bg-gray-600 text-white border-gray-400 border"
+            className="bg-gray-700 hover:bg-gray-600 text-white border-gray-400 border flex-1"
           >
             {isRunning ? 'Pause' : 'Play'}
           </Button>
+        </div>
+        <div className="flex gap-2">
           <Button 
             onClick={reset} 
             className="bg-gray-800 hover:bg-gray-700 text-white border-gray-400 border"
+            style={{ width: '60%' }}
           >
             Reset
           </Button>
           <Button 
             onClick={randomizeRules} 
             className="bg-gray-800 hover:bg-gray-700 text-white border-gray-400 border"
+            style={{ width: '60%' }}
           >
-            Random Rules
+            Random
           </Button>
         </div>
 
