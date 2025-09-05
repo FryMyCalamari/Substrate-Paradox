@@ -140,61 +140,91 @@ export class RealLenia {
   }
   
   private updateMovement(dt: number, worldSize: { width: number; height: number }): void {
-    // Calculate center of mass and asymmetry for movement
+    // Calculate MULTI-DIRECTIONAL movement based on pattern asymmetry
     let totalMass = 0;
-    let centerX = 0;
-    let centerY = 0;
-    let momentumX = 0;
-    let momentumY = 0;
+    let directionX = 0;
+    let directionY = 0;
+    let asymmetryX = 0;
+    let asymmetryY = 0;
     
     const fieldCenter = this.fieldSize / 2;
     
+    // Sample pattern in ALL directions to calculate movement vector
     for (let y = 0; y < this.fieldSize; y++) {
       for (let x = 0; x < this.fieldSize; x++) {
         const intensity = this.field[y * this.fieldSize + x];
-        if (intensity > 0.1) { // Only consider significant cells
+        if (intensity > 0.05) { // Consider more cells for complex movement
           totalMass += intensity;
-          centerX += (x - fieldCenter) * intensity;
-          centerY += (y - fieldCenter) * intensity;
           
-          // Calculate momentum contribution
-          momentumX += (x - fieldCenter) * intensity * intensity;
-          momentumY += (y - fieldCenter) * intensity * intensity;
+          // Distance from center
+          const dx = (x - fieldCenter) / fieldCenter; // Normalized -1 to 1
+          const dy = (y - fieldCenter) / fieldCenter; // Normalized -1 to 1
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          
+          // Weight by intensity and distance for directional bias
+          const weight = intensity * (1 + dist * 0.5); // Emphasize edge cells
+          
+          directionX += dx * weight;
+          directionY += dy * weight;
+          
+          // Calculate asymmetry using gradient-like approach
+          const angleWeight = Math.atan2(dy, dx);
+          asymmetryX += Math.cos(angleWeight) * intensity * intensity;
+          asymmetryY += Math.sin(angleWeight) * intensity * intensity;
         }
       }
     }
     
-    if (totalMass > 0) {
-      centerX /= totalMass;
-      centerY /= totalMass;
-      momentumX /= totalMass;
-      momentumY /= totalMass;
+    if (totalMass > 0.1) {
+      // Normalize direction vectors
+      directionX /= totalMass;
+      directionY /= totalMass;
+      asymmetryX /= totalMass;
+      asymmetryY /= totalMass;
       
-      // Apply physics-like movement with acceleration and energy influence
-      const baseSpeed = 15.0 * dt * this.energy; // Energy affects movement speed
-      const accelerationX = momentumX * baseSpeed;
-      const accelerationY = momentumY * baseSpeed;
+      // Combine both directional bias and asymmetry for rich movement
+      const combinedX = directionX * 0.7 + asymmetryX * 0.3;
+      const combinedY = directionY * 0.7 + asymmetryY * 0.3;
       
-      // Update velocity with acceleration
-      this.velocity.x += accelerationX * dt;
-      this.velocity.y += accelerationY * dt;
+      // Add random variation for organic movement (like real Lenia)
+      const randomFactor = 0.1;
+      const noiseX = (Math.random() - 0.5) * randomFactor;
+      const noiseY = (Math.random() - 0.5) * randomFactor;
       
-      // Apply damping
-      this.velocity.x *= 0.95;
-      this.velocity.y *= 0.95;
+      // Dynamic speed based on energy and pattern complexity
+      const patternComplexity = totalMass / (this.fieldSize * this.fieldSize);
+      const baseSpeed = 25.0 * dt * this.energy * (0.5 + patternComplexity * 1.5);
       
-      // Update position with velocity
+      // Calculate acceleration in ALL directions
+      const accelerationX = (combinedX + noiseX) * baseSpeed;
+      const accelerationY = (combinedY + noiseY) * baseSpeed;
+      
+      // Smooth velocity updates with inertia
+      this.velocity.x = this.velocity.x * 0.85 + accelerationX * 0.15;
+      this.velocity.y = this.velocity.y * 0.85 + accelerationY * 0.15;
+      
+      // Limit maximum velocity to prevent runaway movement
+      const maxVel = 3.0;
+      const velMag = Math.sqrt(this.velocity.x * this.velocity.x + this.velocity.y * this.velocity.y);
+      if (velMag > maxVel) {
+        this.velocity.x = (this.velocity.x / velMag) * maxVel;
+        this.velocity.y = (this.velocity.y / velMag) * maxVel;
+      }
+      
+      // Update position with proper boundary handling
       this.position.x += this.velocity.x;
       this.position.y += this.velocity.y;
       
-      // Gradually decrease energy over time
-      this.energy = Math.max(0.5, this.energy * 0.999);
+      // Toroidal world - wrap around ALL boundaries
+      this.position.x = ((this.position.x % worldSize.width) + worldSize.width) % worldSize.width;
+      this.position.y = ((this.position.y % worldSize.height) + worldSize.height) % worldSize.height;
       
-      // Wrap around world boundaries
-      if (this.position.x < 0) this.position.x = worldSize.width;
-      if (this.position.x > worldSize.width) this.position.x = 0;
-      if (this.position.y < 0) this.position.y = worldSize.height;
-      if (this.position.y > worldSize.height) this.position.y = 0;
+      // Energy management
+      this.energy = Math.max(0.3, this.energy * 0.9995);
+    } else {
+      // Gradual velocity decay when no significant pattern
+      this.velocity.x *= 0.9;
+      this.velocity.y *= 0.9;
     }
   }
   

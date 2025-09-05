@@ -97,7 +97,7 @@ const NewSimulationCanvas: React.FC = () => {
       }
     }
     
-    // Draw RADIANT Lenia organisms with sharp, bright highlights - like reference images
+    // Draw ACTUAL Lenia cellular automata patterns - pixel by pixel field data rendering
     const leniaOrganisms = particleLife.getLeniaOrganisms();
     for (const lenia of leniaOrganisms) {
       const centerX = lenia.position.x;
@@ -106,59 +106,56 @@ const NewSimulationCanvas: React.FC = () => {
       const fieldSize = fieldData.size;
       const field = fieldData.data;
       
-      // Create SHARP radiant rendering with defined edges and bright highlights
       ctx.save();
       
-      // Sample field to get maximum intensity for vibrant rendering
-      let maxIntensity = 0;
-      let totalIntensity = 0;
-      const sampleCount = fieldSize * fieldSize;
+      // Calculate the pixel scale for proper resolution
+      const pixelScale = 2; // Scale up for visibility
+      const startX = centerX - (fieldSize * pixelScale) / 2;
+      const startY = centerY - (fieldSize * pixelScale) / 2;
       
-      for (let i = 0; i < sampleCount; i++) {
-        const intensity = field[i];
-        totalIntensity += intensity;
-        maxIntensity = Math.max(maxIntensity, intensity);
-      }
-      const avgIntensity = totalIntensity / sampleCount;
-      
-      if (maxIntensity > 0.02) {
-        const radius = fieldSize * 1.5;
-        
-        // Multiple passes for RADIANT appearance with bright highlights
-        for (let pass = 0; pass < 2; pass++) {
-          const passRadius = radius * (1 - pass * 0.4);
-          const intensity = maxIntensity * (1 - pass * 0.3);
+      // Render ACTUAL field data pixel by pixel - showing real cellular patterns
+      for (let y = 0; y < fieldSize; y++) {
+        for (let x = 0; x < fieldSize; x++) {
+          const intensity = field[y * fieldSize + x];
           
-          if (intensity > 0.02) {
-            // SHARP, bright colors with high contrast - like golden reference images  
-            const hue = (lenia.age * 30 + intensity * 200) % 360;
-            const saturation = 100; // Maximum saturation for vibrant colors
-            const lightness = 65 + intensity * 25; // Bright highlights
+          if (intensity > 0.01) { // Only draw visible cells
+            // Calculate world position for this cell
+            const worldX = startX + x * pixelScale;
+            const worldY = startY + y * pixelScale;
             
-            // Create sharp radial gradient with defined edges (RASTERIZED look)
-            const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, passRadius);
+            // Dynamic color based on intensity and organism age
+            const baseHue = (lenia.age * 20) % 360;
+            let hue = baseHue;
+            let saturation = 80;
+            let lightness = 30;
             
-            // Sharp transitions for rasterized/pixelated appearance
-            gradient.addColorStop(0, `hsla(${hue}, ${saturation}%, ${lightness + 15}%, 1)`); // BRIGHT center
-            gradient.addColorStop(0.4, `hsla(${hue}, ${saturation}%, ${lightness + 10}%, 0.9)`); // Bright mid
-            gradient.addColorStop(0.7, `hsla(${hue}, ${saturation * 0.9}%, ${lightness}%, 0.7)`); // Defined edge  
-            gradient.addColorStop(0.85, `hsla(${hue}, ${saturation * 0.8}%, ${lightness * 0.8}%, 0.4)`); // Sharp cutoff
-            gradient.addColorStop(1, `hsla(${hue}, ${saturation * 0.6}%, ${lightness * 0.6}%, 0)`); // Clean edge
+            // Color mapping based on intensity (like reference images)
+            if (intensity < 0.2) {
+              // Low intensity - darker colors
+              hue = (baseHue + 240) % 360; // Blue-purple region
+              lightness = 20 + intensity * 150;
+              saturation = 60;
+            } else if (intensity < 0.5) {
+              // Medium intensity - bright colors  
+              hue = (baseHue + 60) % 360; // Yellow-green region
+              lightness = 50 + intensity * 100;
+              saturation = 90;
+            } else {
+              // High intensity - brilliant colors (like golden reference)
+              hue = baseHue; // Original hue
+              lightness = 70 + intensity * 30;
+              saturation = 100;
+            }
             
-            // Add bright glow effect for RADIANT appearance
-            ctx.shadowColor = `hsla(${hue}, 100%, 80%, 0.8)`;
-            ctx.shadowBlur = 20;
+            // Sharp pixelated rendering - no antialiasing
+            ctx.fillStyle = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+            ctx.fillRect(Math.floor(worldX), Math.floor(worldY), pixelScale, pixelScale);
             
-            ctx.fillStyle = gradient;
-            ctx.globalCompositeOperation = pass === 0 ? 'source-over' : 'screen';
-            
-            // Draw sharp circle with defined edges
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, passRadius, 0, 2 * Math.PI);
-            ctx.fill();
-            
-            // Reset shadow for clean rendering
-            ctx.shadowBlur = 0;
+            // Add bright highlights for high-intensity cells
+            if (intensity > 0.7) {
+              ctx.fillStyle = `hsla(${hue}, 100%, 90%, 0.8)`;
+              ctx.fillRect(Math.floor(worldX), Math.floor(worldY), pixelScale, pixelScale);
+            }
           }
         }
       }
