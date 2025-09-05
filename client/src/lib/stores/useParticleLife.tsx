@@ -32,7 +32,7 @@ const defaultSettings: HybridParticleLifeSettings = {
   // Environmental settings
   landWaterRatio: 0.3,
   terrainViscosity: 0.1, // Less terrain resistance
-  leniaPopulation: 3,
+  leniaPopulation: 8, // More organisms for better interactions
   leniaViscosity: 0.8, // Much less viscous inside Lenia
 };
 

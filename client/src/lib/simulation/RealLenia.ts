@@ -78,8 +78,8 @@ export class RealLenia {
   public update(deltaTime: number, worldSize: { width: number; height: number }, otherLenia?: RealLenia[]): void {
     this.age += deltaTime;
     
-    // Update field using Lenia rules with organism interactions - PROPER SPEED
-    this.updateLeniaField(deltaTime * 0.5, otherLenia); // Much slower, stable evolution
+    // Update field using Lenia rules with organism interactions - OPTIMIZED SPEED
+    this.updateLeniaField(deltaTime * 1.5, otherLenia); // Faster for better performance
     
     // Move based on pattern asymmetry (like real Lenia organisms)
     this.updateMovement(deltaTime, worldSize);
@@ -110,17 +110,23 @@ export class RealLenia {
               fieldValue = this.field[ny * this.fieldSize + nx];
             }
             
-            // Add contributions from other Lenia organisms (interaction/overlap)
-            if (otherLenia && otherLenia.length > 0) {
+            // Simplified interactions - only check nearby organisms for performance
+            if (otherLenia && otherLenia.length > 0 && (x + y) % 4 === 0) { // Sample every 4th cell
               const worldX = this.position.x + (nx - this.fieldSize/2);
               const worldY = this.position.y + (ny - this.fieldSize/2);
               
               for (const other of otherLenia) {
                 if (other !== this) {
-                  const otherIntensity = other.getPatternIntensityAt(worldX, worldY);
-                  if (otherIntensity > 0.1) {
-                    // Organisms interact when overlapping - can compete or cooperate
-                    fieldValue += otherIntensity * 0.3; // 30% contribution from neighbors
+                  const dx = worldX - other.position.x;
+                  const dy = worldY - other.position.y;
+                  const dist = Math.sqrt(dx * dx + dy * dy);
+                  
+                  // Only interact if really close (performance optimization)
+                  if (dist < other.radius * 0.8) {
+                    const otherIntensity = other.getPatternIntensityAt(worldX, worldY);
+                    if (otherIntensity > 0.2) {
+                      fieldValue += otherIntensity * 0.15; // Reduced contribution for performance
+                    }
                   }
                 }
               }
