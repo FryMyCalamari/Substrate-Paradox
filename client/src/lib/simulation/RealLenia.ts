@@ -1,0 +1,228 @@
+// Real Lenia implementation based on the actual JavaScript source code
+// https://github.com/Chakazul/Lenia/blob/master/JavaScript/Lenia.html
+
+export interface LeniaGenome {
+  R: number;      // Radius (13)
+  T: number;      // Time steps (10) 
+  m: number;      // Growth function center (0.15)
+  s: number;      // Growth function width (0.017)
+  kn: number;     // Kernel normalization 
+  gn: number;     // Growth normalization
+}
+
+export class RealLenia {
+  public position: { x: number; y: number };
+  public radius: number;
+  public genome: LeniaGenome;
+  public field: Float32Array;
+  public fieldSize: number;
+  public age: number = 0;
+  
+  constructor(position: { x: number; y: number }, genome?: Partial<LeniaGenome>) {
+    this.position = { ...position };
+    
+    // Orbium genome from the real Lenia research
+    this.genome = {
+      R: genome?.R ?? 13,           // Interaction radius
+      T: genome?.T ?? 10,           // Time steps per update
+      m: genome?.m ?? 0.15,         // Growth function mean
+      s: genome?.s ?? 0.017,        // Growth function std dev
+      kn: genome?.kn ?? 1.0,        // Kernel normalization
+      gn: genome?.gn ?? 1.0,        // Growth normalization
+    };
+    
+    this.radius = this.genome.R;
+    this.fieldSize = Math.floor(this.genome.R * 2) + 1;
+    
+    // Initialize field with Orbium pattern
+    this.field = new Float32Array(this.fieldSize * this.fieldSize);
+    this.initializeOrbiumPattern();
+  }
+  
+  private initializeOrbiumPattern(): void {
+    const center = this.fieldSize / 2;
+    
+    // Create the classic Orbium ring pattern
+    for (let y = 0; y < this.fieldSize; y++) {
+      for (let x = 0; x < this.fieldSize; x++) {
+        const dx = x - center;
+        const dy = y - center;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        // Orbium has a ring structure - high activity in a ring, lower in center and outside
+        if (dist < this.genome.R) {
+          const ringPosition = dist / this.genome.R;
+          
+          // Create ring pattern - peak around 0.6-0.7 radius
+          let intensity = 0;
+          if (ringPosition > 0.3 && ringPosition < 0.9) {
+            // Ring intensity with gaussian-like distribution
+            const ringCenter = 0.65;
+            const ringWidth = 0.15;
+            intensity = Math.exp(-Math.pow(ringPosition - ringCenter, 2) / (2 * Math.pow(ringWidth, 2)));
+            
+            // Add some noise for natural variation
+            intensity *= (0.8 + Math.random() * 0.4);
+            intensity = Math.max(0, Math.min(1, intensity));
+          }
+          
+          this.field[y * this.fieldSize + x] = intensity;
+        }
+      }
+    }
+  }
+  
+  // Real Lenia update based on continuous cellular automata
+  public update(deltaTime: number, worldSize: { width: number; height: number }): void {
+    this.age += deltaTime;
+    
+    // Update field using Lenia rules
+    this.updateLeniaField(deltaTime);
+    
+    // Move based on pattern asymmetry (like real Lenia organisms)
+    this.updateMovement(deltaTime, worldSize);
+  }
+  
+  private updateLeniaField(dt: number): void {
+    const newField = new Float32Array(this.fieldSize * this.fieldSize);
+    const center = this.fieldSize / 2;
+    
+    // Apply Lenia cellular automata rules
+    for (let y = 0; y < this.fieldSize; y++) {
+      for (let x = 0; x < this.fieldSize; x++) {
+        const i = y * this.fieldSize + x;
+        
+        // Compute neighbor sum (convolution with kernel)
+        let neighborSum = 0;
+        let kernelSum = 0;
+        
+        for (let ky = -this.genome.R; ky <= this.genome.R; ky++) {
+          for (let kx = -this.genome.R; kx <= this.genome.R; kx++) {
+            const nx = x + kx;
+            const ny = y + ky;
+            
+            if (nx >= 0 && nx < this.fieldSize && ny >= 0 && ny < this.fieldSize) {
+              const dist = Math.sqrt(kx * kx + ky * ky);
+              if (dist <= this.genome.R) {
+                // Unimodal kernel (bell-shaped)
+                const kernelValue = Math.exp(-Math.pow(dist / this.genome.R, 2) * 4);
+                const fieldValue = this.field[ny * this.fieldSize + nx];
+                
+                neighborSum += kernelValue * fieldValue;
+                kernelSum += kernelValue;
+              }
+            }
+          }
+        }
+        
+        // Normalize neighbor sum
+        const normalizedSum = kernelSum > 0 ? neighborSum / kernelSum : 0;
+        
+        // Apply growth function (Lenia's core innovation)
+        const growth = this.growthFunction(normalizedSum);
+        
+        // Update field value
+        const currentValue = this.field[i];
+        const deltaValue = (growth - currentValue) * dt / this.genome.T;
+        newField[i] = Math.max(0, Math.min(1, currentValue + deltaValue));
+      }
+    }
+    
+    this.field = newField;
+  }
+  
+  private growthFunction(u: number): number {
+    // Lenia growth function - bell curve centered at m with width s
+    const diff = u - this.genome.m;
+    return Math.exp(-Math.pow(diff / this.genome.s, 2) / 2);
+  }
+  
+  private updateMovement(dt: number, worldSize: { width: number; height: number }): void {
+    // Calculate center of mass and asymmetry for movement
+    let totalMass = 0;
+    let centerX = 0;
+    let centerY = 0;
+    let momentumX = 0;
+    let momentumY = 0;
+    
+    const fieldCenter = this.fieldSize / 2;
+    
+    for (let y = 0; y < this.fieldSize; y++) {
+      for (let x = 0; x < this.fieldSize; x++) {
+        const intensity = this.field[y * this.fieldSize + x];
+        if (intensity > 0.1) { // Only consider significant cells
+          totalMass += intensity;
+          centerX += (x - fieldCenter) * intensity;
+          centerY += (y - fieldCenter) * intensity;
+          
+          // Calculate momentum contribution
+          momentumX += (x - fieldCenter) * intensity * intensity;
+          momentumY += (y - fieldCenter) * intensity * intensity;
+        }
+      }
+    }
+    
+    if (totalMass > 0) {
+      centerX /= totalMass;
+      centerY /= totalMass;
+      momentumX /= totalMass;
+      momentumY /= totalMass;
+      
+      // Move based on pattern asymmetry (Lenia organisms naturally locomote)
+      const speed = 0.5 * dt;
+      this.position.x += momentumX * speed;
+      this.position.y += momentumY * speed;
+      
+      // Wrap around world boundaries
+      if (this.position.x < 0) this.position.x = worldSize.width;
+      if (this.position.x > worldSize.width) this.position.x = 0;
+      if (this.position.y < 0) this.position.y = worldSize.height;
+      if (this.position.y > worldSize.height) this.position.y = 0;
+    }
+  }
+  
+  // Get pattern intensity at world coordinates
+  public getPatternIntensityAt(worldX: number, worldY: number): number {
+    const localX = worldX - this.position.x + this.fieldSize / 2;
+    const localY = worldY - this.position.y + this.fieldSize / 2;
+    
+    if (localX < 0 || localX >= this.fieldSize || localY < 0 || localY >= this.fieldSize) {
+      return 0;
+    }
+    
+    const x = Math.floor(localX);
+    const y = Math.floor(localY);
+    
+    return this.field[y * this.fieldSize + x];
+  }
+  
+  // Get field data for rendering
+  public getFieldData(): { data: Float32Array; size: number } {
+    return { data: this.field, size: this.fieldSize };
+  }
+  
+  // Create a mutated copy
+  public reproduce(): RealLenia {
+    const mutationRate = 0.1;
+    const newGenome: LeniaGenome = { ...this.genome };
+    
+    // Mutate parameters slightly
+    if (Math.random() < mutationRate) {
+      newGenome.R = Math.max(8, Math.min(20, this.genome.R + (Math.random() - 0.5) * 2));
+    }
+    if (Math.random() < mutationRate) {
+      newGenome.m = Math.max(0.05, Math.min(0.3, this.genome.m + (Math.random() - 0.5) * 0.02));
+    }
+    if (Math.random() < mutationRate) {
+      newGenome.s = Math.max(0.005, Math.min(0.03, this.genome.s + (Math.random() - 0.5) * 0.005));
+    }
+    
+    // Create offspring near parent
+    const offspring = new RealLenia({
+      x: this.position.x + (Math.random() - 0.5) * 40,
+      y: this.position.y + (Math.random() - 0.5) * 40
+    }, newGenome);
+    
+    return offspring;
+  }
+}

@@ -74,61 +74,59 @@ const NewSimulationCanvas: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Draw environment first (land/water terrain)
+    // Draw environment first (land/water terrain) with smooth edges
     const environment = particleLife.getEnvironment();
-    const terrainData = new ImageData(width, height);
     
-    for (let y = 0; y < height; y += 2) { // Sample every 2 pixels for better performance
-      for (let x = 0; x < width; x += 2) {
+    // Create smooth terrain using canvas gradients and shapes
+    for (let y = 0; y < height; y += 4) {
+      for (let x = 0; x < width; x += 4) {
         const cell = environment.getCell(x, y);
         const isLand = cell.type === 'land';
         
-        // Fill 2x2 block
-        for (let dy = 0; dy < 2 && y + dy < height; dy++) {
-          for (let dx = 0; dx < 2 && x + dx < width; dx++) {
-            const i = ((y + dy) * width + (x + dx)) * 4;
-            if (isLand) {
-              terrainData.data[i] = 40;     // R - brown land
-              terrainData.data[i + 1] = 30; // G
-              terrainData.data[i + 2] = 15; // B
-            } else {
-              terrainData.data[i] = 0;      // R - dark blue water
-              terrainData.data[i + 1] = 20; // G
-              terrainData.data[i + 2] = 60; // B
-            }
-            terrainData.data[i + 3] = 255; // Alpha
-          }
+        if (isLand) {
+          // Bright green land areas
+          ctx.fillStyle = '#4ade80'; // Bright green
+        } else {
+          // Dark blue water areas  
+          ctx.fillStyle = '#1e40af'; // Dark blue
         }
+        
+        // Smooth 4x4 blocks with slight randomness for organic look
+        const jitter = Math.sin(x * 0.1) * Math.cos(y * 0.1) * 2;
+        ctx.fillRect(x + jitter, y + jitter, 4, 4);
       }
     }
-    ctx.putImageData(terrainData, 0, 0);
     
-    // Draw Lenia organisms as cellular patterns
+    // Draw Lenia organisms as real cellular automata patterns
     const leniaOrganisms = particleLife.getLeniaOrganisms();
     for (const lenia of leniaOrganisms) {
       const centerX = lenia.position.x;
       const centerY = lenia.position.y;
-      const radius = lenia.radius;
+      const fieldData = lenia.getFieldData();
+      const fieldSize = fieldData.size;
+      const field = fieldData.data;
       
-      // Draw as a translucent cellular blob
-      ctx.globalAlpha = 0.6;
-      ctx.fillStyle = '#00ffff'; // Cyan for Lenia
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-      ctx.fill();
+      // Draw actual Lenia cellular pattern
+      const cellSize = 2; // Size of each cell in pixels
+      const startX = centerX - (fieldSize * cellSize) / 2;
+      const startY = centerY - (fieldSize * cellSize) / 2;
       
-      // Draw cellular pattern details
-      ctx.globalAlpha = 0.3;
-      ctx.fillStyle = '#ffffff';
-      for (let i = 0; i < 8; i++) {
-        const angle = (i / 8) * 2 * Math.PI;
-        const x = centerX + Math.cos(angle) * radius * 0.6;
-        const y = centerY + Math.sin(angle) * radius * 0.6;
-        ctx.beginPath();
-        ctx.arc(x, y, radius * 0.2, 0, 2 * Math.PI);
-        ctx.fill();
+      for (let y = 0; y < fieldSize; y++) {
+        for (let x = 0; x < fieldSize; x++) {
+          const intensity = field[y * fieldSize + x];
+          if (intensity > 0.1) { // Only draw significant cells
+            // Use intensity to determine color
+            const alpha = intensity;
+            ctx.fillStyle = `rgba(0, 255, 255, ${alpha})`; // Cyan with varying transparency
+            ctx.fillRect(
+              startX + x * cellSize, 
+              startY + y * cellSize, 
+              cellSize, 
+              cellSize
+            );
+          }
+        }
       }
-      ctx.globalAlpha = 1.0; // Reset alpha
     }
 
     // Draw particles/atoms as circles with particle-life physics
