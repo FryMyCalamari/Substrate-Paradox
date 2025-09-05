@@ -1,19 +1,15 @@
 import React, { useState } from 'react';
 import { useSimulation } from '../../lib/stores/useSimulation';
+import { useSelectedOrganism } from '../../lib/stores/useSelectedOrganism';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Progress } from '../ui/progress';
 import { Button } from '../ui/button';
 import { LeniaOrganism } from '../../lib/simulation/LeniaOrganisms';
 import { ParticleOrganism } from '../../lib/simulation/ParticleOrganisms';
 
-interface OrganismProfile {
-  type: 'lenia' | 'particle';
-  organism: LeniaOrganism | ParticleOrganism;
-}
-
 const Statistics: React.FC = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [selectedOrganism, setSelectedOrganism] = useState<OrganismProfile | null>(null);
+  const { selectedOrganism, clearSelection } = useSelectedOrganism();
   
   const {
     leniaOrganisms,
@@ -52,7 +48,8 @@ const Statistics: React.FC = () => {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const formatNumber = (num: number): string => {
+  const formatNumber = (num: number | undefined): string => {
+    if (num === undefined || num === null || isNaN(num)) return '0.0';
     return num.toFixed(1);
   };
 
@@ -71,7 +68,7 @@ const Statistics: React.FC = () => {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setSelectedOrganism(null)}
+            onClick={clearSelection}
             className="text-gray-400 hover:text-white h-6 w-6 p-0"
           >
             ×
@@ -97,12 +94,12 @@ const Statistics: React.FC = () => {
               <span className="text-white">{formatNumber((organism as LeniaOrganism).radius)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400">Growth:</span>
-              <span className="text-white">{formatNumber((organism as LeniaOrganism).genome.growthRate * 100)}%</span>
+              <span className="text-gray-400">Growth Mean:</span>
+              <span className="text-white">{formatNumber((organism as LeniaOrganism).genome.growthMean)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400">Mutation:</span>
-              <span className="text-white">{formatNumber((organism as LeniaOrganism).genome.mutationRate * 100)}%</span>
+              <span className="text-gray-400">Growth Std:</span>
+              <span className="text-white">{formatNumber((organism as LeniaOrganism).genome.growthStd)}</span>
             </div>
           </div>
         )}
@@ -215,8 +212,8 @@ const Statistics: React.FC = () => {
                   <span className="text-white">{formatNumber(resourceStats.totalR2)}</span>
                 </div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-gray-400">Land/Water:</span>
-                  <span className="text-white">{formatNumber(resourceStats.landPercentage)}%</span>
+                  <span className="text-gray-400">Water %:</span>
+                  <span className="text-white">{formatNumber(environment.waterPercentage * 100)}%</span>
                 </div>
               </div>
             </div>
@@ -235,10 +232,5 @@ const Statistics: React.FC = () => {
   );
 };
 
-// Export function to set selected organism (to be called from SimulationCanvas)
-export const setSelectedOrganism = (organism: LeniaOrganism | ParticleOrganism | null) => {
-  // This will be handled via a global state or ref
-  console.log('Selected organism:', organism);
-};
 
 export default Statistics;
