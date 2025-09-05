@@ -75,17 +75,17 @@ export class RealLenia {
   }
   
   // Real Lenia update based on continuous cellular automata
-  public update(deltaTime: number, worldSize: { width: number; height: number }): void {
+  public update(deltaTime: number, worldSize: { width: number; height: number }, otherLenia?: RealLenia[]): void {
     this.age += deltaTime;
     
-    // Update field using Lenia rules - MUCH FASTER
-    this.updateLeniaField(deltaTime * 10); // 10x faster Lenia evolution
+    // Update field using Lenia rules with organism interactions - PROPER SPEED
+    this.updateLeniaField(deltaTime * 0.5, otherLenia); // Much slower, stable evolution
     
     // Move based on pattern asymmetry (like real Lenia organisms)
     this.updateMovement(deltaTime, worldSize);
   }
   
-  private updateLeniaField(dt: number): void {
+  private updateLeniaField(dt: number, otherLenia?: RealLenia[]): void {
     const newField = new Float32Array(this.fieldSize * this.fieldSize);
     const center = this.fieldSize / 2;
     
@@ -94,7 +94,7 @@ export class RealLenia {
       for (let x = 0; x < this.fieldSize; x++) {
         const i = y * this.fieldSize + x;
         
-        // Compute neighbor sum (convolution with kernel)
+        // Compute neighbor sum (convolution with kernel) + interactions with other Lenia
         let neighborSum = 0;
         let kernelSum = 0;
         
@@ -103,16 +103,36 @@ export class RealLenia {
             const nx = x + kx;
             const ny = y + ky;
             
+            let fieldValue = 0;
+            
+            // Sample from own field
             if (nx >= 0 && nx < this.fieldSize && ny >= 0 && ny < this.fieldSize) {
-              const dist = Math.sqrt(kx * kx + ky * ky);
-              if (dist <= this.genome.R) {
-                // Unimodal kernel (bell-shaped)
-                const kernelValue = Math.exp(-Math.pow(dist / this.genome.R, 2) * 4);
-                const fieldValue = this.field[ny * this.fieldSize + nx];
-                
-                neighborSum += kernelValue * fieldValue;
-                kernelSum += kernelValue;
+              fieldValue = this.field[ny * this.fieldSize + nx];
+            }
+            
+            // Add contributions from other Lenia organisms (interaction/overlap)
+            if (otherLenia && otherLenia.length > 0) {
+              const worldX = this.position.x + (nx - this.fieldSize/2);
+              const worldY = this.position.y + (ny - this.fieldSize/2);
+              
+              for (const other of otherLenia) {
+                if (other !== this) {
+                  const otherIntensity = other.getPatternIntensityAt(worldX, worldY);
+                  if (otherIntensity > 0.1) {
+                    // Organisms interact when overlapping - can compete or cooperate
+                    fieldValue += otherIntensity * 0.3; // 30% contribution from neighbors
+                  }
+                }
               }
+            }
+            
+            const dist = Math.sqrt(kx * kx + ky * ky);
+            if (dist <= this.genome.R) {
+              // Unimodal kernel (bell-shaped)
+              const kernelValue = Math.exp(-Math.pow(dist / this.genome.R, 2) * 4);
+              
+              neighborSum += kernelValue * fieldValue;
+              kernelSum += kernelValue;
             }
           }
         }
@@ -191,9 +211,9 @@ export class RealLenia {
       const noiseX = (Math.random() - 0.5) * randomFactor;
       const noiseY = (Math.random() - 0.5) * randomFactor;
       
-      // Dynamic speed based on energy and pattern complexity
+      // Dynamic speed based on energy and pattern complexity - STRONGER MOVEMENT
       const patternComplexity = totalMass / (this.fieldSize * this.fieldSize);
-      const baseSpeed = 25.0 * dt * this.energy * (0.5 + patternComplexity * 1.5);
+      const baseSpeed = 50.0 * dt * this.energy * (1.0 + patternComplexity * 2.0);
       
       // Calculate acceleration in ALL directions
       const accelerationX = (combinedX + noiseX) * baseSpeed;

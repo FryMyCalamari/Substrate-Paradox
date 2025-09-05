@@ -256,8 +256,9 @@ export class HybridParticleLife {
   private updateLeniaOrganisms(deltaTime: number): void {
     const worldSize = { width: this.worldWidth, height: this.worldHeight };
     
+    // Update each Lenia organism with awareness of others (for interactions)
     for (const lenia of this.leniaOrganisms) {
-      lenia.update(deltaTime, worldSize);
+      lenia.update(deltaTime, worldSize, this.leniaOrganisms);
     }
   }
 
