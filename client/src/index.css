@@ -2,6 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Custom slider styling for high contrast */
+.slider-white [data-orientation="horizontal"] {
+  background-color: #374151 !important; /* Gray-700 track */
+}
+
+.slider-white [data-orientation="horizontal"] [data-state="active"] {
+  background-color: #9CA3AF !important; /* Gray-400 active track */
+}
+
+.slider-white button {
+  background-color: #F3F4F6 !important; /* Gray-100 thumb */
+  border: 2px solid #4B5563 !important; /* Gray-600 border */
+}
+
+.slider-white button:hover {
+  background-color: #E5E7EB !important; /* Gray-200 hover */
+}
+
+.slider-white button:focus {
+  background-color: #D1D5DB !important; /* Gray-300 focus */
+  outline: 2px solid #9CA3AF !important; /* Gray-400 focus ring */
+}
+
 @layer base {
   * {
     @apply border-border;

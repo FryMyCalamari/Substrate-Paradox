@@ -101,7 +101,7 @@ const NewSimulationCanvas: React.FC = () => {
       ctx.globalAlpha = 1.0; // Reset alpha
     }
 
-    // Draw particles/atoms with maximum performance
+    // Draw particles/atoms as circles
     const atoms = particleLife.getAtoms();
     const colors = particleLife.getColors();
     
@@ -112,10 +112,12 @@ const NewSimulationCanvas: React.FC = () => {
       const colorIndex = atom[4];
       const color = colors[colorIndex] || 'white';
       
-      // Draw as small squares for maximum performance
+      // Draw as circles for better visual appeal
       ctx.fillStyle = color;
       const radius = settings.atomRadius;
-      ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, 2 * Math.PI);
+      ctx.fill();
     }
 
     // Continue animation
