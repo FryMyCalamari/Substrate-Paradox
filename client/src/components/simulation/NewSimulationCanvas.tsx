@@ -97,7 +97,7 @@ const NewSimulationCanvas: React.FC = () => {
       }
     }
     
-    // Draw Lenia organisms as completely smooth organic blobs - NO GRID LINES
+    // Draw RADIANT Lenia organisms with sharp, bright highlights - like reference images
     const leniaOrganisms = particleLife.getLeniaOrganisms();
     for (const lenia of leniaOrganisms) {
       const centerX = lenia.position.x;
@@ -106,54 +106,60 @@ const NewSimulationCanvas: React.FC = () => {
       const fieldSize = fieldData.size;
       const field = fieldData.data;
       
-      // Create smooth metaball-like rendering with gradients
+      // Create SHARP radiant rendering with defined edges and bright highlights
       ctx.save();
       
-      // Create radial gradients for smooth organic appearance
-      const maxRadius = fieldSize * 2;
-      for (let pass = 0; pass < 3; pass++) { // Multiple passes for smooth blending
-        const passRadius = maxRadius * (1 - pass * 0.3);
-        const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, passRadius);
+      // Sample field to get maximum intensity for vibrant rendering
+      let maxIntensity = 0;
+      let totalIntensity = 0;
+      const sampleCount = fieldSize * fieldSize;
+      
+      for (let i = 0; i < sampleCount; i++) {
+        const intensity = field[i];
+        totalIntensity += intensity;
+        maxIntensity = Math.max(maxIntensity, intensity);
+      }
+      const avgIntensity = totalIntensity / sampleCount;
+      
+      if (maxIntensity > 0.02) {
+        const radius = fieldSize * 1.5;
         
-        // Sample field at strategic points for smooth interpolation
-        const samples = 16; // Circular sampling
-        let avgIntensity = 0;
-        let maxIntensity = 0;
-        
-        for (let i = 0; i < samples; i++) {
-          const angle = (i / samples) * 2 * Math.PI;
-          const sampleRadius = passRadius * 0.3;
-          const sampleX = Math.floor((centerX + Math.cos(angle) * sampleRadius - centerX) + fieldSize/2);
-          const sampleY = Math.floor((centerY + Math.sin(angle) * sampleRadius - centerY) + fieldSize/2);
+        // Multiple passes for RADIANT appearance with bright highlights
+        for (let pass = 0; pass < 2; pass++) {
+          const passRadius = radius * (1 - pass * 0.4);
+          const intensity = maxIntensity * (1 - pass * 0.3);
           
-          if (sampleX >= 0 && sampleX < fieldSize && sampleY >= 0 && sampleY < fieldSize) {
-            const intensity = field[sampleY * fieldSize + sampleX];
-            avgIntensity += intensity;
-            maxIntensity = Math.max(maxIntensity, intensity);
+          if (intensity > 0.02) {
+            // SHARP, bright colors with high contrast - like golden reference images  
+            const hue = (lenia.age * 30 + intensity * 200) % 360;
+            const saturation = 100; // Maximum saturation for vibrant colors
+            const lightness = 65 + intensity * 25; // Bright highlights
+            
+            // Create sharp radial gradient with defined edges (RASTERIZED look)
+            const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, passRadius);
+            
+            // Sharp transitions for rasterized/pixelated appearance
+            gradient.addColorStop(0, `hsla(${hue}, ${saturation}%, ${lightness + 15}%, 1)`); // BRIGHT center
+            gradient.addColorStop(0.4, `hsla(${hue}, ${saturation}%, ${lightness + 10}%, 0.9)`); // Bright mid
+            gradient.addColorStop(0.7, `hsla(${hue}, ${saturation * 0.9}%, ${lightness}%, 0.7)`); // Defined edge  
+            gradient.addColorStop(0.85, `hsla(${hue}, ${saturation * 0.8}%, ${lightness * 0.8}%, 0.4)`); // Sharp cutoff
+            gradient.addColorStop(1, `hsla(${hue}, ${saturation * 0.6}%, ${lightness * 0.6}%, 0)`); // Clean edge
+            
+            // Add bright glow effect for RADIANT appearance
+            ctx.shadowColor = `hsla(${hue}, 100%, 80%, 0.8)`;
+            ctx.shadowBlur = 20;
+            
+            ctx.fillStyle = gradient;
+            ctx.globalCompositeOperation = pass === 0 ? 'source-over' : 'screen';
+            
+            // Draw sharp circle with defined edges
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, passRadius, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Reset shadow for clean rendering
+            ctx.shadowBlur = 0;
           }
-        }
-        avgIntensity /= samples;
-        
-        if (avgIntensity > 0.02) {
-          // Create flowing rainbow colors based on age and intensity
-          const timeHue = (lenia.age * 50) % 360;
-          const hue = (timeHue + avgIntensity * 120) % 360;
-          const saturation = Math.min(90, 40 + avgIntensity * 80);
-          const lightness = Math.min(70, 30 + avgIntensity * 60);
-          
-          // Multiple color stops for smooth organic gradient
-          gradient.addColorStop(0, `hsla(${hue}, ${saturation}%, ${lightness}%, ${maxIntensity * 0.8})`);
-          gradient.addColorStop(0.3, `hsla(${(hue + 60) % 360}, ${saturation * 0.8}%, ${lightness * 0.9}%, ${avgIntensity * 0.6})`);
-          gradient.addColorStop(0.7, `hsla(${(hue + 120) % 360}, ${saturation * 0.6}%, ${lightness * 0.8}%, ${avgIntensity * 0.3})`);
-          gradient.addColorStop(1, `hsla(${(hue + 180) % 360}, ${saturation * 0.4}%, ${lightness * 0.7}%, 0)`);
-          
-          ctx.fillStyle = gradient;
-          ctx.globalCompositeOperation = pass === 0 ? 'source-over' : 'screen';
-          
-          // Draw smooth circle - no squares!
-          ctx.beginPath();
-          ctx.arc(centerX, centerY, passRadius, 0, 2 * Math.PI);
-          ctx.fill();
         }
       }
       

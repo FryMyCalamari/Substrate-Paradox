@@ -44,42 +44,7 @@ function App() {
         <NewSimulationCanvas />
       </div>
 
-      {/* Status Indicator */}
-      <div style={{
-        position: 'absolute',
-        bottom: '20px',
-        right: '20px',
-        color: 'white',
-        fontSize: '14px',
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        padding: '8px 12px',
-        borderRadius: '6px',
-        border: '1px solid #333'
-      }}>
-        Status: {isRunning ? '🟢 Running' : '⏸️ Paused'}
-      </div>
-
-      {/* Instructions */}
-      <div style={{
-        position: 'absolute',
-        top: '20px',
-        right: '20px',
-        color: '#aaa',
-        fontSize: '12px',
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        padding: '12px',
-        borderRadius: '6px',
-        border: '1px solid #333',
-        maxWidth: '250px'
-      }}>
-        <div style={{ marginBottom: '8px', fontWeight: 'bold', color: 'white' }}>
-          Particle Life Simulation
-        </div>
-        <div>• Click: Attract particles</div>
-        <div>• Shift+Click: Repel particles</div>
-        <div>• R: Random rules</div>
-        <div>• O: Reset positions</div>
-      </div>
+      {/* Clean interface - controls are in the left panel */}
     </div>
   );
 }
