@@ -22,8 +22,8 @@ interface ParticleLifeState {
 const defaultSettings: HybridParticleLifeSettings = {
   atomsPerColor: 200,
   numColors: 4,
-  timeScale: 1.0,
-  viscosity: 0.7,
+  timeScale: 5.0, // Much faster simulation
+  viscosity: 0.95, // Less viscous for faster movement
   gravity: 0.0,
   wallRepel: 40,
   atomRadius: 2,
@@ -31,9 +31,9 @@ const defaultSettings: HybridParticleLifeSettings = {
   radii: [], // Will be generated properly
   // Environmental settings
   landWaterRatio: 0.3,
-  terrainViscosity: 0.2,
+  terrainViscosity: 0.1, // Less terrain resistance
   leniaPopulation: 3,
-  leniaViscosity: 0.1, // Very viscous inside Lenia (0.1 = 10x slower)
+  leniaViscosity: 0.8, // Much less viscous inside Lenia
 };
 
 export const useParticleLife = create<ParticleLifeState>((set, get) => ({
@@ -74,6 +74,9 @@ export const useParticleLife = create<ParticleLifeState>((set, get) => ({
     const { particleLife } = get();
     if (particleLife) {
       particleLife.randomizeRules();
+      // Force update settings to reflect changes
+      const newSettings = particleLife.getSettings();
+      set({ settings: newSettings });
     }
   },
 
