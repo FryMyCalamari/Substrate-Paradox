@@ -120,7 +120,7 @@ const NewSimulationCanvas: React.FC = () => {
       }
     }
     
-    // Draw REAL Lenia using continuous field rendering (like the original implementation)
+    // Draw ORGANIC Lenia with proper interactions - NO SQUARES
     const leniaOrganisms = particleLife.getLeniaOrganisms();
     for (const lenia of leniaOrganisms) {
       const centerX = lenia.position.x;
@@ -133,77 +133,61 @@ const NewSimulationCanvas: React.FC = () => {
       
       ctx.save();
       
-      // Create ImageData for smooth field rendering (like original Lenia)
-      const displaySize = fieldSize * 2; // 2 pixels per cell (like original: 128 cells → 256 pixels)
-      const imageData = ctx.createImageData(displaySize, displaySize);
-      const data = imageData.data;
+      // Efficient organic rendering - sample field at strategic points
+      const cellSize = 1.5; // Size of each field cell in pixels
+      const halfSize = fieldSize * cellSize * 0.5;
       
-      // Fill ImageData with continuous field values
-      for (let y = 0; y < displaySize; y++) {
-        for (let x = 0; x < displaySize; x++) {
-          // Map display coordinates to field coordinates
-          const fieldX = x / 2;  // Convert back to field coordinate
-          const fieldY = y / 2;
+      // Draw cells as organic dots/circles (no squares)
+      for (let fy = 0; fy < fieldSize; fy++) {
+        for (let fx = 0; fx < fieldSize; fx++) {
+          const intensity = field[fy * fieldSize + fx];
           
-          // Sample field with smooth interpolation
-          const intensity = sampleFieldSmooth(field, fieldX, fieldY, fieldSize);
-          
-          // Calculate pixel index
-          const pixelIndex = (y * displaySize + x) * 4;
-          
-          if (intensity > 0.01) {
-            // Real Lenia color mapping (continuous like original)
+          if (intensity > 0.05) { // Only draw significant cells
+            const worldX = centerX - halfSize + fx * cellSize;
+            const worldY = centerY - halfSize + fy * cellSize;
+            
+            // Organic color based on intensity and position
             const normalizedIntensity = Math.min(1, intensity);
+            let r, g, b, alpha;
             
-            // Color scheme similar to original Lenia - smooth transitions
-            let r, g, b, a;
-            
-            if (normalizedIntensity < 0.2) {
-              // Dark blue/purple for low activity
-              const t = normalizedIntensity / 0.2;
-              r = Math.floor(t * 100);
-              g = Math.floor(t * 50); 
-              b = Math.floor(150 + t * 105);
-              a = Math.floor(t * 200 + 55);
-            } else if (normalizedIntensity < 0.5) {
-              // Green/cyan for medium activity  
-              const t = (normalizedIntensity - 0.2) / 0.3;
-              r = Math.floor(100 - t * 50);
-              g = Math.floor(50 + t * 150);
-              b = Math.floor(255 - t * 100);
-              a = Math.floor(200 + t * 55);
-            } else if (normalizedIntensity < 0.8) {
-              // Yellow/orange for high activity
-              const t = (normalizedIntensity - 0.5) / 0.3;
-              r = Math.floor(50 + t * 205);
-              g = Math.floor(200 + t * 55);
-              b = Math.floor(155 - t * 155);
-              a = 255;
+            if (normalizedIntensity < 0.3) {
+              // Low activity - blue tones
+              r = 50;
+              g = 100 + normalizedIntensity * 100;
+              b = 200 + normalizedIntensity * 55;
+              alpha = normalizedIntensity * 2;
+            } else if (normalizedIntensity < 0.7) {
+              // Medium activity - green/yellow
+              const t = (normalizedIntensity - 0.3) / 0.4;
+              r = 100 + t * 155;
+              g = 200 + t * 55;
+              b = 150 - t * 100;
+              alpha = 0.6 + t * 0.4;
             } else {
-              // Bright white/yellow for peak activity (like original golden organisms)
-              const t = (normalizedIntensity - 0.8) / 0.2;
+              // High activity - bright yellow/white (like reference)
+              const t = (normalizedIntensity - 0.7) / 0.3;
               r = 255;
               g = 255;
-              b = Math.floor(155 + t * 100);
-              a = 255;
+              b = 200 + t * 55;
+              alpha = 1.0;
             }
             
-            // Set pixel color
-            data[pixelIndex] = r;     // Red
-            data[pixelIndex + 1] = g; // Green  
-            data[pixelIndex + 2] = b; // Blue
-            data[pixelIndex + 3] = a; // Alpha
-          } else {
-            // Transparent background
-            data[pixelIndex + 3] = 0;
+            // Draw as small organic circles (not squares!)
+            ctx.fillStyle = `rgba(${Math.floor(r)}, ${Math.floor(g)}, ${Math.floor(b)}, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(worldX, worldY, cellSize * (0.7 + intensity * 0.8), 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Add glow for high intensity
+            if (intensity > 0.6) {
+              ctx.fillStyle = `rgba(255, 255, 255, ${(intensity - 0.6) * 0.5})`;
+              ctx.beginPath();
+              ctx.arc(worldX, worldY, cellSize * 0.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
         }
       }
-      
-      // Draw the smooth field image to canvas
-      const startX = centerX - displaySize / 2;
-      const startY = centerY - displaySize / 2;
-      ctx.putImageData(imageData, startX, startY);
       
       ctx.restore();
     }
