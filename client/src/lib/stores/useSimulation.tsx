@@ -38,8 +38,8 @@ interface SimulationState {
 }
 
 const defaultSettings: SimulationSettings = {
-  foodAmount: 0.5,
-  waterAmount: 0.5,
+  foodAmount: 2.0,
+  waterAmount: 1.5,
   leniaPopulation: 10,
   particlePopulation: 8,
   enableMutation: true,

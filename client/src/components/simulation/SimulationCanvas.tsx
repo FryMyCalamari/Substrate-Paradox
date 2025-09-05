@@ -37,8 +37,9 @@ const SimulationCanvas: React.FC = () => {
         
         // Environment data
         const envCell = environment.getCell(x, y);
-        envData[i] = Math.floor(envCell.resources.R1 * 255); // R1
-        envData[i + 1] = Math.floor(envCell.resources.R2 * 255); // R2
+        // Boost resource visibility by clamping to proper range
+        envData[i] = Math.floor(Math.min(envCell.resources.R1 * 512, 255)); // R1 - boosted
+        envData[i + 1] = Math.floor(Math.min(envCell.resources.R2 * 512, 255)); // R2 - boosted
         envData[i + 2] = envCell.type === 'land' ? 255 : 0; // Land type
         envData[i + 3] = 255; // Alpha
         
@@ -123,10 +124,18 @@ const SimulationCanvas: React.FC = () => {
             vec3(0.2, 0.15, 0.1) : // Land (brown)
             vec3(0.0, 0.1, 0.3);   // Water (dark blue)
           
-          // Add resource visualization
+          // Enhanced resource visualization - much brighter
           vec3 resourceColor = vec3(0.0);
-          resourceColor += vec3(0.0, r1 * 0.8, 0.0); // R1 as green
-          resourceColor += vec3(r2 * 0.6, 0.0, r2 * 0.8); // R2 as purple
+          
+          // R1 (food) as bright green - very visible on land
+          if (landType > 0.5 && r1 > 0.01) {
+            resourceColor += vec3(0.0, r1 * 2.0, r1 * 0.5); // Bright green with subtle yellow
+          }
+          
+          // R2 (water resources) as bright blue - visible in water
+          if (landType <= 0.5 && r2 > 0.01) {
+            resourceColor += vec3(0.0, r2 * 0.8, r2 * 2.0); // Bright blue
+          }
           
           // Add organism visualization
           vec3 organismColor = vec3(0.0);
@@ -135,8 +144,8 @@ const SimulationCanvas: React.FC = () => {
           // Particle organisms as orange/red
           organismColor += particleIntensity * vec3(1.0, 0.6, 0.2);
           
-          // Combine colors
-          vec3 finalColor = baseColor + resourceColor * 0.6 + organismColor;
+          // Combine colors with brighter resources
+          vec3 finalColor = baseColor + resourceColor + organismColor;
           
           // Add some subtle animation
           finalColor += 0.05 * sin(uTime * 2.0 + coord.x * 10.0 + coord.y * 10.0) * 
