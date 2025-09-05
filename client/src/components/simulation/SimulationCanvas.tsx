@@ -147,7 +147,7 @@ const SimulationCanvas: React.FC = () => {
         
         // Enhanced environment sampling with smooth filtering
         vec4 sampleEnvironmentSmooth(vec2 uv) {
-          vec2 texelSize = 1.0 / textureSize(uEnvironmentTexture, 0);
+          vec2 texelSize = 1.0 / uResolution;
           
           // 4-tap bilinear sampling
           vec4 tl = texture2D(uEnvironmentTexture, uv + vec2(-0.5, -0.5) * texelSize);
@@ -155,7 +155,7 @@ const SimulationCanvas: React.FC = () => {
           vec4 bl = texture2D(uEnvironmentTexture, uv + vec2(-0.5, 0.5) * texelSize);
           vec4 br = texture2D(uEnvironmentTexture, uv + vec2(0.5, 0.5) * texelSize);
           
-          vec2 f = fract(uv * textureSize(uEnvironmentTexture, 0));
+          vec2 f = fract(uv * uResolution);
           vec4 top = mix(tl, tr, f.x);
           vec4 bottom = mix(bl, br, f.x);
           
@@ -262,8 +262,8 @@ const SimulationCanvas: React.FC = () => {
     
     // Update particle system
     const particleData = particleOrganisms.map(org => ({
-      position: org.position,
-      velocity: org.velocity || { x: 0, y: 0 },
+      position: org.centerOfMass, // Use centerOfMass instead of position
+      velocity: { x: 0, y: 0 }, // ParticleOrganism velocity is computed internally
       energy: org.energy,
       age: org.age,
       type: 0
@@ -294,18 +294,20 @@ const SimulationCanvas: React.FC = () => {
     <group>
       {/* Main simulation plane with enhanced GPU rendering */}
       <mesh 
-        ref={meshRef}
-        material={shaderMaterial}
-        onUpdate={(self) => {
-          materialRef.current = self.material as THREE.ShaderMaterial;
+        ref={(mesh) => {
+          meshRef.current = mesh;
+          if (mesh?.material) {
+            (materialRef as any).current = mesh.material;
+          }
         }}
+        material={shaderMaterial}
       >
         <planeGeometry args={[20, 20]} />
       </mesh>
       
       {/* GPU-rendered particle system */}
       {gpuManagerRef.current?.getParticleSystem() && (
-        <primitive object={gpuManagerRef.current.getParticleSystem()} />
+        <primitive object={gpuManagerRef.current.getParticleSystem()!} />
       )}
     </group>
   );
