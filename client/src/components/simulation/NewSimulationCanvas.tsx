@@ -40,27 +40,9 @@ const NewSimulationCanvas: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Clear canvas with black background
+    // Simple black background - EXACTLY like original particle-life
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, width, height);
-
-    // Skip terrain rendering for performance - just use a simple gradient background
-    const gradient = ctx.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, '#001122'); // Dark blue top
-    gradient.addColorStop(1, '#330011'); // Dark purple bottom
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
-    
-    // Draw Lenia organisms as simple circles for performance
-    const leniaOrganisms = particleLife.getLeniaOrganisms();
-    ctx.globalAlpha = 0.3;
-    for (const lenia of leniaOrganisms) {
-      ctx.fillStyle = '#00ffff'; // Cyan for Lenia
-      ctx.beginPath();
-      ctx.arc(lenia.position.x, lenia.position.y, lenia.radius, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1.0;
 
     // Draw particles/atoms as circles
     const atoms = particleLife.getAtoms();

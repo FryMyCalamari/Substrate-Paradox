@@ -1,9 +1,9 @@
 import { create } from 'zustand';
-import { ParticleLife, ParticleLifeSettings } from '../simulation/ParticleLife';
+import { OriginalParticleLife, ParticleLifeSettings } from '../simulation/OriginalParticleLife';
 
 interface ParticleLifeState {
   // Simulation instance
-  particleLife: ParticleLife | null;
+  particleLife: OriginalParticleLife | null;
   isRunning: boolean;
   
   // Settings
@@ -20,20 +20,15 @@ interface ParticleLifeState {
 }
 
 const defaultSettings: ParticleLifeSettings = {
-  atomsPerColor: 100, // Further reduced for better performance
+  atomsPerColor: 200, // Back to original amount for proper testing
   numColors: 4,
   timeScale: 1.0,
   viscosity: 0.7,
   gravity: 0.0,
   wallRepel: 40,
   atomRadius: 2,
-  rules: [], // Will be generated
-  radii: [], // Will be generated
-  // Environmental settings
-  landWaterRatio: 0.3,
-  terrainViscosity: 0.2,
-  leniaPopulation: 1, // Just 1 for now to test performance
-  leniaViscosity: 0.1, // Very viscous inside Lenia (0.1 = 10x slower)
+  rules: [], // Will be generated properly
+  radii: [], // Will be generated properly
 };
 
 export const useParticleLife = create<ParticleLifeState>((set, get) => ({
@@ -43,7 +38,7 @@ export const useParticleLife = create<ParticleLifeState>((set, get) => ({
   settings: defaultSettings,
 
   initialize: (width: number, height: number) => {
-    const particleLife = new ParticleLife(width, height, defaultSettings);
+    const particleLife = new OriginalParticleLife(width, height, defaultSettings);
     
     set({
       particleLife,

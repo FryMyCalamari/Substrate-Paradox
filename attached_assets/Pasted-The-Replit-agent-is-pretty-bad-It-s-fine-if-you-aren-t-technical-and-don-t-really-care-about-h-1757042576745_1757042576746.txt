@@ -1,0 +1,31 @@
+The Replit agent is pretty bad...
+
+It's fine if you aren't technical and don't really care about how the thing gets built, what your code looks like, etc. 
+
+Most users (probably) don't realize that is has these bad habits: 
+
+💨 It is prompted to show you progress frequently and often, so it tends to navigate around bugs or issues and create workarounds. Almost half the time it asks you/me to test something, it's showing mock data or a weird fallback — which makes you think it's working the way you expect when it's really not. 
+
+Example: I'm using CrewAI for the backend of one of my projects and it snuck in a direct call to the OpenAI API to get a similar response back and told me that Crew was working as expected. 
+
+🚒 They prioritized speed over accuracy, so by the time you read the most recent message from the agent, it may have already undone previous work, changed something critical, or created a duplicate solution. This also means you burn through your usage quickly and pay extra for its mistakes. 
+
+Example: I'm using python based FastAPI and I scrolled down to find it had already written and implemented Express/Node.js... 😡 
+
+🧠 There's almost 0 context or memory between agent sessions and also within a single thread. You can give it very clear direction about the project, how it should be structured, what it should be focused on, etc. and within 5 minutes it could be doing the exact opposite of what you asked or creating another version of something that already exists. 
+
+Example: I walked it through the architecture one piece at a time. Gave it specific rules and directives in addition to clear mapping for how it all should connect. The second I switched from pure back end clean up to connecting to the UI, it forgot everything and started re-implementing things that were already there in a random folder. 
+
+I really love that Replit handles the devops side of it and hosting + deployments. I'm technical but I'm not an engineer, and I don't really have the interest to learn. 
+
+So here's what I did: 
+
+1️⃣ Added the memory MCP that I use with Anthropic Claude desktop to Cursor
+2️⃣ Built out the node I had for the project with more technical detail and checked both Claude and Cursor to make sure they were able to access the updates 
+3️⃣ Used the CrewAI custom GPT to get feedback on my project structure and to get clear direction for the Cursor agent to help with clean up. 
+4️⃣ Added a Readme with specific details about the architecture, functionality, and intended roadmap - for quick context. 
+5️⃣ Made sure both Replit and Cursor are connected to the same repo in GitHub
+
+My plan is to build out the requirements, roadmap, etc. in Claude and write it to the knowledge graph, build it out in Cursor, and then deploy and test in Replit. It's more complicated but it already feels much more productive. 
+
+Would love to hear from anyone else who has gone beyond prompting with the vibe coding and found a good process/workflow.
