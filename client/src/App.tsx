@@ -1,104 +1,84 @@
-import React, { Suspense, useEffect } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
-import * as THREE from 'three';
-import SimulationCanvas from './components/simulation/SimulationCanvas';
-import ControlPanel from './components/simulation/ControlPanel';
-import Statistics from './components/simulation/Statistics';
-import { useSimulation } from './lib/stores/useSimulation';
+import React, { useEffect } from 'react';
+import NewSimulationCanvas from './components/simulation/NewSimulationCanvas';
+import { ParticleLifeControls } from './components/simulation/ParticleLifeControls';
+import { useParticleLife } from './lib/stores/useParticleLife';
 import "@fontsource/inter";
 
 function App() {
-  const { initialize, isRunning } = useSimulation();
+  const { isRunning, play } = useParticleLife();
 
+  // Auto-start the simulation
   useEffect(() => {
-    // Initialize the simulation on app start
-    initialize();
-  }, [initialize]);
+    setTimeout(() => play(), 100);
+  }, [play]);
 
   return (
-    <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
-      {/* Main 3D Canvas */}
-      <Canvas
-        camera={{
-          position: [0, 0, 10],
-          fov: 45,
-          near: 0.1,
-          far: 1000
-        }}
-        gl={{
-          antialias: true,
-          powerPreference: "high-performance",
-          alpha: false
-        }}
-      >
-        <color attach="background" args={["#0a0a0a"]} />
-        
-        {/* Lighting */}
-        <ambientLight intensity={0.3} />
-        <directionalLight position={[10, 10, 5]} intensity={0.7} />
-        
-        <Suspense fallback={null}>
-          <SimulationCanvas />
-        </Suspense>
-        
-        <OrbitControls
-          enablePan={true}
-          enableZoom={true}
-          enableRotate={false}
-          maxZoom={20}
-          minZoom={1}
-          mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
-          touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }}
-        />
-      </Canvas>
+    <div style={{ 
+      width: '100vw', 
+      height: '100vh', 
+      display: 'flex',
+      backgroundColor: '#000',
+      fontFamily: 'Inter, sans-serif'
+    }}>
+      {/* Control Panel - Left Side */}
+      <div style={{
+        width: '300px',
+        height: '100vh',
+        backgroundColor: '#1a1a1a',
+        borderRight: '1px solid #333',
+        overflow: 'auto',
+        padding: '20px'
+      }}>
+        <ParticleLifeControls />
+      </div>
 
-      {/* UI Overlay */}
+      {/* Main Simulation Area */}
+      <div style={{
+        flex: 1,
+        height: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#000'
+      }}>
+        <NewSimulationCanvas />
+      </div>
+
+      {/* Status Indicator */}
       <div style={{
         position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        pointerEvents: 'none',
-        zIndex: 100
+        bottom: '20px',
+        right: '20px',
+        color: 'white',
+        fontSize: '14px',
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        padding: '8px 12px',
+        borderRadius: '6px',
+        border: '1px solid #333'
       }}>
-        {/* Control Panel */}
-        <div style={{
-          position: 'absolute',
-          top: '20px',
-          left: '20px',
-          pointerEvents: 'auto'
-        }}>
-          <ControlPanel />
-        </div>
+        Status: {isRunning ? '🟢 Running' : '⏸️ Paused'}
+      </div>
 
-        {/* Statistics - Right Side Vertical Panel */}
-        <div style={{
-          position: 'absolute',
-          top: '20px',
-          right: '20px',
-          bottom: '20px',
-          width: '200px',
-          pointerEvents: 'auto'
-        }}>
-          <Statistics />
+      {/* Instructions */}
+      <div style={{
+        position: 'absolute',
+        top: '20px',
+        right: '20px',
+        color: '#aaa',
+        fontSize: '12px',
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        padding: '12px',
+        borderRadius: '6px',
+        border: '1px solid #333',
+        maxWidth: '250px'
+      }}>
+        <div style={{ marginBottom: '8px', fontWeight: 'bold', color: 'white' }}>
+          Particle Life Simulation
         </div>
-
-        {/* Status Indicator */}
-        <div style={{
-          position: 'absolute',
-          bottom: '20px',
-          left: '20px',
-          color: 'white',
-          fontFamily: 'Inter, sans-serif',
-          fontSize: '14px',
-          backgroundColor: 'rgba(0, 0, 0, 0.7)',
-          padding: '8px 12px',
-          borderRadius: '4px'
-        }}>
-          Status: {isRunning ? 'Running' : 'Paused'}
-        </div>
+        <div>• Click: Attract particles</div>
+        <div>• Shift+Click: Repel particles</div>
+        <div>• R: Random rules</div>
+        <div>• O: Reset positions</div>
       </div>
     </div>
   );
