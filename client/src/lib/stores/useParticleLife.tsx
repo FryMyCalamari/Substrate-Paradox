@@ -1,13 +1,13 @@
 import { create } from 'zustand';
-import { OriginalParticleLife, ParticleLifeSettings } from '../simulation/OriginalParticleLife';
+import { HybridParticleLife, HybridParticleLifeSettings } from '../simulation/HybridParticleLife';
 
 interface ParticleLifeState {
   // Simulation instance
-  particleLife: OriginalParticleLife | null;
+  particleLife: HybridParticleLife | null;
   isRunning: boolean;
   
   // Settings
-  settings: ParticleLifeSettings;
+  settings: HybridParticleLifeSettings;
   
   // Actions
   initialize: (width: number, height: number) => void;
@@ -15,12 +15,12 @@ interface ParticleLifeState {
   pause: () => void;
   reset: () => void;
   randomizeRules: () => void;
-  updateSettings: (newSettings: Partial<ParticleLifeSettings>) => void;
+  updateSettings: (newSettings: Partial<HybridParticleLifeSettings>) => void;
   addPulse: (x: number, y: number, strength?: number) => void;
 }
 
-const defaultSettings: ParticleLifeSettings = {
-  atomsPerColor: 200, // Back to original amount for proper testing
+const defaultSettings: HybridParticleLifeSettings = {
+  atomsPerColor: 200,
   numColors: 4,
   timeScale: 1.0,
   viscosity: 0.7,
@@ -29,6 +29,11 @@ const defaultSettings: ParticleLifeSettings = {
   atomRadius: 2,
   rules: [], // Will be generated properly
   radii: [], // Will be generated properly
+  // Environmental settings
+  landWaterRatio: 0.3,
+  terrainViscosity: 0.2,
+  leniaPopulation: 3,
+  leniaViscosity: 0.1, // Very viscous inside Lenia (0.1 = 10x slower)
 };
 
 export const useParticleLife = create<ParticleLifeState>((set, get) => ({
@@ -38,7 +43,7 @@ export const useParticleLife = create<ParticleLifeState>((set, get) => ({
   settings: defaultSettings,
 
   initialize: (width: number, height: number) => {
-    const particleLife = new OriginalParticleLife(width, height, defaultSettings);
+    const particleLife = new HybridParticleLife(width, height, defaultSettings);
     
     set({
       particleLife,
@@ -47,14 +52,17 @@ export const useParticleLife = create<ParticleLifeState>((set, get) => ({
   },
 
   play: () => {
+    console.log('Play button clicked');
     set({ isRunning: true });
   },
 
   pause: () => {
+    console.log('Pause button clicked');
     set({ isRunning: false });
   },
 
   reset: () => {
+    console.log('Reset button clicked');
     const { particleLife } = get();
     if (particleLife) {
       particleLife.reset();
@@ -62,13 +70,14 @@ export const useParticleLife = create<ParticleLifeState>((set, get) => ({
   },
 
   randomizeRules: () => {
+    console.log('Random rules button clicked');
     const { particleLife } = get();
     if (particleLife) {
       particleLife.randomizeRules();
     }
   },
 
-  updateSettings: (newSettings: Partial<ParticleLifeSettings>) => {
+  updateSettings: (newSettings: Partial<HybridParticleLifeSettings>) => {
     const { particleLife, settings } = get();
     const updatedSettings = { ...settings, ...newSettings };
     
