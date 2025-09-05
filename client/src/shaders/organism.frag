@@ -36,21 +36,30 @@ void main() {
   // Base environment color
   vec3 baseColor = vec3(0.0);
   if (landType > 0.5) {
-    // Land color (brown/green based on resources)
-    baseColor = vec3(0.15 + r1 * 0.2, 0.12 + r1 * 0.3, 0.05);
+    // Land color (darker brown to contrast with food)
+    baseColor = vec3(0.08, 0.06, 0.02);
   } else {
-    // Water color (blue, deeper with more R2)
-    baseColor = vec3(0.02, 0.08 + r2 * 0.15, 0.25 + r2 * 0.2);
+    // Water color (darker blue to contrast with water resources)
+    baseColor = vec3(0.01, 0.03, 0.15);
   }
   
-  // Add resource visualization as overlays
+  // Make resources much more visible with stronger colors
   vec3 resourceColor = vec3(0.0);
   
-  // R1 as green tint
-  resourceColor += vec3(0.0, r1 * 0.6, r1 * 0.2);
+  // R1 (food) as bright green/yellow - much more visible
+  if (r1 > 0.01) {
+    float foodIntensity = smoothstep(0.0, 1.0, r1);
+    resourceColor += vec3(foodIntensity * 0.8, foodIntensity * 1.0, foodIntensity * 0.3);
+    // Add pulsing effect to make food more noticeable
+    float pulse = 0.8 + 0.2 * sin(uTime * 4.0 + coord.x * 30.0 + coord.y * 30.0);
+    resourceColor *= pulse;
+  }
   
-  // R2 as purple/magenta tint
-  resourceColor += vec3(r2 * 0.4, 0.0, r2 * 0.6);
+  // R2 (water resource) as bright cyan/blue
+  if (r2 > 0.01) {
+    float waterIntensity = smoothstep(0.0, 1.0, r2);
+    resourceColor += vec3(waterIntensity * 0.2, waterIntensity * 0.8, waterIntensity * 1.0);
+  }
   
   // Organism visualization
   vec3 organismColor = vec3(0.0);
@@ -63,14 +72,23 @@ void main() {
   float particleFlicker = 0.9 + 0.1 * noise(coord * 50.0 + uTime * 2.0);
   organismColor += particleIntensity * vec3(1.0, 0.5, 0.1) * particleFlicker;
   
-  // Combine all colors
+  // Combine all colors with better blending
   vec3 finalColor = baseColor;
-  finalColor = mix(finalColor, finalColor + resourceColor, 0.7);
+  
+  // Resources should be very prominent
+  finalColor += resourceColor;
+  
+  // Organisms should be clearly visible above everything else
   finalColor += organismColor;
   
-  // Add subtle environmental animation
-  float envAnimation = 0.02 * sin(uTime * 0.5 + coord.x * 5.0 + coord.y * 5.0);
-  finalColor += vec3(envAnimation * 0.5, envAnimation, envAnimation * 0.3);
+  // Ensure minimum contrast for visibility
+  finalColor = max(finalColor, vec3(0.02));
+  
+  // Add subtle environmental animation only where there are no organisms or strong resources
+  if (leniaIntensity < 0.1 && particleIntensity < 0.1 && r1 < 0.2 && r2 < 0.2) {
+    float envAnimation = 0.01 * sin(uTime * 0.5 + coord.x * 3.0 + coord.y * 3.0);
+    finalColor += vec3(envAnimation * 0.3, envAnimation * 0.5, envAnimation * 0.2);
+  }
   
   // Ensure colors stay in valid range
   finalColor = clamp(finalColor, 0.0, 1.0);
