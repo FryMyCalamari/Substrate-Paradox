@@ -22,7 +22,7 @@ const ControlPanel: React.FC = () => {
   };
 
   return (
-    <Card className="w-80 bg-black/90 text-white border-gray-600 shadow-xl backdrop-blur-sm">
+    <Card className="w-48 bg-black/90 text-white border-gray-600 shadow-xl backdrop-blur-sm">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg font-bold">Controls</CardTitle>
