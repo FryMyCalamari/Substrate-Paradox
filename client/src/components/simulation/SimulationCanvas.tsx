@@ -2,13 +2,15 @@ import React, { useRef, useEffect, useMemo, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useSimulation } from '../../lib/stores/useSimulation';
+import { useSelectedOrganism } from '../../lib/stores/useSelectedOrganism';
 import { GPUSimulationManager } from '../../lib/gpu/GPUSimulationManager';
 
 const SimulationCanvas: React.FC = () => {
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const gpuManagerRef = useRef<GPUSimulationManager | null>(null);
-  const { gl } = useThree();
+  const { gl, camera, raycaster, mouse } = useThree();
+  const { setSelectedOrganism } = useSelectedOrganism();
   
   const {
     environment,
@@ -190,6 +192,70 @@ const SimulationCanvas: React.FC = () => {
     }
   });
 
+  // Handle click detection
+  const handleClick = (event: THREE.Event) => {
+    if (!meshRef.current) return;
+    
+    // Prevent default browser behavior
+    event.stopPropagation();
+    
+    // Set up raycaster
+    raycaster.setFromCamera(mouse, camera);
+    
+    // Intersect with the simulation plane
+    const intersects = raycaster.intersectObject(meshRef.current);
+    
+    if (intersects.length > 0) {
+      const intersectPoint = intersects[0].point;
+      
+      // Convert 3D coordinates to simulation coordinates (20x20 plane maps to 256x256 simulation)
+      const simX = Math.floor(((intersectPoint.x + 10) / 20) * 256);
+      const simY = Math.floor(((intersectPoint.y + 10) / 20) * 256);
+      
+      // Check for organisms at this position
+      let foundOrganism = false;
+      
+      // Check Lenia organisms first (they might be more visible)
+      for (const lenia of leniaOrganisms) {
+        const dx = simX - lenia.position.x;
+        const dy = simY - lenia.position.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        if (dist < lenia.radius) {
+          setSelectedOrganism({
+            type: 'lenia',
+            organism: lenia
+          });
+          foundOrganism = true;
+          break;
+        }
+      }
+      
+      // If no Lenia found, check particle organisms
+      if (!foundOrganism) {
+        for (const particle of particleOrganisms) {
+          const dx = simX - particle.centerOfMass.x;
+          const dy = simY - particle.centerOfMass.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          
+          // Use a larger radius for particle organisms (they're harder to click)
+          if (dist < 20) {
+            setSelectedOrganism({
+              type: 'particle',
+              organism: particle
+            });
+            foundOrganism = true;
+            break;
+          }
+        }
+      }
+      
+      // If no organism found, clear selection
+      if (!foundOrganism) {
+        setSelectedOrganism(null);
+      }
+    }
+  };
 
   return (
     <group>
@@ -197,6 +263,7 @@ const SimulationCanvas: React.FC = () => {
       <mesh 
         ref={meshRef}
         material={shaderMaterial}
+        onClick={handleClick}
       >
         <planeGeometry args={[20, 20]} />
       </mesh>
