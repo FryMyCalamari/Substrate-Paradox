@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSimulation } from '../../lib/stores/useSimulation';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Progress } from '../ui/progress';
+import { Button } from '../ui/button';
 
 const Statistics: React.FC = () => {
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const {
     leniaOrganisms,
     particleOrganisms,
@@ -42,100 +44,98 @@ const Statistics: React.FC = () => {
   };
 
   return (
-    <Card className="w-80 bg-black/80 text-white border-gray-700">
-      <CardHeader>
-        <CardTitle className="text-lg font-bold">Statistics</CardTitle>
+    <Card className="bg-black/90 text-white border-gray-600 shadow-xl backdrop-blur-sm">
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-lg font-bold">Statistics</CardTitle>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="text-white hover:bg-white/20"
+          >
+            {isCollapsed ? '▼' : '▲'}
+          </Button>
+        </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Simulation Time */}
-        <div className="text-center">
-          <div className="text-2xl font-mono">{formatTime(simulationTime)}</div>
-          <div className="text-xs text-gray-400">Simulation Time</div>
-        </div>
+      {!isCollapsed && (
+        <CardContent className="pt-0">
+          <div className="grid grid-cols-5 gap-4 items-center">
+            {/* Simulation Time */}
+            <div className="text-center">
+              <div className="text-xl font-mono text-white">{formatTime(simulationTime)}</div>
+              <div className="text-xs text-gray-400">Time</div>
+            </div>
 
-        {/* Lenia Organisms */}
-        <div className="space-y-2">
-          <h4 className="font-semibold text-sm text-cyan-400">Lenia Organisms</h4>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div>
-              <div className="text-gray-400">Population</div>
-              <div className="font-bold text-lg">{leniaStats.count}</div>
+            {/* Lenia Organisms */}
+            <div className="space-y-1">
+              <div className="text-xs font-semibold text-cyan-400">Lenia</div>
+              <div className="flex items-center gap-2">
+                <span className="text-lg font-bold text-white">{leniaStats.count}</span>
+                <div className="flex-1">
+                  <Progress 
+                    value={(leniaStats.avgEnergy / 100) * 100} 
+                    className="h-2"
+                  />
+                </div>
+              </div>
+              <div className="text-xs text-gray-400">
+                Avg: {leniaStats.avgEnergy.toFixed(0)}E, {leniaStats.avgAge.toFixed(0)}A
+              </div>
             </div>
-            <div>
-              <div className="text-gray-400">Avg Energy</div>
-              <div className="font-bold">{leniaStats.avgEnergy.toFixed(1)}</div>
-            </div>
-          </div>
-          <div>
-            <div className="text-gray-400 text-xs">Avg Age: {leniaStats.avgAge.toFixed(1)} cycles</div>
-            <Progress 
-              value={(leniaStats.avgEnergy / 100) * 100} 
-              className="h-2 mt-1"
-            />
-          </div>
-        </div>
 
-        {/* Particle Organisms */}
-        <div className="space-y-2">
-          <h4 className="font-semibold text-sm text-orange-400">Particle Organisms</h4>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div>
-              <div className="text-gray-400">Population</div>
-              <div className="font-bold text-lg">{particleStats.count}</div>
+            {/* Particle Organisms */}
+            <div className="space-y-1">
+              <div className="text-xs font-semibold text-orange-400">Particles</div>
+              <div className="flex items-center gap-2">
+                <span className="text-lg font-bold text-white">{particleStats.count}</span>
+                <div className="flex-1">
+                  <Progress 
+                    value={(particleStats.avgEnergy / 100) * 100} 
+                    className="h-2"
+                  />
+                </div>
+              </div>
+              <div className="text-xs text-gray-400">
+                Avg: {particleStats.avgEnergy.toFixed(0)}E, {particleStats.avgParticles.toFixed(0)}P
+              </div>
             </div>
-            <div>
-              <div className="text-gray-400">Avg Energy</div>
-              <div className="font-bold">{particleStats.avgEnergy.toFixed(1)}</div>
-            </div>
-          </div>
-          <div>
-            <div className="text-gray-400 text-xs">Avg Particles: {particleStats.avgParticles.toFixed(1)}</div>
-            <Progress 
-              value={(particleStats.avgEnergy / 100) * 100} 
-              className="h-2 mt-1"
-            />
-          </div>
-        </div>
 
-        {/* Resources */}
-        <div className="space-y-2">
-          <h4 className="font-semibold text-sm text-green-400">Resources</h4>
-          <div className="space-y-1">
-            <div className="flex justify-between text-xs">
-              <span className="text-gray-400">Food (R1)</span>
-              <span>{resourceStats.totalR1.toFixed(0)}</span>
+            {/* Resources */}
+            <div className="space-y-1">
+              <div className="text-xs font-semibold text-green-400">Food (R1)</div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-white">{resourceStats.totalR1.toFixed(0)}</span>
+                <div className="flex-1">
+                  <Progress 
+                    value={(resourceStats.avgR1 / 1.0) * 100} 
+                    className="h-2"
+                  />
+                </div>
+              </div>
+              <div className="text-xs text-gray-400">
+                Avg: {resourceStats.avgR1.toFixed(2)}
+              </div>
             </div>
-            <Progress 
-              value={(resourceStats.avgR1 / 1.0) * 100} 
-              className="h-2"
-            />
-            
-            <div className="flex justify-between text-xs">
-              <span className="text-gray-400">Water (R2)</span>
-              <span>{resourceStats.totalR2.toFixed(0)}</span>
-            </div>
-            <Progress 
-              value={(resourceStats.avgR2 / 1.0) * 100} 
-              className="h-2"
-            />
-          </div>
-        </div>
 
-        {/* Environment */}
-        <div className="space-y-2">
-          <h4 className="font-semibold text-sm text-blue-400">Environment</h4>
-          <div className="text-xs">
-            <div className="flex justify-between">
-              <span className="text-gray-400">Land Coverage</span>
-              <span>{((1 - environment.waterPercentage) * 100).toFixed(1)}%</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-400">Water Coverage</span>
-              <span>{(environment.waterPercentage * 100).toFixed(1)}%</span>
+            <div className="space-y-1">
+              <div className="text-xs font-semibold text-blue-400">Water (R2)</div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-white">{resourceStats.totalR2.toFixed(0)}</span>
+                <div className="flex-1">
+                  <Progress 
+                    value={(resourceStats.avgR2 / 1.0) * 100} 
+                    className="h-2"
+                  />
+                </div>
+              </div>
+              <div className="text-xs text-gray-400">
+                Avg: {resourceStats.avgR2.toFixed(2)}, {(environment.waterPercentage * 100).toFixed(0)}% water
+              </div>
             </div>
           </div>
-        </div>
-      </CardContent>
+        </CardContent>
+      )}
     </Card>
   );
 };
