@@ -193,7 +193,7 @@ const SimulationCanvas: React.FC = () => {
   });
 
   // Handle click detection
-  const handleClick = (event: THREE.Event) => {
+  const handleClick = (event: any) => {
     if (!meshRef.current) return;
     
     // Prevent default browser behavior
