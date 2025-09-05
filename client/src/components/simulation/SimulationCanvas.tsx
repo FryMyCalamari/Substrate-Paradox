@@ -165,28 +165,41 @@ const SimulationCanvas: React.FC = () => {
     }
   }, [environment, leniaOrganisms, particleOrganisms, shaderMaterial]);
 
+  // Fixed time step for smooth simulation
+  const fixedTimeStep = 1/60; // 60 FPS
+  const accumulatorRef = useRef(0);
+  
   // Update simulation and textures
   useFrame((state, delta) => {
     if (!isRunning) return;
     
     const time = state.clock.elapsedTime;
-    const adjustedDelta = delta * (settings.simulationSpeed || 1.0);
     
-    // Update CPU simulation
-    update(adjustedDelta);
+    // Cap delta to prevent large jumps
+    const clampedDelta = Math.min(delta, 0.1);
+    accumulatorRef.current += clampedDelta;
+    
+    // Update simulation with fixed time steps for smooth movement
+    while (accumulatorRef.current >= fixedTimeStep) {
+      const slowedTimeStep = fixedTimeStep * 0.2 * (settings.simulationSpeed || 1.0);
+      update(slowedTimeStep);
+      accumulatorRef.current -= fixedTimeStep;
+    }
     
     // Update time uniform continuously
     if (shaderMaterial && shaderMaterial.uniforms) {
       shaderMaterial.uniforms.uTime.value = time;
     }
     
-    // Update textures for smooth continuous motion
-    const { envTexture, orgTexture } = createDataTextures();
-    
-    // Update shader uniforms
-    if (shaderMaterial && shaderMaterial.uniforms) {
-      shaderMaterial.uniforms.uEnvironmentTexture.value = envTexture;
-      shaderMaterial.uniforms.uOrganismTexture.value = orgTexture;
+    // Update textures less frequently for better performance
+    if (Math.floor(time * 10) % 3 === 0) {
+      const { envTexture, orgTexture } = createDataTextures();
+      
+      // Update shader uniforms
+      if (shaderMaterial && shaderMaterial.uniforms) {
+        shaderMaterial.uniforms.uEnvironmentTexture.value = envTexture;
+        shaderMaterial.uniforms.uOrganismTexture.value = orgTexture;
+      }
     }
   });
 
