@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import * as THREE from 'three';
 import SimulationCanvas from './components/simulation/SimulationCanvas';
 import ControlPanel from './components/simulation/ControlPanel';
 import Statistics from './components/simulation/Statistics';
