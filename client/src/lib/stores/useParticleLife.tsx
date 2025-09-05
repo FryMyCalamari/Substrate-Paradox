@@ -25,7 +25,7 @@ const defaultSettings: HybridParticleLifeSettings = {
   timeScale: 2.0, // Balanced speed for complex formations
   viscosity: 0.95, // Less viscous for faster movement
   gravity: 0.0,
-  wallRepel: 40,
+  wallRepel: 5, // Reduced so particles can go to edges
   atomRadius: 2,
   rules: [], // Will be generated properly
   radii: [], // Will be generated properly
@@ -71,12 +71,25 @@ export const useParticleLife = create<ParticleLifeState>((set, get) => ({
 
   randomizeRules: () => {
     console.log('Random rules button clicked');
-    const { particleLife } = get();
+    const { particleLife, settings } = get();
     if (particleLife) {
+      // Randomize the physics rules
       particleLife.randomizeRules();
-      // Force update settings to reflect changes
-      const newSettings = particleLife.getSettings();
+      
+      // Also randomize all slider settings
+      const newSettings = {
+        ...settings,
+        timeScale: Math.random() * 4 + 0.5, // 0.5 to 4.5
+        viscosity: Math.random() * 0.5 + 0.5, // 0.5 to 1.0
+        gravity: (Math.random() - 0.5) * 2, // -1 to 1
+        landWaterRatio: Math.random(), // 0 to 1
+        terrainViscosity: Math.random() * 0.5, // 0 to 0.5
+        leniaPopulation: Math.floor(Math.random() * 8) + 1, // 1 to 8
+        leniaViscosity: Math.random() * 0.8 + 0.2 // 0.2 to 1.0
+      };
+      
       set({ settings: newSettings });
+      particleLife.updateSettings(newSettings);
     }
   },
 

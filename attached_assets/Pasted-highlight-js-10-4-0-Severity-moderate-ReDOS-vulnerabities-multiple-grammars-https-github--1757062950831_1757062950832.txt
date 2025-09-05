@@ -1,0 +1,151 @@
+highlight.js  <=10.4.0
+Severity: moderate
+ReDOS vulnerabities: multiple grammars - https://github.com/advisories/GHSA-7wwv-vh3v-89cq
+Prototype Pollution in highlight.js - https://github.com/advisories/GHSA-vfrc-7r7c-w9mx
+fix available via `npm audit fix --force`
+Will install react-syntax-highlighter@15.6.6, which is a breaking change
+node_modules/highlight.js
+  lowlight  <=1.16.0
+  Depends on vulnerable versions of highlight.js
+  node_modules/lowlight
+    react-syntax-highlighter  <=12.2.1
+    Depends on vulnerable versions of highlight.js
+    Depends on vulnerable versions of lowlight
+    node_modules/react-syntax-highlighter
+
+7 moderate severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+node:events:496
+      throw er; // Unhandled 'error' event
+      ^express@1.0.0 dev
+> tsx server/index.ts
+Error: listen ENOTSUP: operation not supported on socket 0.0.0.0:5000
+    at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1976:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'ENOTSUP',
+  errno: -4049,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 5000
+}
+
+Node.js v22.18.0
+node:events:496
+      throw er; // Unhandled 'error' event
+      ^express@1.0.0 dev
+> tsx server/index.ts
+Error: listen ENOTSUP: operation not supported on socket 0.0.0.0:5000
+    at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1976:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'ENOTSUP',
+  errno: -4049,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 5000
+}
+
+Node.js v22.18.0
+node:events:496
+      throw er; // Unhandled 'error' event
+      ^express@1.0.0 dev
+> tsx server/index.ts --port 3000
+Error: listen ENOTSUP: operation not supported on socket 0.0.0.0:5000
+    at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1976:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'ENOTSUP',
+  errno: -4049,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 5000
+}
+
+Node.js v22.18.0
+rest-express@1.0.0
++-- https://github.com/sponsors/ayuhito
+|   `-- @fontsource/inter@5.2.5
++-- https://github.com/sponsors/tannerlinsley
+|   `-- @tanstack/react-query@5.60.5, @tanstack/query-core@5.60.5
++-- https://joebell.co.uk
+|   `-- class-variance-authority@0.7.0
++-- https://github.com/sponsors/kossnocorp
+|   `-- date-fns@3.6.0
++-- https://opencollective.com/express
+| | `-- express@4.21.2
+| +-- https://github.com/sponsors/sindresorhus
+| |   `-- merge-descriptors@1.0.3, @alloc/quick-lru@5.2.0, binary-extensions@2.3.0, string-width@5.1.2
+| +-- https://github.com/sponsors/ljharb
+| |   `-- qs@6.13.0, side-channel@1.0.6, call-bind@1.0.7, function-bind@1.1.2, define-data-property@1.1.4, gopd@1.0.1, has-property-descriptors@1.0.2, get-intrinsic@1.2.4, has-proto@1.0.3, has-symbols@1.0.3, object-inspect@1.13.2, resolve@1.22.8, is-core-module@2.15.1, supports-preserve-symlinks-flag@1.0.0
+| `-- https://github.com/sponsors/feross
+|     `-- safe-buffer@5.2.1, base64-js@1.5.1, buffer@6.0.3, ieee754@1.2.1, run-parallel@1.2.0, queue-microtask@1.2.3
++-- https://github.com/sponsors/jaredhanson
+|   `-- passport@0.7.0
++-- https://github.com/sponsors/gpbl
+|   `-- react-day-picker@8.10.1
++-- https://opencollective.com/react-hook-form
+|   `-- react-hook-form@7.53.1
++-- https://github.com/sponsors/dcastil
+|   `-- tailwind-merge@2.5.4
++-- https://github.com/sponsors/colinhacks
+|   `-- zod@3.23.8
++-- https://opencollective.com/postcss/
+| | `-- autoprefixer@10.4.20, postcss@8.5.6, postcss-js@4.0.1, postcss-load-config@4.0.2, postcss-nested@6.2.0
+| `-- https://github.com/sponsors/rawify
+|     `-- fraction.js@4.3.7
++-- https://github.com/vitejs/vite?sponsor=1
+| | `-- vite@7.1.4
+| +-- https://github.com/sponsors/jonschlinkert
+| |   `-- picomatch@4.0.3, picomatch@4.0.2, picomatch@2.3.1
+| `-- https://github.com/sponsors/SuperchupuDev
+|     `-- tinyglobby@0.2.14
++-- https://opencollective.com/react-spring/donate
+|   `-- @react-spring/core@9.7.5
++-- https://github.com/sponsors/wooorm
+|   `-- fault@1.0.4
++-- https://opencollective.com/babel
+| | `-- @babel/core@7.28.0
+| `-- https://opencollective.com/browserslist
+|     `-- browserslist@4.24.2, caniuse-lite@1.0.30001677, update-browserslist-db@1.1.1
++-- https://github.com/privatenumber/get-tsconfig?sponsor=1
+| | `-- get-tsconfig@4.8.1
+| `-- https://github.com/privatenumber/resolve-pkg-maps?sponsor=1
+|     `-- resolve-pkg-maps@1.0.0
++-- https://paulmillr.com/funding/
+|   `-- chokidar@3.6.0
+`-- https://github.com/sponsors/isaacs
+    `-- glob@10.4.5, foreground-child@3.3.0, signal-exit@4.1.0, jackspeak@3.4.3, minimatch@9.0.5, path-scurry@1.11.1
+
+node:events:496
+      throw er; // Unhandled 'error' event
+      ^
+> rest-express@1.0.0 dev
+Error: listen ENOTSUP: operation not supported on socket 0.0.0.0:5000
+    at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1976:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'ENOTSUP',
+  errno: -4049,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 5000
+}

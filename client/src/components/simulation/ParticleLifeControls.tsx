@@ -21,33 +21,44 @@ export const ParticleLifeControls: React.FC = () => {
   return (
     <Card className="w-full max-w-sm bg-black border-gray-300 border-2">
       <CardHeader className="bg-black border-b border-gray-300 pb-3">
-        <CardTitle className="text-gray-100 text-lg font-bold">Particle Life Controls</CardTitle>
+        <CardTitle 
+          className="text-gray-100 text-xl font-black tracking-wider" 
+          style={{ fontFamily: 'Orbitron, monospace', textShadow: '0 0 10px rgba(74, 222, 128, 0.5)' }}
+        >
+          SUBSTRATE PARADOX
+        </CardTitle>
+        <div className="text-xs text-gray-400 mt-1 italic" style={{ fontFamily: 'Orbitron, monospace' }}>
+          a tribute to Lenia and Clusters
+        </div>
       </CardHeader>
       <CardContent className="space-y-4 bg-black text-gray-100 p-4">
-        {/* Play Controls */}
-        <div className="flex gap-2">
-          <Button 
-            onClick={isRunning ? pause : play} 
-            className="bg-gray-700 hover:bg-gray-600 text-white border-gray-400 border flex-1"
-          >
-            {isRunning ? 'Pause' : 'Play'}
-          </Button>
-        </div>
-        <div className="flex gap-2">
-          <Button 
-            onClick={reset} 
-            className="bg-gray-800 hover:bg-gray-700 text-white border-gray-400 border"
-            style={{ width: '60%' }}
-          >
-            Reset
-          </Button>
-          <Button 
-            onClick={randomizeRules} 
-            className="bg-gray-800 hover:bg-gray-700 text-white border-gray-400 border"
-            style={{ width: '60%' }}
-          >
-            Random
-          </Button>
+        {/* Play Controls with Status */}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <Button 
+              onClick={isRunning ? pause : play} 
+              className="bg-gray-700 hover:bg-gray-600 text-white border-gray-400 border flex-1"
+            >
+              {isRunning ? 'Pause' : 'Play'}
+            </Button>
+            <div className={`w-3 h-3 rounded-full ${isRunning ? 'bg-green-500 shadow-lg shadow-green-500/50' : 'bg-red-500 shadow-lg shadow-red-500/50'}`}></div>
+          </div>
+          <div className="flex gap-2">
+            <Button 
+              onClick={reset} 
+              className="bg-gray-800 hover:bg-gray-700 text-white border-gray-400 border"
+              style={{ width: '60%' }}
+            >
+              Reset
+            </Button>
+            <Button 
+              onClick={randomizeRules} 
+              className="bg-gray-800 hover:bg-gray-700 text-white border-gray-400 border"
+              style={{ width: '60%' }}
+            >
+              Random
+            </Button>
+          </div>
         </div>
 
         {/* Basic Settings */}

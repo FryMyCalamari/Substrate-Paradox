@@ -1,0 +1,440 @@
+PS D:\NewTechScience\Apps-WebApps\EvolveLabs> \Substrate-ParadoxVer1
+\Substrate-ParadoxVer1 : The term '\Substrate-ParadoxVer1' is not recognized as the name of a cmdlet, function, script
+file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct
+and try again.
+At line:1 char:1
++ \Substrate-ParadoxVer1
++ ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (\Substrate-ParadoxVer1:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\NewTechScience\Apps-WebApps\EvolveLabs> cd Substrate-ParadoxVer1
+PS D:\NewTechScience\Apps-WebApps\EvolveLabs\Substrate-ParadoxVer1> npm install
+npm warn deprecated @esbuild-kit/esm-loader@2.6.5: Merged into tsx: https://tsx.is
+npm warn deprecated @esbuild-kit/core-utils@3.3.2: Merged into tsx: https://tsx.is
+npm warn deprecated react-use-gesture@9.1.3: This package is no longer maintained. Please use @use-gesture/react instead
+npm warn deprecated three-mesh-bvh@0.7.8: Deprecated due to three.js version incompatibility. Please use v0.8.0, instead.
+
+added 609 packages, and audited 610 packages in 54s
+
+84 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (2 low, 8 moderate)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm warn audit Updating drizzle-kit to 0.31.4, which is a SemVer major change.
+npm warn audit Updating vite to 7.1.4, which is a SemVer major change.
+npm warn audit Updating react-syntax-highlighter to 5.8.0, which is a SemVer major change.
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: rest-express@1.0.0
+npm warn Found: vite@5.4.19
+npm warn node_modules/vite
+npm warn   peer vite@"^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0-beta.0" from @vitejs/plugin-react@4.6.0
+npm warn   node_modules/@vitejs/plugin-react
+npm warn     dev @vitejs/plugin-react@"^4.3.2" from the root project
+npm warn   2 more (vite-plugin-glsl, the root project)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer vite@"^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0" from vite-plugin-glsl@1.3.1
+npm warn node_modules/vite-plugin-glsl
+npm warn   vite-plugin-glsl@"^1.3.1" from the root project
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: vite@7.1.4
+npm warn Found: @types/node@20.16.11
+npm warn node_modules/@types/node
+npm warn   @types/node@"*" from @types/body-parser@1.19.5
+npm warn   node_modules/@types/body-parser
+npm warn     @types/body-parser@"*" from @types/express@4.17.21
+npm warn     node_modules/@types/express
+npm warn   7 more (@types/connect, @types/express-serve-static-core, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peerOptional @types/node@"^20.19.0 || >=22.12.0" from vite@7.1.4
+npm warn node_modules/vite
+npm warn   dev vite@"7.1.4" from the root project
+npm warn   1 more (@vitejs/plugin-react)
+npm warn
+npm warn Conflicting peer dependency: @types/node@24.3.1
+npm warn node_modules/@types/node
+npm warn   peerOptional @types/node@"^20.19.0 || >=22.12.0" from vite@7.1.4
+npm warn   node_modules/vite
+npm warn     dev vite@"7.1.4" from the root project
+npm warn     1 more (@vitejs/plugin-react)
+npm warn deprecated highlight.js@9.12.0: Version no longer supported. Upgrade to @latest
+npm warn deprecated core-js@2.6.12: core-js@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js.
+
+added 8 packages, removed 30 packages, changed 14 packages, and audited 588 packages in 10s
+
+69 packages are looking for funding
+  run `npm fund` for details
+
+# npm audit report
+
+esbuild  <=0.24.2
+Severity: moderate
+esbuild enables any website to send any requests to the development server and read the response - https://github.com/advisories/GHSA-67mh-4wv8-2f99
+fix available via `npm audit fix --force`
+Will install drizzle-kit@0.18.1, which is a breaking change
+node_modules/@esbuild-kit/core-utils/node_modules/esbuild
+  @esbuild-kit/core-utils  *
+  Depends on vulnerable versions of esbuild
+  node_modules/@esbuild-kit/core-utils
+    @esbuild-kit/esm-loader  *
+    Depends on vulnerable versions of @esbuild-kit/core-utils
+    node_modules/@esbuild-kit/esm-loader
+      drizzle-kit  0.17.5-6b7793f - 0.17.5-e5944eb || 0.18.1-065de38 - 0.18.1-f3800bf || >=0.19.0-07024c4
+      Depends on vulnerable versions of @esbuild-kit/esm-loader
+      node_modules/drizzle-kit
+
+highlight.js  <=10.4.0
+Severity: moderate
+ReDOS vulnerabities: multiple grammars - https://github.com/advisories/GHSA-7wwv-vh3v-89cq
+Prototype Pollution in highlight.js - https://github.com/advisories/GHSA-vfrc-7r7c-w9mx
+fix available via `npm audit fix --force`
+Will install react-syntax-highlighter@15.6.6, which is a breaking change
+node_modules/highlight.js
+  lowlight  <=1.16.0
+  Depends on vulnerable versions of highlight.js
+  node_modules/lowlight
+    react-syntax-highlighter  <=12.2.1
+    Depends on vulnerable versions of highlight.js
+    Depends on vulnerable versions of lowlight
+    node_modules/react-syntax-highlighter
+
+7 moderate severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+npm warn audit Updating react-syntax-highlighter to 15.6.6, which is a SemVer major change.
+npm warn audit Updating drizzle-kit to 0.18.1, which is a SemVer major change.
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: vite@7.1.4
+npm warn Found: @types/node@20.16.11
+npm warn node_modules/@types/node
+npm warn   @types/node@"*" from @types/body-parser@1.19.5
+npm warn   node_modules/@types/body-parser
+npm warn     @types/body-parser@"*" from @types/express@4.17.21
+npm warn     node_modules/@types/express
+npm warn   7 more (@types/connect, @types/express-serve-static-core, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peerOptional @types/node@"^20.19.0 || >=22.12.0" from vite@7.1.4
+npm warn node_modules/vite
+npm warn   peer vite@"^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0-beta.0" from @vitejs/plugin-react@4.6.0
+npm warn   node_modules/@vitejs/plugin-react
+npm warn   1 more (the root project)
+npm warn
+npm warn Conflicting peer dependency: @types/node@24.3.1
+npm warn node_modules/@types/node
+npm warn   peerOptional @types/node@"^20.19.0 || >=22.12.0" from vite@7.1.4
+npm warn   node_modules/vite
+npm warn     peer vite@"^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0-beta.0" from @vitejs/plugin-react@4.6.0
+npm warn     node_modules/@vitejs/plugin-react
+npm warn     1 more (the root project)
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: vite-plugin-glsl@1.3.1
+npm warn Found: vite@7.1.4
+npm warn node_modules/vite
+npm warn   peer vite@"^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0-beta.0" from @vitejs/plugin-react@4.6.0
+npm warn   node_modules/@vitejs/plugin-react
+npm warn     dev @vitejs/plugin-react@"^4.3.2" from the root project
+npm warn   1 more (the root project)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer vite@"^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0" from vite-plugin-glsl@1.3.1
+npm warn node_modules/vite-plugin-glsl
+npm warn   vite-plugin-glsl@"^1.3.1" from the root project
+npm warn
+npm warn Conflicting peer dependency: vite@6.3.5
+npm warn node_modules/vite
+npm warn   peer vite@"^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0" from vite-plugin-glsl@1.3.1
+npm warn   node_modules/vite-plugin-glsl
+npm warn     vite-plugin-glsl@"^1.3.1" from the root project
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated glob@8.1.0: Glob versions prior to v9 are no longer supported
+
+added 53 packages, removed 11 packages, changed 4 packages, and audited 630 packages in 11s
+
+88 packages are looking for funding
+  run `npm fund` for details
+
+# npm audit report
+
+esbuild  <=0.24.2
+Severity: moderate
+esbuild enables any website to send any requests to the development server and read the response - https://github.com/advisories/GHSA-67mh-4wv8-2f99
+fix available via `npm audit fix --force`
+Will install drizzle-kit@0.31.4, which is a breaking change
+node_modules/drizzle-kit/node_modules/esbuild
+  drizzle-kit  0.9.1 - 0.9.54 || 0.12.9 - 0.18.1 || 0.19.2-9340465 - 0.30.6 || >=1.0.0-beta.1-00df263
+  Depends on vulnerable versions of esbuild
+  node_modules/drizzle-kit
+
+prismjs  <1.30.0
+Severity: moderate
+PrismJS DOM Clobbering vulnerability - https://github.com/advisories/GHSA-x7hr-w5r2-h6wg
+fix available via `npm audit fix --force`
+Will install react-syntax-highlighter@5.8.0, which is a breaking change
+node_modules/refractor/node_modules/prismjs
+  refractor  <=4.6.0
+  Depends on vulnerable versions of prismjs
+  node_modules/refractor
+    react-syntax-highlighter  >=6.0.0
+    Depends on vulnerable versions of refractor
+    node_modules/react-syntax-highlighter
+
+5 moderate severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+npm warn audit Updating drizzle-kit to 0.31.4, which is a SemVer major change.
+npm warn audit Updating react-syntax-highlighter to 5.8.0, which is a SemVer major change.
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: vite@7.1.4
+npm warn Found: @types/node@20.16.11
+npm warn node_modules/@types/node
+npm warn   @types/node@"*" from @types/body-parser@1.19.5
+npm warn   node_modules/@types/body-parser
+npm warn     @types/body-parser@"*" from @types/express@4.17.21
+npm warn     node_modules/@types/express
+npm warn   7 more (@types/connect, @types/express-serve-static-core, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peerOptional @types/node@"^20.19.0 || >=22.12.0" from vite@7.1.4
+npm warn node_modules/vite
+npm warn   peer vite@"^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0-beta.0" from @vitejs/plugin-react@4.6.0
+npm warn   node_modules/@vitejs/plugin-react
+npm warn   1 more (the root project)
+npm warn
+npm warn Conflicting peer dependency: @types/node@24.3.1
+npm warn node_modules/@types/node
+npm warn   peerOptional @types/node@"^20.19.0 || >=22.12.0" from vite@7.1.4
+npm warn   node_modules/vite
+npm warn     peer vite@"^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0-beta.0" from @vitejs/plugin-react@4.6.0
+npm warn     node_modules/@vitejs/plugin-react
+npm warn     1 more (the root project)
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: vite-plugin-glsl@1.3.1
+npm warn Found: vite@7.1.4
+npm warn node_modules/vite
+npm warn   peer vite@"^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0-beta.0" from @vitejs/plugin-react@4.6.0
+npm warn   node_modules/@vitejs/plugin-react
+npm warn     dev @vitejs/plugin-react@"^4.3.2" from the root project
+npm warn   1 more (the root project)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer vite@"^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0" from vite-plugin-glsl@1.3.1
+npm warn node_modules/vite-plugin-glsl
+npm warn   vite-plugin-glsl@"^1.3.1" from the root project
+npm warn
+npm warn Conflicting peer dependency: vite@6.3.5
+npm warn node_modules/vite
+npm warn   peer vite@"^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0" from vite-plugin-glsl@1.3.1
+npm warn   node_modules/vite-plugin-glsl
+npm warn     vite-plugin-glsl@"^1.3.1" from the root project
+npm warn deprecated @esbuild-kit/esm-loader@2.6.5: Merged into tsx: https://tsx.is
+npm warn deprecated @esbuild-kit/core-utils@3.3.2: Merged into tsx: https://tsx.is
+npm warn deprecated highlight.js@9.12.0: Version no longer supported. Upgrade to @latest
+npm warn deprecated core-js@2.6.12: core-js@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js.
+
+added 11 packages, removed 53 packages, changed 4 packages, and audited 588 packages in 6s
+
+69 packages are looking for funding
+  run `npm fund` for details
+
+# npm audit report
+
+esbuild  <=0.24.2
+Severity: moderate
+esbuild enables any website to send any requests to the development server and read the response - https://github.com/advisories/GHSA-67mh-4wv8-2f99
+fix available via `npm audit fix --force`
+Will install drizzle-kit@0.18.1, which is a breaking change
+node_modules/@esbuild-kit/core-utils/node_modules/esbuild
+  @esbuild-kit/core-utils  *
+  Depends on vulnerable versions of esbuild
+  node_modules/@esbuild-kit/core-utils
+    @esbuild-kit/esm-loader  *
+    Depends on vulnerable versions of @esbuild-kit/core-utils
+    node_modules/@esbuild-kit/esm-loader
+      drizzle-kit  0.17.5-6b7793f - 0.17.5-e5944eb || 0.18.1-065de38 - 0.18.1-f3800bf || >=0.19.0-07024c4
+      Depends on vulnerable versions of @esbuild-kit/esm-loader
+      node_modules/drizzle-kit
+
+highlight.js  <=10.4.0
+Severity: moderate
+ReDOS vulnerabities: multiple grammars - https://github.com/advisories/GHSA-7wwv-vh3v-89cq
+Prototype Pollution in highlight.js - https://github.com/advisories/GHSA-vfrc-7r7c-w9mx
+fix available via `npm audit fix --force`
+Will install react-syntax-highlighter@15.6.6, which is a breaking change
+node_modules/highlight.js
+  lowlight  <=1.16.0
+  Depends on vulnerable versions of highlight.js
+  node_modules/lowlight
+    react-syntax-highlighter  <=12.2.1
+    Depends on vulnerable versions of highlight.js
+    Depends on vulnerable versions of lowlight
+    node_modules/react-syntax-highlighter
+
+7 moderate severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+node:events:496
+      throw er; // Unhandled 'error' event
+      ^express@1.0.0 dev
+> tsx server/index.ts
+Error: listen ENOTSUP: operation not supported on socket 0.0.0.0:5000
+    at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1976:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'ENOTSUP',
+  errno: -4049,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 5000
+}
+
+Node.js v22.18.0
+node:events:496
+      throw er; // Unhandled 'error' event
+      ^express@1.0.0 dev
+> tsx server/index.ts
+Error: listen ENOTSUP: operation not supported on socket 0.0.0.0:5000
+    at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1976:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'ENOTSUP',
+  errno: -4049,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 5000
+}
+
+Node.js v22.18.0
+node:events:496
+      throw er; // Unhandled 'error' event
+      ^express@1.0.0 dev
+> tsx server/index.ts --port 3000
+Error: listen ENOTSUP: operation not supported on socket 0.0.0.0:5000
+    at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1976:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'ENOTSUP',
+  errno: -4049,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 5000
+}
+
+Node.js v22.18.0
+rest-express@1.0.0
++-- https://github.com/sponsors/ayuhito
+|   `-- @fontsource/inter@5.2.5
++-- https://github.com/sponsors/tannerlinsley
+|   `-- @tanstack/react-query@5.60.5, @tanstack/query-core@5.60.5
++-- https://joebell.co.uk
+|   `-- class-variance-authority@0.7.0
++-- https://github.com/sponsors/kossnocorp
+|   `-- date-fns@3.6.0
++-- https://opencollective.com/express
+| | `-- express@4.21.2
+| +-- https://github.com/sponsors/sindresorhus
+| |   `-- merge-descriptors@1.0.3, @alloc/quick-lru@5.2.0, binary-extensions@2.3.0, string-width@5.1.2
+| +-- https://github.com/sponsors/ljharb
+| |   `-- qs@6.13.0, side-channel@1.0.6, call-bind@1.0.7, function-bind@1.1.2, define-data-property@1.1.4, gopd@1.0.1, has-property-descriptors@1.0.2, get-intrinsic@1.2.4, has-proto@1.0.3, has-symbols@1.0.3, object-inspect@1.13.2, resolve@1.22.8, is-core-module@2.15.1, supports-preserve-symlinks-flag@1.0.0
+| `-- https://github.com/sponsors/feross
+|     `-- safe-buffer@5.2.1, base64-js@1.5.1, buffer@6.0.3, ieee754@1.2.1, run-parallel@1.2.0, queue-microtask@1.2.3
++-- https://github.com/sponsors/jaredhanson
+|   `-- passport@0.7.0
++-- https://github.com/sponsors/gpbl
+|   `-- react-day-picker@8.10.1
++-- https://opencollective.com/react-hook-form
+|   `-- react-hook-form@7.53.1
++-- https://github.com/sponsors/dcastil
+|   `-- tailwind-merge@2.5.4
++-- https://github.com/sponsors/colinhacks
+|   `-- zod@3.23.8
++-- https://opencollective.com/postcss/
+| | `-- autoprefixer@10.4.20, postcss@8.5.6, postcss-js@4.0.1, postcss-load-config@4.0.2, postcss-nested@6.2.0
+| `-- https://github.com/sponsors/rawify
+|     `-- fraction.js@4.3.7
++-- https://github.com/vitejs/vite?sponsor=1
+| | `-- vite@7.1.4
+| +-- https://github.com/sponsors/jonschlinkert
+| |   `-- picomatch@4.0.3, picomatch@4.0.2, picomatch@2.3.1
+| `-- https://github.com/sponsors/SuperchupuDev
+|     `-- tinyglobby@0.2.14
++-- https://opencollective.com/react-spring/donate
+|   `-- @react-spring/core@9.7.5
++-- https://github.com/sponsors/wooorm
+|   `-- fault@1.0.4
++-- https://opencollective.com/babel
+| | `-- @babel/core@7.28.0
+| `-- https://opencollective.com/browserslist
+|     `-- browserslist@4.24.2, caniuse-lite@1.0.30001677, update-browserslist-db@1.1.1
++-- https://github.com/privatenumber/get-tsconfig?sponsor=1
+| | `-- get-tsconfig@4.8.1
+| `-- https://github.com/privatenumber/resolve-pkg-maps?sponsor=1
+|     `-- resolve-pkg-maps@1.0.0
++-- https://paulmillr.com/funding/
+|   `-- chokidar@3.6.0
+`-- https://github.com/sponsors/isaacs
+    `-- glob@10.4.5, foreground-child@3.3.0, signal-exit@4.1.0, jackspeak@3.4.3, minimatch@9.0.5, path-scurry@1.11.1
+
+node:events:496
+      throw er; // Unhandled 'error' event
+      ^
+> rest-express@1.0.0 dev
+Error: listen ENOTSUP: operation not supported on socket 0.0.0.0:5000
+    at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+    at listenInCluster (node:net:1997:12)
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1976:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'ENOTSUP',
+  errno: -4049,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 5000
+}
+
+Node.js v22.18.0
+node:events:496
+      throw er; // Unhandled 'error' eventpps-WebApps\EvolveLabs\Substrate-ParadoxVer1\client\client' because it does
+      ^st.
+At line:1 char:1
+Error: listen ENOTSUP: operation not supported on socket 0.0.0.0:5000
+    at Server.setupListenHandle [as _listen2] (node:net:1918:21)
+    at listenInCluster (node:net:1997:12)und: (D:\NewTechScien...1\client\client:String) [Set-Location], ItemNotFoundE
+    at node:net:2206:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)onCommand
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1976:8)olveLabs\Substrate-ParadoxVer1\client> npm run dev
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'ENOTSUP',.0 dev
+  errno: -4049,dex.ts
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 5000
+}
