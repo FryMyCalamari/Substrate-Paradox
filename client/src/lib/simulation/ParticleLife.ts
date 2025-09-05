@@ -1,6 +1,7 @@
-// Simple but highly efficient particle life implementation based on 
-// https://github.com/hunar4321/particle-life
-// Core algorithm is intentionally simple for maximum performance
+// Enhanced particle life implementation with environmental terrain effects
+// Based on https://github.com/hunar4321/particle-life but with land/water physics
+import { Environment } from './Environment';
+import { LeniaOrganism } from './LeniaOrganisms';
 
 export interface ParticleLifeSettings {
   atomsPerColor: number;
@@ -14,6 +15,11 @@ export interface ParticleLifeSettings {
   rules: number[][];
   // Interaction radius for each color
   radii: number[];
+  // Environmental settings
+  landWaterRatio: number;
+  terrainViscosity: number; // How much terrain affects movement
+  leniaPopulation: number;
+  leniaViscosity: number; // How viscous Lenia barriers are
 }
 
 export interface Atom {
@@ -30,18 +36,28 @@ export class ParticleLife {
   private pulse = 0;
   private pulseX = 0;
   private pulseY = 0;
+  
+  // Environmental features
+  private environment: Environment;
+  private leniaOrganisms: LeniaOrganism[] = [];
 
   constructor(worldWidth: number, worldHeight: number, settings: ParticleLifeSettings) {
     this.worldWidth = worldWidth;
     this.worldHeight = worldHeight;
     this.settings = settings;
+    
+    // Create environment with land/water terrain
+    this.environment = new Environment(worldWidth, worldHeight, settings.landWaterRatio);
+    
     this.initialize();
   }
 
   private initialize(): void {
     this.atoms = [];
+    this.leniaOrganisms = [];
     this.generateRandomRules();
     this.createAtoms();
+    this.createLeniaOrganisms();
   }
 
   private generateRandomRules(): void {
@@ -57,6 +73,19 @@ export class ParticleLife {
       }
       // Default interaction radius
       this.settings.radii[i] = 80;
+    }
+  }
+
+  private createLeniaOrganisms(): void {
+    this.leniaOrganisms = [];
+    
+    for (let i = 0; i < this.settings.leniaPopulation; i++) {
+      const position = { 
+        x: this.randomX(), 
+        y: this.randomY() 
+      };
+      const lenia = new LeniaOrganism(position);
+      this.leniaOrganisms.push(lenia);
     }
   }
 
@@ -89,13 +118,45 @@ export class ParticleLife {
   public update(deltaTime: number): void {
     const dt = deltaTime * this.settings.timeScale;
     
-    // Apply forces between atoms
+    // Update Lenia organisms first
+    this.updateLeniaOrganisms(dt);
+    
+    // Apply forces between atoms with environmental effects
     for (let i = 0; i < this.atoms.length; i++) {
       let fx = 0;
       let fy = 0;
       const atomA = this.atoms[i];
       const colorA = atomA[4];
       
+      // Check terrain at particle position
+      const terrainCell = this.environment.getCell(Math.floor(atomA[0]), Math.floor(atomA[1]));
+      const isInWater = terrainCell.type === 'water';
+      
+      // Check if particle is inside any Lenia organism
+      let insideLenia = false;
+      let leniaViscosityFactor = 1.0;
+      
+      for (const lenia of this.leniaOrganisms) {
+        const dx = atomA[0] - lenia.position.x;
+        const dy = atomA[1] - lenia.position.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        if (dist < lenia.radius) {
+          // Check if actually inside the pattern (not just near center)
+          const intensity = lenia.getPatternIntensityAt(atomA[0], atomA[1]);
+          if (intensity > 0.3) { // Inside cell wall
+            insideLenia = true;
+            leniaViscosityFactor = this.settings.leniaViscosity; // Much higher viscosity inside
+            
+            // Apply outward pressure from Lenia (trying to push particles out)
+            const pushForce = 0.5;
+            fx += (dx / dist) * pushForce;
+            fy += (dy / dist) * pushForce;
+          }
+        }
+      }
+      
+      // Apply forces between atoms
       for (let j = 0; j < this.atoms.length; j++) {
         if (i === j) continue;
         
@@ -111,7 +172,12 @@ export class ParticleLife {
         const interactionRadius = this.settings.radii[colorA];
         if (distance > 0 && distance < interactionRadius) {
           // Get rule strength for this color pair
-          const g = this.settings.rules[colorA][colorB];
+          let g = this.settings.rules[colorA][colorB];
+          
+          // Modify interaction strength based on terrain
+          if (isInWater) {
+            g *= 0.7; // Weaker interactions in water
+          }
           
           // Calculate force: F = g/d
           const F = g / distance;
@@ -120,8 +186,15 @@ export class ParticleLife {
         }
       }
       
-      // Apply gravity
-      fy += this.settings.gravity;
+      // Apply gravity (stronger in water, weaker on land)
+      const gravityMultiplier = isInWater ? 1.5 : 0.8;
+      fy += this.settings.gravity * gravityMultiplier;
+      
+      // Apply terrain resistance
+      if (isInWater) {
+        fx *= 0.8; // More resistance in water
+        fy *= 0.8;
+      }
       
       // Apply pulse effect (clicking)
       if (this.pulse > 0) {
@@ -135,9 +208,20 @@ export class ParticleLife {
         }
       }
       
-      // Update velocity with damping (viscosity)
-      atomA[2] = (atomA[2] + fx * dt) * this.settings.viscosity;
-      atomA[3] = (atomA[3] + fy * dt) * this.settings.viscosity;
+      // Calculate viscosity based on environment and Lenia interaction
+      let effectiveViscosity = this.settings.viscosity;
+      
+      if (isInWater) {
+        effectiveViscosity *= 0.9; // Slightly more viscous in water
+      }
+      
+      if (insideLenia) {
+        effectiveViscosity *= leniaViscosityFactor; // Much more viscous inside Lenia
+      }
+      
+      // Update velocity with environmental damping
+      atomA[2] = (atomA[2] + fx * dt) * effectiveViscosity;
+      atomA[3] = (atomA[3] + fy * dt) * effectiveViscosity;
       
       // Update position
       atomA[0] += atomA[2] * dt;
@@ -168,6 +252,14 @@ export class ParticleLife {
     }
   }
 
+  private updateLeniaOrganisms(deltaTime: number): void {
+    const worldSize = { width: this.worldWidth, height: this.worldHeight };
+    
+    for (const lenia of this.leniaOrganisms) {
+      lenia.update(deltaTime, worldSize);
+    }
+  }
+
   public addPulse(x: number, y: number, strength: number = 10): void {
     this.pulse = strength;
     this.pulseX = x;
@@ -190,6 +282,16 @@ export class ParticleLife {
       this.generateRandomRules();
       this.createAtoms();
     }
+    
+    // If land/water ratio changed, regenerate environment
+    if (newSettings.landWaterRatio !== undefined) {
+      this.environment = new Environment(this.worldWidth, this.worldHeight, newSettings.landWaterRatio);
+    }
+    
+    // If Lenia population changed, regenerate Lenias
+    if (newSettings.leniaPopulation !== undefined) {
+      this.createLeniaOrganisms();
+    }
   }
 
   public randomizeRules(): void {
@@ -198,6 +300,15 @@ export class ParticleLife {
 
   public reset(): void {
     this.createAtoms();
+    this.createLeniaOrganisms();
+  }
+  
+  public getEnvironment(): Environment {
+    return this.environment;
+  }
+  
+  public getLeniaOrganisms(): LeniaOrganism[] {
+    return this.leniaOrganisms;
   }
 
   public getSettings(): ParticleLifeSettings {
