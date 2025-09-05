@@ -44,7 +44,7 @@ const Statistics: React.FC = () => {
   };
 
   return (
-    <Card className="bg-black/90 text-white border-gray-600 shadow-xl backdrop-blur-sm">
+    <Card className="bg-black/90 text-white border-gray-600 shadow-xl backdrop-blur-sm min-w-fit">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg font-bold">Statistics</CardTitle>

@@ -70,14 +70,12 @@ function App() {
           <ControlPanel />
         </div>
 
-        {/* Statistics - Bottom Panel */}
+        {/* Statistics - Right Panel */}
         <div style={{
           position: 'absolute',
-          bottom: '20px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: 'calc(100% - 40px)',
-          maxWidth: '1200px',
+          top: '20px',
+          right: '20px',
+          maxWidth: 'calc(100% - 380px)', // Leave space for control panel (320px) + margins
           pointerEvents: 'auto'
         }}>
           <Statistics />
