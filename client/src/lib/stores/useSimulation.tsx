@@ -13,6 +13,7 @@ interface SimulationSettings {
   mutationRate: number;
   enableCompetition: boolean;
   enableReproduction: boolean;
+  simulationSpeed: number;
 }
 
 interface SimulationState {
@@ -44,7 +45,8 @@ const defaultSettings: SimulationSettings = {
   enableMutation: true,
   mutationRate: 0.01,
   enableCompetition: true,
-  enableReproduction: true
+  enableReproduction: true,
+  simulationSpeed: 1.0
 };
 
 export const useSimulation = create<SimulationState>((set, get) => ({
@@ -106,11 +108,14 @@ export const useSimulation = create<SimulationState>((set, get) => ({
     
     if (!core || !isRunning) return;
 
+    // Apply speed multiplier
+    const adjustedDeltaTime = deltaTime * settings.simulationSpeed;
+
     // Update simulation core
-    core.update(deltaTime, settings);
+    core.update(adjustedDeltaTime, settings);
     
     set(state => ({
-      simulationTime: state.simulationTime + deltaTime,
+      simulationTime: state.simulationTime + adjustedDeltaTime,
       leniaOrganisms: [...core.leniaOrganisms],
       particleOrganisms: [...core.particleOrganisms],
       environment: core.environment
