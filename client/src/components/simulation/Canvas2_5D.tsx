@@ -15,24 +15,13 @@ export const Canvas2_5D: React.FC = () => {
     return { x: isoX, y: isoY };
   };
 
-  const render = useCallback((currentTime: number = 0) => {
+  // Separate function just for rendering (no simulation update)
+  const renderFrame = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas || !particleLife) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    // Limit to 5 FPS for ultra slow motion
-    const targetFPS = 5;
-    const frameInterval = 1000 / targetFPS;
-    
-    if (currentTime - lastFrameTimeRef.current < frameInterval) {
-      if (isRunning) {
-        animationFrameRef.current = requestAnimationFrame(render);
-      }
-      return;
-    }
-    lastFrameTimeRef.current = currentTime;
 
     // Clear canvas
     ctx.fillStyle = '#000000';
@@ -148,24 +137,45 @@ export const Canvas2_5D: React.FC = () => {
       ctx.globalAlpha = 1.0;
     });
 
-    // Continue animation loop
-    if (isRunning && particleLife) {
-      // Update simulation
-      particleLife.update(0.1); // ULTRA slow for visibility
+  }, [particleLife]);
+
+  const render = useCallback((currentTime: number = 0) => {
+    if (!isRunning) return; // Don't continue animation if paused
+    
+    // Limit to 5 FPS for ultra slow motion
+    const targetFPS = 5;
+    const frameInterval = 1000 / targetFPS;
+    
+    if (currentTime - lastFrameTimeRef.current < frameInterval) {
       animationFrameRef.current = requestAnimationFrame(render);
+      return;
     }
-  }, [particleLife, isRunning]);
+    lastFrameTimeRef.current = currentTime;
+
+    // Update simulation only when running
+    if (particleLife) {
+      particleLife.update(0.1); // ULTRA slow for visibility
+    }
+    
+    // Render the frame
+    renderFrame();
+    
+    // Continue animation loop
+    animationFrameRef.current = requestAnimationFrame(render);
+  }, [particleLife, isRunning, renderFrame]);
 
   // Start/stop animation loop
   useEffect(() => {
     if (isRunning) {
       animationFrameRef.current = requestAnimationFrame(render);
     } else {
+      // Cancel any running animation
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = undefined;
       }
-      // Still render once when paused
-      render();
+      // Render once when paused (without updating simulation)
+      renderFrame();
     }
 
     return () => {
@@ -177,8 +187,8 @@ export const Canvas2_5D: React.FC = () => {
 
   // Initial render
   useEffect(() => {
-    render();
-  }, [render]);
+    renderFrame();
+  }, [renderFrame]);
 
   // Initialize simulation
   useEffect(() => {
