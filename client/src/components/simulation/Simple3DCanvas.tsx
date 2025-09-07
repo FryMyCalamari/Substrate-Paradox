@@ -12,10 +12,10 @@ const Simple3DParticles: React.FC = () => {
   // Create geometry and material for sprite-like rendering
   const geometry = new THREE.BufferGeometry();
   const material = new THREE.PointsMaterial({
-    size: 0.15, // Smaller for isometric view
+    size: 4, // Visible particle size
     vertexColors: true,
-    transparent: false,
-    sizeAttenuation: false // Keep consistent size like sprites
+    transparent: true,
+    alphaTest: 0.1
   });
 
   useFrame(() => {
@@ -46,10 +46,10 @@ const Simple3DParticles: React.FC = () => {
       const colorName = colors[colorIndex] || 'white';
       const color = colorMap[colorName] || new THREE.Color(0xffffff);
       
-      // Isometric coordinates - flat plane like sprite games
-      positions[i * 3] = (atom[0] - 400) * 0.01; // X: scale for isometric
-      positions[i * 3 + 1] = 0; // Y: keep flat
-      positions[i * 3 + 2] = -(atom[1] - 300) * 0.01; // Z: use for what was Y
+      // 2.5D coordinates - slight depth but mostly flat
+      positions[i * 3] = (atom[0] - 400) * 0.015; // X
+      positions[i * 3 + 1] = 0.2; // Y: slightly elevated 
+      positions[i * 3 + 2] = -(atom[1] - 300) * 0.015; // Z
       
       colorArray[i * 3] = color.r;
       colorArray[i * 3 + 1] = color.g;
@@ -157,12 +157,9 @@ const RobustCanvas: React.FC<{children: React.ReactNode}> = ({ children }) => {
   return (
     <Canvas
       ref={canvasRef}
-      orthographic
       camera={{ 
-        position: [10, 10, 10], 
-        zoom: 100,
-        near: 0.1,
-        far: 100
+        position: [0, 6, 6], 
+        fov: 50
       }}
       gl={{ 
         antialias: false, // Reduce GPU load
@@ -170,7 +167,7 @@ const RobustCanvas: React.FC<{children: React.ReactNode}> = ({ children }) => {
         preserveDrawingBuffer: false,
         powerPreference: "default" // Don't force high-performance
       }}
-      frameloop="demand" // Only render when needed
+      frameloop="always" // Always render for animations
     >
       {children}
     </Canvas>
@@ -196,12 +193,14 @@ export const Simple3DCanvas: React.FC = () => {
         <Simple3DTerrain />
         <Simple3DParticles />
         
-        {/* Fixed isometric camera - no rotation */}
+        {/* Limited camera controls */}
         <OrbitControls 
           enablePan={true}
           enableZoom={true}
-          enableRotate={false}
+          enableRotate={true}
           target={[0, 0, 0]}
+          maxPolarAngle={Math.PI * 0.45}
+          minPolarAngle={Math.PI * 0.25}
         />
       </RobustCanvas>
       
