@@ -142,8 +142,8 @@ export const Canvas2_5D: React.FC = () => {
   const render = useCallback((currentTime: number = 0) => {
     if (!isRunning) return; // Don't continue animation if paused
     
-    // Limit to 5 FPS for ultra slow motion
-    const targetFPS = 5;
+    // Limit to 15 FPS for smooth but slow motion  
+    const targetFPS = 15;
     const frameInterval = 1000 / targetFPS;
     
     if (currentTime - lastFrameTimeRef.current < frameInterval) {
@@ -152,9 +152,11 @@ export const Canvas2_5D: React.FC = () => {
     }
     lastFrameTimeRef.current = currentTime;
 
-    // Update simulation only when running
+    // Update simulation only when running - use actual timeScale setting
     if (particleLife) {
-      particleLife.update(0.1); // ULTRA slow for visibility
+      const { settings } = useParticleLife.getState();
+      const slowFactor = 0.05; // Apply additional slowdown for 2.5D visibility
+      particleLife.update(settings.timeScale * slowFactor);
     }
     
     // Render the frame

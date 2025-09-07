@@ -165,10 +165,22 @@ export const ParticleLifeControls: React.FC = () => {
           </div>
 
           <div>
-            <Label className="text-gray-200 font-medium">Lenia Viscosity: {settings.leniaViscosity?.toFixed(2) || '0.10'}</Label>
+            <Label className="text-gray-200 font-medium">Lenia Viscosity: {settings.leniaViscosity?.toFixed(2) || '0.80'}</Label>
             <Slider
-              value={[settings.leniaViscosity || 0.1]}
+              value={[settings.leniaViscosity || 0.8]}
               onValueChange={(value) => updateSettings({ leniaViscosity: value[0] })}
+              min={0.1}
+              max={1.0}
+              step={0.05}
+              className="mt-2 slider-white"
+            />
+          </div>
+
+          <div>
+            <Label className="text-gray-200 font-medium">Terrain Friction: {settings.terrainViscosity?.toFixed(2) || '0.10'}</Label>
+            <Slider
+              value={[settings.terrainViscosity || 0.1]}
+              onValueChange={(value) => updateSettings({ terrainViscosity: value[0] })}
               min={0.01}
               max={0.5}
               step={0.01}
