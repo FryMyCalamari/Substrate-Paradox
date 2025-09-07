@@ -45,8 +45,6 @@ const GPUParticleSystem: React.FC = () => {
         }
       `,
       fragmentShader: `
-        #extension GL_OES_standard_derivatives : enable
-        
         varying vec3 vColor;
         varying vec2 vUv;
         varying float vAlpha;
@@ -56,7 +54,7 @@ const GPUParticleSystem: React.FC = () => {
           float dist = length(vUv);
           float radius = 0.5;
           
-          // Professional anti-aliasing
+          // Simple anti-aliasing without extensions
           float alpha = 1.0 - smoothstep(radius - 0.1, radius + 0.1, dist);
           
           // Apply depth-based transparency
@@ -310,22 +308,15 @@ export const Professional3DCanvas: React.FC = () => {
         }} />
       </Canvas>
       
-      {/* Professional HUD */}
-      <div className="absolute top-4 right-4 bg-black/90 backdrop-blur-sm rounded-xl p-6 text-white text-sm max-w-sm border border-purple-500/30">
-        <h4 className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-3">
-          🚀 PROFESSIONAL 2.5D MODE
+      {/* Compact HUD */}
+      <div className="absolute bottom-4 right-4 bg-black/80 backdrop-blur-sm rounded-lg p-3 text-white text-xs max-w-48 border border-purple-500/20">
+        <h4 className="font-semibold text-purple-400 mb-2 text-xs">
+          🌌 2.5D Mode
         </h4>
-        <div className="space-y-2 text-xs">
-          <p><strong className="text-purple-300">Rendering:</strong> GPU InstancedMesh</p>
-          <p><strong className="text-blue-300">Shaders:</strong> Distance Field Anti-aliasing</p>
-          <p><strong className="text-green-300">Physics:</strong> 5 Depth Layers</p>
-          <p><strong className="text-yellow-300">Performance:</strong> 100k+ Particles</p>
-          <p><strong className="text-pink-300">Quality:</strong> High-End GPU Optimized</p>
-        </div>
-        <div className="mt-4 text-xs text-gray-400">
-          <p><strong>Mouse:</strong> Rotate view (locked top-down)</p>
-          <p><strong>Scroll:</strong> Zoom depth layers</p>
-          <p><strong>Particles:</strong> Multi-layer interaction</p>
+        <div className="space-y-1 text-xs">
+          <p><strong>GPU:</strong> Accelerated</p>
+          <p><strong>Layers:</strong> 5 Depth</p>
+          <p><strong>Terrain:</strong> Land/Water</p>
         </div>
       </div>
     </div>
