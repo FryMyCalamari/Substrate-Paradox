@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import NewSimulationCanvas from './components/simulation/NewSimulationCanvas';
+import { ThreeDCanvas } from './components/simulation/ThreeD_Canvas';
 import { ParticleLifeControls } from './components/simulation/ParticleLifeControls';
 import { LandingPage } from './components/LandingPage';
 import { useParticleLife } from './lib/stores/useParticleLife';
@@ -118,68 +119,99 @@ function App() {
       )}
       
       {mode === '3d' && (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100%',
-          flexDirection: 'column',
-          gap: '30px'
-        }}>
-          <div style={{ textAlign: 'center', maxWidth: '600px' }}>
-            <h1 style={{
-              fontSize: '3rem',
-              fontWeight: 'bold',
-              background: 'linear-gradient(135deg, #a855f7, #ec4899)',
-              WebkitBackgroundClip: 'text',
-              backgroundClip: 'text',
-              color: 'transparent',
-              marginBottom: '20px'
-            }}>
-              🌌 3D Mode Coming Soon
-            </h1>
-            <p style={{
-              color: '#d1d5db',
-              fontSize: '1.2rem',
-              lineHeight: '1.6',
-              marginBottom: '40px'
-            }}>
-              The 3D experiment will feature WebGL-accelerated rendering with true 3D particle physics 
-              and volumetric Lenia organisms. This builds on the ultra-fast 2D foundation with GPU optimization.
-            </p>
+        <div style={{ display: 'flex', width: '100%', height: '100%' }}>
+          {/* 3D Control Panel - Left Side */}
+          <div style={{
+            width: '300px',
+            height: '100vh',
+            backgroundColor: '#1a1a1a',
+            borderRight: '1px solid #333',
+            overflow: 'auto',
+            padding: '20px'
+          }}>
+            <ParticleLifeControls />
             
-            <div style={{ display: 'flex', gap: '20px', justifyContent: 'center' }}>
+            {/* 3D Navigation buttons */}
+            <div style={{ 
+              marginTop: '20px', 
+              paddingTop: '20px', 
+              borderTop: '1px solid #333',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px'
+            }}>
+              <div style={{
+                background: 'linear-gradient(135deg, #a855f7, #ec4899)',
+                padding: '12px',
+                borderRadius: '8px',
+                textAlign: 'center',
+                color: 'white',
+                fontWeight: 'bold',
+                marginBottom: '10px'
+              }}>
+                🌌 3D MODE ACTIVE
+              </div>
+              
               <button
                 onClick={handleStart2D}
                 style={{
                   background: 'linear-gradient(90deg, #3b82f6, #1e40af)',
                   border: 'none',
                   color: 'white',
-                  padding: '12px 24px',
+                  padding: '12px 16px',
                   borderRadius: '8px',
                   cursor: 'pointer',
                   fontWeight: '600',
-                  fontSize: '16px'
+                  transition: 'all 0.3s ease'
                 }}
               >
-                🔬 Try 2D Mode
+                🔬 Switch to 2D
               </button>
+              
               <button
                 onClick={handleBackToLanding}
                 style={{
-                  background: '#6b7280',
-                  border: 'none',
+                  background: '#374151',
+                  border: '1px solid #6b7280',
                   color: 'white',
-                  padding: '12px 24px',
-                  borderRadius: '8px',
+                  padding: '8px 16px',
+                  borderRadius: '6px',
                   cursor: 'pointer',
-                  fontWeight: '600',
-                  fontSize: '16px'
+                  fontSize: '14px'
                 }}
               >
                 ← Back to Landing
               </button>
             </div>
+
+            {/* 3D Info Panel */}
+            <div style={{
+              marginTop: '20px',
+              padding: '16px',
+              background: 'rgba(139, 92, 246, 0.1)',
+              border: '1px solid rgba(139, 92, 246, 0.3)',
+              borderRadius: '8px',
+              color: '#d1d5db',
+              fontSize: '12px'
+            }}>
+              <h4 style={{ color: '#a855f7', fontWeight: 'bold', marginBottom: '8px' }}>
+                WebGL 3D Features:
+              </h4>
+              <p>• GPU-accelerated particle rendering</p>
+              <p>• Volumetric Lenia organisms</p>
+              <p>• Real-time 3D physics simulation</p>
+              <p>• Anti-aliased particle systems</p>
+              <p>• Dynamic lighting and shadows</p>
+            </div>
+          </div>
+
+          {/* Main 3D Simulation Area */}
+          <div style={{
+            flex: 1,
+            height: '100vh',
+            backgroundColor: '#000'
+          }}>
+            <ThreeDCanvas />
           </div>
         </div>
       )}
