@@ -34,12 +34,22 @@ export const Canvas2_5D: React.FC = () => {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
 
-    // Draw terrain first (isometric diamond tiles)
+    // Draw terrain first (isometric diamond tiles) - with safety checks
     ctx.globalAlpha = 0.6;
     for (let x = 0; x < 800; x += 60) {
       for (let y = 0; y < 600; y += 60) {
-        const cell = environment.getCell(x, y);
+        let cell;
+        try {
+          cell = environment.getCell(x, y);
+        } catch (error) {
+          // Default to water if getCell fails
+          cell = { type: 'water' };
+        }
+        
         const iso = to2_5D(x - 400, y - 300);
+        
+        // Safety check for NaN coordinates
+        if (!isFinite(iso.x) || !isFinite(iso.y)) continue;
         
         const tileX = centerX + iso.x * 0.6;
         const tileY = centerY + iso.y * 0.6;
@@ -74,6 +84,10 @@ export const Canvas2_5D: React.FC = () => {
     };
 
     atoms.forEach((atom, index) => {
+      // Safety check for valid atom data
+      if (!atom || atom.length < 5) return;
+      if (!isFinite(atom[0]) || !isFinite(atom[1])) return;
+      
       const colorIndex = atom[4];
       const colorName = colors[colorIndex] || 'white';
       const color = colorMap[colorName] || '#ffffff';
@@ -81,8 +95,15 @@ export const Canvas2_5D: React.FC = () => {
       // Transform 2D coordinates to 2.5D
       const iso = to2_5D(atom[0] - 400, atom[1] - 300);
       
+      // Skip if coordinates are invalid
+      if (!isFinite(iso.x) || !isFinite(iso.y)) return;
+      
       const screenX = centerX + iso.x * 0.6;  // Smaller scale for better view
       const screenY = centerY + iso.y * 0.6;
+      
+      // Skip if off-screen (performance optimization)
+      if (screenX < -50 || screenX > canvas.width + 50 || 
+          screenY < -50 || screenY > canvas.height + 50) return;
       
       // Add some "height" variation for depth
       const height = (index % 10) * 0.5; // Small height differences
