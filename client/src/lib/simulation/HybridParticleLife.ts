@@ -56,8 +56,8 @@ export class HybridParticleLife {
     for (let i = 0; i < this.settings.numColors; i++) {
       this.settings.rules[i] = [];
       for (let j = 0; j < this.settings.numColors; j++) {
-        // Balanced attraction/repulsion for natural movements
-        const rule = Math.random() * 2 - 1; // Range -1 to 1 for balanced forces
+        // More extreme attraction/repulsion for stronger movements
+        const rule = Math.random() * 4 - 2; // Range -2 to 2 for stronger forces
         this.settings.rules[i][j] = rule;
       }
       // Varied interaction radii for different behaviors
@@ -135,10 +135,10 @@ export class HybridParticleLife {
           // Get rule strength for this color pair - EXACTLY as original
           const g = this.settings.rules[colorA][colorB];
           
-          // Calculate normalized force: F = g/d, but normalize direction
+          // Calculate force: F = g/d - EXACTLY as original particle-life formula
           const F = g / distance;
-          fx += F * (dx / distance); // Proper direction normalization
-          fy += F * (dy / distance); // Proper direction normalization
+          fx += F * dx;
+          fy += F * dy;
         }
       }
       
@@ -146,9 +146,9 @@ export class HybridParticleLife {
       const terrainCell = this.environment.getCell(Math.floor(atomA[0]), Math.floor(atomA[1]));
       const isInWater = terrainCell.type === 'water';
       
-      // Apply environmental gravity modifications
-      const gravityMultiplier = isInWater ? 1.2 : 1.0;
-      fy += this.settings.gravity * gravityMultiplier * 20; // Balanced gravity effect
+      // Apply environmental gravity modifications with stronger effect
+      const gravityMultiplier = isInWater ? 1.5 : 0.8;
+      fy += this.settings.gravity * gravityMultiplier * 100; // Much stronger gravity effect
       
       // 3. ULTRA-SIMPLE Lenia interactions - Maximum performance
       let insideLenia = false;
@@ -222,21 +222,21 @@ export class HybridParticleLife {
       atomA[0] += atomA[2] * dt;
       atomA[1] += atomA[3] * dt;
       
-      // Softer boundary handling to prevent line formations
+      // Wall bouncing - EXACT as original
       if (atomA[0] <= this.settings.wallRepel) {
-        atomA[2] = Math.abs(atomA[2]) * 0.8; // Dampen bounce
-        atomA[0] = this.settings.wallRepel + 1; // Small buffer
+        atomA[2] = Math.abs(atomA[2]);
+        atomA[0] = this.settings.wallRepel;
       } else if (atomA[0] >= this.worldWidth - this.settings.wallRepel) {
-        atomA[2] = -Math.abs(atomA[2]) * 0.8; // Dampen bounce
-        atomA[0] = this.worldWidth - this.settings.wallRepel - 1; // Small buffer
+        atomA[2] = -Math.abs(atomA[2]);
+        atomA[0] = this.worldWidth - this.settings.wallRepel;
       }
       
       if (atomA[1] <= this.settings.wallRepel) {
-        atomA[3] = Math.abs(atomA[3]) * 0.8; // Dampen bounce
-        atomA[1] = this.settings.wallRepel + 1; // Small buffer
+        atomA[3] = Math.abs(atomA[3]);
+        atomA[1] = this.settings.wallRepel;
       } else if (atomA[1] >= this.worldHeight - this.settings.wallRepel) {
-        atomA[3] = -Math.abs(atomA[3]) * 0.8; // Dampen bounce
-        atomA[1] = this.worldHeight - this.settings.wallRepel - 1; // Small buffer
+        atomA[3] = -Math.abs(atomA[3]);
+        atomA[1] = this.worldHeight - this.settings.wallRepel;
       }
     }
     
