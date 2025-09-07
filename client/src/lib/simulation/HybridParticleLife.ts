@@ -105,7 +105,7 @@ export class HybridParticleLife {
 
   // HYBRID UPDATE - particle-life physics + environmental effects + Lenia barriers
   public update(deltaTime: number): void {
-    const dt = deltaTime * this.settings.timeScale;
+    const dt = deltaTime * this.settings.timeScale * 3; // Triple speed for more dynamic action
     
     // Update Lenia organisms first
     this.updateLeniaOrganisms(dt);
@@ -129,14 +129,22 @@ export class HybridParticleLife {
         const dy = atomA[1] - atomB[1];
         const distance = Math.sqrt(dx * dx + dy * dy);
         
-        // Only apply force if within interaction radius - EXACTLY as original
+        // Add collision detection to prevent particle stacking
+        if (distance < this.settings.atomRadius * 2) {
+          // Strong repulsion at very close range to prevent overlap
+          const repulsionForce = 50 / (distance + 0.1); // Strong short-range repulsion
+          fx += repulsionForce * (dx / distance);
+          fy += repulsionForce * (dy / distance);
+        }
+        
+        // Only apply rule-based force if within interaction radius
         const interactionRadius = this.settings.radii[colorA];
-        if (distance > 0 && distance < interactionRadius) {
+        if (distance > this.settings.atomRadius * 2 && distance < interactionRadius) {
           // Get rule strength for this color pair - EXACTLY as original
           const g = this.settings.rules[colorA][colorB];
           
           // Calculate force: F = g/d - EXACTLY as original particle-life formula
-          const F = g / distance;
+          const F = g / distance * 2; // Double force strength for more drama
           fx += F * dx;
           fy += F * dy;
         }
@@ -148,7 +156,7 @@ export class HybridParticleLife {
       
       // Apply environmental gravity modifications with stronger effect
       const gravityMultiplier = isInWater ? 1.5 : 0.8;
-      fy += this.settings.gravity * gravityMultiplier * 100; // Much stronger gravity effect
+      fy += this.settings.gravity * gravityMultiplier * 150; // Even stronger gravity for more action
       
       // 3. ULTRA-SIMPLE Lenia interactions - Maximum performance
       let insideLenia = false;
