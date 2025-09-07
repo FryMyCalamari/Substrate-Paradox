@@ -22,8 +22,8 @@ export const Canvas2_5D: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Limit to 10 FPS for super slow motion
-    const targetFPS = 10;
+    // Limit to 5 FPS for ultra slow motion
+    const targetFPS = 5;
     const frameInterval = 1000 / targetFPS;
     
     if (currentTime - lastFrameTimeRef.current < frameInterval) {
@@ -151,7 +151,7 @@ export const Canvas2_5D: React.FC = () => {
     // Continue animation loop
     if (isRunning && particleLife) {
       // Update simulation
-      particleLife.update(0.5); // SUPER slow for visibility
+      particleLife.update(0.1); // ULTRA slow for visibility
       animationFrameRef.current = requestAnimationFrame(render);
     }
   }, [particleLife, isRunning]);
