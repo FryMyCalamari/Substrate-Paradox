@@ -245,9 +245,22 @@ export class Environment {
   }
 
   getCell(x: number, y: number): Cell {
+    // Safety check for invalid coordinates
+    if (!isFinite(x) || !isFinite(y)) {
+      return { type: 'land', resources: { R1: 0.5, R2: 0.5 }, generationRate: { R1: 0.01, R2: 0.01 } };
+    }
+    
     const wrappedX = ((x % this.width) + this.width) % this.width;
     const wrappedY = ((y % this.height) + this.height) % this.height;
-    return this.grid[Math.floor(wrappedY)][Math.floor(wrappedX)];
+    const gridX = Math.floor(wrappedX);
+    const gridY = Math.floor(wrappedY);
+    
+    // Additional safety bounds check
+    if (gridX < 0 || gridX >= this.width || gridY < 0 || gridY >= this.height) {
+      return { type: 'land', resources: { R1: 0.5, R2: 0.5 }, generationRate: { R1: 0.01, R2: 0.01 } };
+    }
+    
+    return this.grid[gridY][gridX];
   }
 
   consumeResource(x: number, y: number, resourceType: 'R1' | 'R2', amount: number): number {
