@@ -34,20 +34,30 @@ export const Canvas2_5D: React.FC = () => {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
 
-    // Draw terrain first (simple patches)
-    ctx.globalAlpha = 0.3;
-    for (let x = 0; x < 800; x += 40) {
-      for (let y = 0; y < 600; y += 40) {
+    // Draw terrain first (isometric diamond tiles)
+    ctx.globalAlpha = 0.6;
+    for (let x = 0; x < 800; x += 60) {
+      for (let y = 0; y < 600; y += 60) {
         const cell = environment.getCell(x, y);
         const iso = to2_5D(x - 400, y - 300);
         
+        const tileX = centerX + iso.x * 0.6;
+        const tileY = centerY + iso.y * 0.6;
+        
+        // Draw isometric diamond tile
         ctx.fillStyle = cell.type === 'land' ? '#4ade80' : '#1e40af';
-        ctx.fillRect(
-          centerX + iso.x * 0.5 - 10,
-          centerY + iso.y * 0.5 - 10,
-          20,
-          20
-        );
+        ctx.beginPath();
+        ctx.moveTo(tileX, tileY - 15);        // Top
+        ctx.lineTo(tileX + 15, tileY);        // Right
+        ctx.lineTo(tileX, tileY + 15);        // Bottom
+        ctx.lineTo(tileX - 15, tileY);        // Left
+        ctx.closePath();
+        ctx.fill();
+        
+        // Add border for definition
+        ctx.strokeStyle = cell.type === 'land' ? '#22c55e' : '#1d4ed8';
+        ctx.lineWidth = 1;
+        ctx.stroke();
       }
     }
 
@@ -63,7 +73,7 @@ export const Canvas2_5D: React.FC = () => {
       'white': '#ffffff'
     };
 
-    atoms.forEach(atom => {
+    atoms.forEach((atom, index) => {
       const colorIndex = atom[4];
       const colorName = colors[colorIndex] || 'white';
       const color = colorMap[colorName] || '#ffffff';
@@ -71,20 +81,43 @@ export const Canvas2_5D: React.FC = () => {
       // Transform 2D coordinates to 2.5D
       const iso = to2_5D(atom[0] - 400, atom[1] - 300);
       
-      const screenX = centerX + iso.x * 0.8;
-      const screenY = centerY + iso.y * 0.8;
+      const screenX = centerX + iso.x * 0.6;  // Smaller scale for better view
+      const screenY = centerY + iso.y * 0.6;
       
-      // Draw particle as small circle
+      // Add some "height" variation for depth
+      const height = (index % 10) * 0.5; // Small height differences
+      const particleY = screenY - height * 2; // Particles slightly above terrain
+      
+      // Draw shadow first (on terrain level)
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.arc(screenX + 1, screenY + 1, 2, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Draw main particle with depth effect
+      ctx.globalAlpha = 1.0;
+      
+      // Main particle
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(screenX, screenY, 3, 0, Math.PI * 2);
+      ctx.arc(screenX, particleY, 4, 0, Math.PI * 2);
       ctx.fill();
+      
+      // Add highlight for 3D effect
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath();
+      ctx.arc(screenX - 1, particleY - 1, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.globalAlpha = 1.0;
     });
 
     // Continue animation loop
     if (isRunning && particleLife) {
       // Update simulation
-      particleLife.update(16); // 60fps = ~16ms per frame
+      particleLife.update(4); // Much slower, more visible movement
       animationFrameRef.current = requestAnimationFrame(render);
     }
   }, [particleLife, isRunning]);
