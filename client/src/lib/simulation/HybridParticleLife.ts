@@ -130,11 +130,15 @@ export class HybridParticleLife {
         const distance = Math.sqrt(dx * dx + dy * dy);
         
         // Add collision detection to prevent particle stacking
-        if (distance < this.settings.atomRadius * 2) {
+        if (distance < this.settings.atomRadius * 2 && distance > 0.01) {
           // Strong repulsion at very close range to prevent overlap
           const repulsionForce = 50 / (distance + 0.1); // Strong short-range repulsion
-          fx += repulsionForce * (dx / distance);
-          fy += repulsionForce * (dy / distance);
+          const normalizedFx = dx / distance;
+          const normalizedFy = dy / distance;
+          if (isFinite(normalizedFx) && isFinite(normalizedFy)) {
+            fx += repulsionForce * normalizedFx;
+            fy += repulsionForce * normalizedFy;
+          }
         }
         
         // Only apply rule-based force if within interaction radius
@@ -226,9 +230,17 @@ export class HybridParticleLife {
       atomA[2] = (atomA[2] + fx * dt) * effectiveViscosity;
       atomA[3] = (atomA[3] + fy * dt) * effectiveViscosity;
       
+      // Safety check to prevent NaN velocities
+      if (!isFinite(atomA[2])) atomA[2] = 0;
+      if (!isFinite(atomA[3])) atomA[3] = 0;
+      
       // Update position
       atomA[0] += atomA[2] * dt;
       atomA[1] += atomA[3] * dt;
+      
+      // Safety check to prevent NaN positions
+      if (!isFinite(atomA[0])) atomA[0] = Math.random() * this.worldWidth;
+      if (!isFinite(atomA[1])) atomA[1] = Math.random() * this.worldHeight;
       
       // Wall bouncing - EXACT as original
       if (atomA[0] <= this.settings.wallRepel) {
