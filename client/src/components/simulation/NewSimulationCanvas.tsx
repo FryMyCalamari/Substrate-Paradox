@@ -50,6 +50,33 @@ const NewSimulationCanvas: React.FC = () => {
   const imageDataRef = useRef<ImageData | null>(null);
   const bufferRef = useRef<Uint8ClampedArray | null>(null);
 
+  // Color mapping for CSS color names to RGB values
+  const colorMap = useRef<{[key: string]: [number, number, number]}>({
+    'green': [0, 255, 0],
+    'red': [255, 0, 0], 
+    'orange': [255, 165, 0],
+    'cyan': [0, 255, 255],
+    'magenta': [255, 0, 255],
+    'yellow': [255, 255, 0],
+    'white': [255, 255, 255],
+    'blue': [0, 0, 255],
+    'purple': [128, 0, 128],
+    'lime': [0, 255, 0],
+    'pink': [255, 192, 203]
+  });
+
+  const getRGBFromColor = useCallback((color: string): [number, number, number] => {
+    // Handle hex colors
+    if (color.startsWith('#')) {
+      const r = parseInt(color.slice(1, 3), 16);
+      const g = parseInt(color.slice(3, 5), 16);
+      const b = parseInt(color.slice(5, 7), 16);
+      return [r, g, b];
+    }
+    // Handle CSS color names
+    return colorMap.current[color] || [255, 255, 255];
+  }, []);
+
   const animate = useCallback((currentTime: number) => {
     if (!canvasRef.current || !particleLife) {
       animationFrameRef.current = requestAnimationFrame(animate);
@@ -79,36 +106,47 @@ const NewSimulationCanvas: React.FC = () => {
         buffer[i + 3] = 255; // A
       }
 
-      // FAST particle rendering with ImageData
+      // FAST particle rendering with ImageData - SMOOTH CIRCLES
       const atoms = particleLife.getAtoms();
       const colors = particleLife.getColors();
       
       for (let i = 0; i < atoms.length; i++) {
         const atom = atoms[i];
-        const x = Math.floor(atom[0]);
-        const y = Math.floor(atom[1]);
+        const centerX = Math.floor(atom[0]);
+        const centerY = Math.floor(atom[1]);
         const colorIndex = atom[4];
         
-        if (x >= 0 && x < width && y >= 0 && y < height) {
-          const pixelIndex = (y * width + x) * 4;
+        if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
           const color = colors[colorIndex];
+          const [r, g, b] = getRGBFromColor(color);
+          const radius = settings.atomRadius;
           
-          // Parse hex color to RGB
-          const r = parseInt(color.slice(1, 3), 16);
-          const g = parseInt(color.slice(3, 5), 16);
-          const b = parseInt(color.slice(5, 7), 16);
-          
-          // Draw 2x2 particle for visibility
-          for (let dy = 0; dy < 2; dy++) {
-            for (let dx = 0; dx < 2; dx++) {
-              const px = x + dx;
-              const py = y + dy;
-              if (px < width && py < height) {
-                const idx = (py * width + px) * 4;
-                buffer[idx] = r;
-                buffer[idx + 1] = g;
-                buffer[idx + 2] = b;
-                buffer[idx + 3] = 255;
+          // Draw smooth anti-aliased circle
+          for (let dy = -radius - 1; dy <= radius + 1; dy++) {
+            for (let dx = -radius - 1; dx <= radius + 1; dx++) {
+              const px = centerX + dx;
+              const py = centerY + dy;
+              if (px >= 0 && px < width && py >= 0 && py < height) {
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist <= radius + 0.5) {
+                  const pixelIndex = (py * width + px) * 4;
+                  
+                  // Anti-aliasing: smooth edge falloff
+                  let alpha = 1.0;
+                  if (dist > radius - 0.5) {
+                    alpha = Math.max(0, radius + 0.5 - dist);
+                  }
+                  
+                  // Blend with existing pixel for smooth rendering
+                  const currentR = buffer[pixelIndex];
+                  const currentG = buffer[pixelIndex + 1];
+                  const currentB = buffer[pixelIndex + 2];
+                  
+                  buffer[pixelIndex] = Math.floor(currentR * (1 - alpha) + r * alpha);
+                  buffer[pixelIndex + 1] = Math.floor(currentG * (1 - alpha) + g * alpha);
+                  buffer[pixelIndex + 2] = Math.floor(currentB * (1 - alpha) + b * alpha);
+                  buffer[pixelIndex + 3] = 255;
+                }
               }
             }
           }
@@ -223,40 +261,45 @@ const NewSimulationCanvas: React.FC = () => {
       }
     }
 
-    // BATCH render all particles to ImageData buffer - ULTRA FAST!
+    // BATCH render all particles to ImageData buffer - ULTRA FAST SMOOTH CIRCLES!
     const atoms = particleLife.getAtoms();
     const colors = particleLife.getColors();
     
     for (let i = 0; i < atoms.length; i++) {
       const atom = atoms[i];
-      const x = Math.floor(atom[0]);
-      const y = Math.floor(atom[1]);
+      const centerX = Math.floor(atom[0]);
+      const centerY = Math.floor(atom[1]);
       const colorIndex = atom[4];
       
-      if (x >= 0 && x < width && y >= 0 && y < height) {
+      if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
         const color = colors[colorIndex];
-        
-        // Parse hex color to RGB
-        const r = parseInt(color.slice(1, 3), 16);
-        const g = parseInt(color.slice(3, 5), 16);
-        const b = parseInt(color.slice(5, 7), 16);
-        
-        // Draw particle as 3x3 block for better visibility
+        const [r, g, b] = getRGBFromColor(color);
         const radius = settings.atomRadius;
-        for (let dy = -radius; dy <= radius; dy++) {
-          for (let dx = -radius; dx <= radius; dx++) {
-            const px = x + dx;
-            const py = y + dy;
+        
+        // Draw smooth anti-aliased circle - PERFECT CIRCLES!
+        for (let dy = -radius - 1; dy <= radius + 1; dy++) {
+          for (let dx = -radius - 1; dx <= radius + 1; dx++) {
+            const px = centerX + dx;
+            const py = centerY + dy;
             if (px >= 0 && px < width && py >= 0 && py < height) {
               const dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist <= radius) {
+              if (dist <= radius + 0.5) {
                 const pixelIndex = (py * width + px) * 4;
-                const alpha = 1 - (dist / radius) * 0.5; // Soft edges
                 
-                // Blend with existing pixel
-                buffer[pixelIndex] = Math.floor(buffer[pixelIndex] * (1 - alpha) + r * alpha);
-                buffer[pixelIndex + 1] = Math.floor(buffer[pixelIndex + 1] * (1 - alpha) + g * alpha);
-                buffer[pixelIndex + 2] = Math.floor(buffer[pixelIndex + 2] * (1 - alpha) + b * alpha);
+                // Perfect anti-aliasing for smooth circles
+                let alpha = 1.0;
+                if (dist > radius - 0.5) {
+                  alpha = Math.max(0, radius + 0.5 - dist);
+                }
+                
+                // Smooth blending with existing content
+                const currentR = buffer[pixelIndex];
+                const currentG = buffer[pixelIndex + 1];
+                const currentB = buffer[pixelIndex + 2];
+                
+                buffer[pixelIndex] = Math.floor(currentR * (1 - alpha) + r * alpha);
+                buffer[pixelIndex + 1] = Math.floor(currentG * (1 - alpha) + g * alpha);
+                buffer[pixelIndex + 2] = Math.floor(currentB * (1 - alpha) + b * alpha);
                 buffer[pixelIndex + 3] = 255;
               }
             }
