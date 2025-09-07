@@ -46,10 +46,10 @@ const Simple3DParticles: React.FC = () => {
       const colorName = colors[colorIndex] || 'white';
       const color = colorMap[colorName] || new THREE.Color(0xffffff);
       
-      // Convert 2D to 2.5D coordinates
+      // Convert 2D to 3D coordinates - ALL IN SAME PLANE
       positions[i * 3] = (atom[0] - 400) * 0.02; // X: center and scale
       positions[i * 3 + 1] = -(atom[1] - 300) * 0.02; // Y: flip for top-down
-      positions[i * 3 + 2] = (colorIndex * 0.5) - 1; // Z: depth layers by color
+      positions[i * 3 + 2] = 0; // Z: ALL particles in same plane, no layers
       
       colorArray[i * 3] = color.r;
       colorArray[i * 3 + 1] = color.g;
@@ -102,7 +102,7 @@ const Simple3DTerrain: React.FC = () => {
         mesh.position.set(
           (x - 20) * 0.4,
           -(y - 15) * 0.4,
-          -2
+          -0.5
         );
         mesh.rotation.x = 0;
         
@@ -126,8 +126,8 @@ export const Simple3DCanvas: React.FC = () => {
     <div className="w-full h-full bg-black">
       <Canvas
         camera={{ 
-          position: [0, 8, 12], 
-          fov: 50
+          position: [0, 4, 8], 
+          fov: 60
         }}
         gl={{ 
           antialias: true,
@@ -142,12 +142,14 @@ export const Simple3DCanvas: React.FC = () => {
         <Simple3DTerrain />
         <Simple3DParticles />
         
-        {/* Camera controls */}
+        {/* Camera controls - locked to top-down */}
         <OrbitControls 
-          enablePan={true}
+          enablePan={false}
           enableZoom={true}
           enableRotate={true}
           target={[0, 0, 0]}
+          maxPolarAngle={Math.PI * 0.4}
+          minPolarAngle={Math.PI * 0.2}
         />
       </Canvas>
       
