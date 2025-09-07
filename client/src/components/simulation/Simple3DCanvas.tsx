@@ -1,0 +1,164 @@
+import React, { useRef, useEffect } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
+import * as THREE from 'three';
+import { useParticleLife } from '../../lib/stores/useParticleLife';
+
+// Simple, working 3D particles
+const Simple3DParticles: React.FC = () => {
+  const pointsRef = useRef<THREE.Points>(null);
+  const { particleLife } = useParticleLife();
+
+  // Create geometry and material
+  const geometry = new THREE.BufferGeometry();
+  const material = new THREE.PointsMaterial({
+    size: 8,
+    vertexColors: true,
+    transparent: true,
+    alphaTest: 0.1
+  });
+
+  useFrame(() => {
+    if (!particleLife || !pointsRef.current) return;
+    
+    const atoms = particleLife.getAtoms();
+    const colors = particleLife.getColors();
+    const count = atoms.length;
+    
+    // Update positions and colors
+    const positions = new Float32Array(count * 3);
+    const colorArray = new Float32Array(count * 3);
+    
+    // Color mapping
+    const colorMap: {[key: string]: THREE.Color} = {
+      'green': new THREE.Color(0x00ff00),
+      'red': new THREE.Color(0xff0000), 
+      'orange': new THREE.Color(0xffa500),
+      'cyan': new THREE.Color(0x00ffff),
+      'magenta': new THREE.Color(0xff00ff),
+      'yellow': new THREE.Color(0xffff00),
+      'white': new THREE.Color(0xffffff)
+    };
+    
+    for (let i = 0; i < count; i++) {
+      const atom = atoms[i];
+      const colorIndex = atom[4];
+      const colorName = colors[colorIndex] || 'white';
+      const color = colorMap[colorName] || new THREE.Color(0xffffff);
+      
+      // Convert 2D to 2.5D coordinates
+      positions[i * 3] = (atom[0] - 400) * 0.02; // X: center and scale
+      positions[i * 3 + 1] = -(atom[1] - 300) * 0.02; // Y: flip for top-down
+      positions[i * 3 + 2] = (colorIndex * 0.5) - 1; // Z: depth layers by color
+      
+      colorArray[i * 3] = color.r;
+      colorArray[i * 3 + 1] = color.g;
+      colorArray[i * 3 + 2] = color.b;
+    }
+    
+    // Update geometry
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+    geometry.attributes.position.needsUpdate = true;
+    geometry.attributes.color.needsUpdate = true;
+  });
+
+  return (
+    <points ref={pointsRef} geometry={geometry} material={material} />
+  );
+};
+
+// Simple terrain
+const Simple3DTerrain: React.FC = () => {
+  const { particleLife } = useParticleLife();
+  const terrainRef = useRef<THREE.Group>(null);
+
+  useEffect(() => {
+    if (!particleLife || !terrainRef.current) return;
+    
+    const environment = particleLife.getEnvironment();
+    const group = terrainRef.current;
+    
+    // Clear previous terrain
+    while (group.children.length > 0) {
+      group.remove(group.children[0]);
+    }
+    
+    // Create terrain patches
+    for (let x = 0; x < 40; x += 2) {
+      for (let y = 0; y < 30; y += 2) {
+        const worldX = (x / 40) * 800;
+        const worldY = (y / 30) * 600;
+        const cell = environment.getCell(worldX, worldY);
+        
+        const geometry = new THREE.PlaneGeometry(1, 1);
+        const material = new THREE.MeshBasicMaterial({
+          color: cell.type === 'land' ? 0x4ade80 : 0x1e40af,
+          transparent: true,
+          opacity: 0.7
+        });
+        
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(
+          (x - 20) * 0.4,
+          -(y - 15) * 0.4,
+          -2
+        );
+        mesh.rotation.x = 0;
+        
+        group.add(mesh);
+      }
+    }
+  }, [particleLife]);
+
+  return <group ref={terrainRef} />;
+};
+
+// Main simple 3D canvas
+export const Simple3DCanvas: React.FC = () => {
+  const { initialize } = useParticleLife();
+
+  useEffect(() => {
+    initialize(800, 600);
+  }, [initialize]);
+
+  return (
+    <div className="w-full h-full bg-black">
+      <Canvas
+        camera={{ 
+          position: [0, 8, 12], 
+          fov: 50
+        }}
+        gl={{ 
+          antialias: true,
+          alpha: false
+        }}
+      >
+        {/* Simple lighting */}
+        <ambientLight intensity={0.6} />
+        <directionalLight position={[5, 5, 5]} intensity={0.8} />
+        
+        {/* Terrain and particles */}
+        <Simple3DTerrain />
+        <Simple3DParticles />
+        
+        {/* Camera controls */}
+        <OrbitControls 
+          enablePan={true}
+          enableZoom={true}
+          enableRotate={true}
+          target={[0, 0, 0]}
+        />
+      </Canvas>
+      
+      {/* Small info panel */}
+      <div className="absolute bottom-4 right-4 bg-black/80 backdrop-blur-sm rounded-lg p-3 text-white text-xs max-w-32">
+        <h4 className="font-semibold text-blue-400 mb-1 text-xs">
+          🌌 2.5D View
+        </h4>
+        <p className="text-xs">Drag to rotate</p>
+        <p className="text-xs">Scroll to zoom</p>
+      </div>
+    </div>
+  );
+};
