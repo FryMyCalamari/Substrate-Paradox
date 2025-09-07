@@ -1,0 +1,141 @@
+import React, { useRef, useEffect, useCallback } from 'react';
+import { useParticleLife } from '../../lib/stores/useParticleLife';
+
+export const Canvas2_5D: React.FC = () => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const animationFrameRef = useRef<number>();
+  const { particleLife, isRunning } = useParticleLife();
+
+  // Simple isometric transformation
+  const to2_5D = (x: number, y: number) => {
+    // Simple perspective transform like classic RTS games
+    const isoX = (x - y) * 0.866; // cos(30°) for isometric
+    const isoY = (x + y) * 0.5;   // sin(30°) for isometric
+    return { x: isoX, y: isoY };
+  };
+
+  const render = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !particleLife) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Clear canvas
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Get data from simulation
+    const atoms = particleLife.getAtoms();
+    const colors = particleLife.getColors();
+    const environment = particleLife.getEnvironment();
+
+    // Center offset for canvas
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+
+    // Draw terrain first (simple patches)
+    ctx.globalAlpha = 0.3;
+    for (let x = 0; x < 800; x += 40) {
+      for (let y = 0; y < 600; y += 40) {
+        const cell = environment.getCell(x, y);
+        const iso = to2_5D(x - 400, y - 300);
+        
+        ctx.fillStyle = cell.type === 'land' ? '#4ade80' : '#1e40af';
+        ctx.fillRect(
+          centerX + iso.x * 0.5 - 10,
+          centerY + iso.y * 0.5 - 10,
+          20,
+          20
+        );
+      }
+    }
+
+    // Draw particles
+    ctx.globalAlpha = 1.0;
+    const colorMap: {[key: string]: string} = {
+      'green': '#00ff00',
+      'red': '#ff0000',
+      'orange': '#ffa500',
+      'cyan': '#00ffff',
+      'magenta': '#ff00ff',
+      'yellow': '#ffff00',
+      'white': '#ffffff'
+    };
+
+    atoms.forEach(atom => {
+      const colorIndex = atom[4];
+      const colorName = colors[colorIndex] || 'white';
+      const color = colorMap[colorName] || '#ffffff';
+      
+      // Transform 2D coordinates to 2.5D
+      const iso = to2_5D(atom[0] - 400, atom[1] - 300);
+      
+      const screenX = centerX + iso.x * 0.8;
+      const screenY = centerY + iso.y * 0.8;
+      
+      // Draw particle as small circle
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(screenX, screenY, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Continue animation loop
+    if (isRunning && particleLife) {
+      // Update simulation
+      particleLife.update(16); // 60fps = ~16ms per frame
+      animationFrameRef.current = requestAnimationFrame(render);
+    }
+  }, [particleLife, isRunning]);
+
+  // Start/stop animation loop
+  useEffect(() => {
+    if (isRunning) {
+      animationFrameRef.current = requestAnimationFrame(render);
+    } else {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      // Still render once when paused
+      render();
+    }
+
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, [isRunning, render]);
+
+  // Initial render
+  useEffect(() => {
+    render();
+  }, [render]);
+
+  // Initialize simulation
+  useEffect(() => {
+    const { initialize } = useParticleLife.getState();
+    initialize(800, 600);
+  }, []);
+
+  return (
+    <div className="w-full h-full bg-black relative">
+      <canvas
+        ref={canvasRef}
+        width={800}
+        height={600}
+        className="w-full h-full object-contain"
+        style={{ imageRendering: 'pixelated' }}
+      />
+      
+      {/* Simple info */}
+      <div className="absolute bottom-4 right-4 bg-black/80 backdrop-blur-sm rounded-lg p-2 text-white text-xs">
+        <h4 className="font-semibold text-blue-400 mb-1">
+          🎮 2.5D Canvas
+        </h4>
+        <p>Fast & smooth!</p>
+      </div>
+    </div>
+  );
+};
