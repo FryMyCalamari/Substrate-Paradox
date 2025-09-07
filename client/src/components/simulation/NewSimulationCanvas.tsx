@@ -137,39 +137,36 @@ const NewSimulationCanvas: React.FC = () => {
       const cellSize = 1.5; // Size of each field cell in pixels
       const halfSize = fieldSize * cellSize * 0.5;
       
-      // OPTIMIZED rendering - batch operations and skip many cells
+      // ULTRA-OPTIMIZED rendering with VISUAL COMPLEXITY TRICKS
       ctx.globalCompositeOperation = 'lighter'; // Blend mode for organic glow
       
-      for (let fy = 0; fy < fieldSize; fy += 1) { // Sample every cell but optimize drawing
-        for (let fx = 0; fx < fieldSize; fx += 1) {
+      // SMART SAMPLING: Only render every 2nd cell but make them bigger for same visual impact
+      for (let fy = 0; fy < fieldSize; fy += 2) { 
+        for (let fx = 0; fx < fieldSize; fx += 2) {
           const intensity = field[fy * fieldSize + fx];
           
-          if (intensity > 0.08) { // Higher threshold for performance
+          if (intensity > 0.1) { // Higher threshold = fewer draw calls
             const worldX = centerX - halfSize + fx * cellSize;
             const worldY = centerY - halfSize + fy * cellSize;
             
-            // Simplified color calculation
-            const normalizedIntensity = Math.min(1, intensity);
-            let r, g, b, alpha;
+            // VISUAL TRICK: Sample neighboring cells to create gradients
+            const rightIntensity = (fx + 1 < fieldSize) ? field[fy * fieldSize + (fx + 1)] : 0;
+            const downIntensity = (fy + 1 < fieldSize) ? field[(fy + 1) * fieldSize + fx] : 0;
+            const avgIntensity = (intensity + rightIntensity + downIntensity) / 3;
             
-            if (normalizedIntensity < 0.4) {
-              // Low activity - blue/cyan
-              r = 50 + normalizedIntensity * 100;
-              g = 100 + normalizedIntensity * 150;
-              b = 200 + normalizedIntensity * 55;
-              alpha = normalizedIntensity * 1.5;
-            } else {
-              // High activity - yellow/white 
-              r = 200 + normalizedIntensity * 55;
-              g = 200 + normalizedIntensity * 55;
-              b = 100 + normalizedIntensity * 155;
-              alpha = 0.7 + normalizedIntensity * 0.3;
-            }
+            // Enhanced color with organic hues
+            const normalizedIntensity = Math.min(1, avgIntensity);
+            const hue = (lenia.age * 50 + fx * 23 + fy * 17) % 360; // Dynamic hue shift
+            const saturation = 70 + normalizedIntensity * 30;
+            const lightness = 40 + normalizedIntensity * 50;
             
-            // Single circle draw (no glow for performance)
-            ctx.fillStyle = `rgba(${Math.floor(r)}, ${Math.floor(g)}, ${Math.floor(b)}, ${alpha})`;
+            // HSL gives much richer colors than RGB
+            ctx.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${normalizedIntensity * 0.9})`;
+            
+            // BIGGER circles to compensate for fewer samples (same visual density)
+            const radius = cellSize * (1.2 + intensity * 1.0);
             ctx.beginPath();
-            ctx.arc(worldX, worldY, cellSize * (0.8 + intensity * 0.6), 0, Math.PI * 2);
+            ctx.arc(worldX, worldY, radius, 0, Math.PI * 2);
             ctx.fill();
           }
         }

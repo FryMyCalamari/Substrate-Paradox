@@ -150,48 +150,40 @@ export class HybridParticleLife {
       const gravityMultiplier = isInWater ? 1.5 : 0.8;
       fy += this.settings.gravity * gravityMultiplier * 100; // Much stronger gravity effect
       
-      // 3. OPTIMIZED LENIA INTERACTIONS - Only check every 4th particle for performance
+      // 3. ULTRA-SIMPLE Lenia interactions - Maximum performance
       let insideLenia = false;
       let leniaViscosityFactor = 1.0;
       
-      if (i % 4 === 0) { // Only check every 4th particle for massive performance boost
+      // MEGA-OPTIMIZATION: Only check every 8th particle!
+      if (i % 8 === 0) { 
         for (const lenia of this.leniaOrganisms) {
           const dx = atomA[0] - lenia.position.x;
           const dy = atomA[1] - lenia.position.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
+          const distSq = dx * dx + dy * dy; // Avoid sqrt for performance
+          const radiusSq = lenia.radius * lenia.radius * 0.5; // Smaller interaction area
           
-          if (dist < lenia.radius * 0.7) { // Smaller interaction radius for performance
-            // Simple distance-based interaction (no expensive field sampling)
-            const normalizedDist = dist / lenia.radius;
-            const intensity = Math.max(0, 1 - normalizedDist * 2); // Simple falloff
+          if (distSq < radiusSq) {
+            // SIMPLE physics: just push/pull based on distance
+            const dist = Math.sqrt(distSq);
+            const velocityMag = Math.sqrt(atomA[2] * atomA[2] + atomA[3] * atomA[3]);
             
-            if (intensity > 0.1) {
-              // Calculate particle velocity magnitude for force interaction
-              const velocityMag = Math.sqrt(atomA[2] * atomA[2] + atomA[3] * atomA[3]);
-              const forceThreshold = 0.8; // Threshold for absorption
+            if (velocityMag > 0.6) {
+              // Fast particles: attraction (feeding)
+              const force = 0.3 / (dist + 1);
+              fx += -(dx / dist) * force;
+              fy += -(dy / dist) * force;
               
-              if (velocityMag > forceThreshold) {
-                // HIGH VELOCITY: Particle gets absorbed into Lenia
-                const absorptionForce = 1.0 * intensity;
-                fx += -(dx / dist) * absorptionForce; // Pull inward
-                fy += -(dy / dist) * absorptionForce;
-                
-                // Reduce velocity (getting absorbed)
-                atomA[2] *= 0.5;
-                atomA[3] *= 0.5;
-                
-                // Add energy to Lenia organism
-                lenia.addEnergy(velocityMag * 0.05);
-                
-              } else {
-                // LOW VELOCITY: Lenia repels the particle
-                const repelForce = 0.8 * intensity;
-                fx += (dx / dist) * repelForce; // Push outward
-                fy += (dy / dist) * repelForce;
-                
-                insideLenia = true;
-                leniaViscosityFactor = this.settings.leniaViscosity;
-              }
+              // Occasionally boost Lenia energy (super cheap)
+              if (Math.random() < 0.1) lenia.addEnergy(0.02);
+              
+            } else {
+              // Slow particles: repulsion (barrier)
+              const force = 0.5 / (dist + 1);
+              fx += (dx / dist) * force;
+              fy += (dy / dist) * force;
+              
+              insideLenia = true;
+              leniaViscosityFactor = 0.7; // Slow down
             }
           }
         }

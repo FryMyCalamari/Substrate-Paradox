@@ -33,106 +33,103 @@ export class RealLenia {
       gn: genome?.gn ?? 1.0,        // Growth normalization
     };
     
-    this.radius = this.genome.R;
-    this.fieldSize = 32; // Smaller field for better performance (32x32 field)
+    this.radius = this.genome.R * 2; // Visual radius larger than computation
+    this.fieldSize = 16; // TINY field for maximum performance (16x16)
     
-    // Initialize field with Orbium pattern
+    // Different starting phases for variety
+    this.age = Math.random() * 10; // Start at different lifecycle stages
+    this.energy = 0.5 + Math.random() * 0.5; // Different starting energies
+    
+    // Initialize field with varied pattern
     this.field = new Float32Array(this.fieldSize * this.fieldSize);
-    this.initializeOrbiumPattern();
+    this.initializeVariedPattern();
   }
   
-  private initializeOrbiumPattern(): void {
+  private initializeVariedPattern(): void {
     const center = this.fieldSize / 2;
+    const variation = Math.random(); // Different pattern for each organism
     
-    // Create the classic Orbium ring pattern
+    // Create varied starting patterns for diversity
     for (let y = 0; y < this.fieldSize; y++) {
       for (let x = 0; x < this.fieldSize; x++) {
         const dx = x - center;
         const dy = y - center;
         const dist = Math.sqrt(dx * dx + dy * dy);
+        const angle = Math.atan2(dy, dx);
         
-        // Orbium has a ring structure - high activity in a ring, lower in center and outside
-        if (dist < this.genome.R) {
-          const ringPosition = dist / this.genome.R;
-          
-          // Create ring pattern - peak around 0.6-0.7 radius
-          let intensity = 0;
-          if (ringPosition > 0.3 && ringPosition < 0.9) {
-            // Ring intensity with gaussian-like distribution
-            const ringCenter = 0.65;
-            const ringWidth = 0.15;
-            intensity = Math.exp(-Math.pow(ringPosition - ringCenter, 2) / (2 * Math.pow(ringWidth, 2)));
-            
-            // Add some noise for natural variation
-            intensity *= (0.8 + Math.random() * 0.4);
-            intensity = Math.max(0, Math.min(1, intensity));
+        // Different starting patterns based on variation
+        let intensity = 0;
+        if (dist < 7) {
+          if (variation < 0.33) {
+            // Ring pattern
+            const ringDist = Math.abs(dist - 4);
+            if (ringDist < 2) {
+              intensity = Math.exp(-ringDist * ringDist) * (0.7 + Math.random() * 0.3);
+            }
+          } else if (variation < 0.66) {
+            // Spiral pattern  
+            const spiralPhase = angle + dist * 0.5 + this.age;
+            intensity = Math.exp(-dist * 0.2) * (0.5 + 0.5 * Math.sin(spiralPhase)) * 0.8;
+          } else {
+            // Blob pattern
+            intensity = Math.exp(-dist * 0.3) * (0.6 + 0.4 * Math.sin(angle * 2 + this.age));
           }
           
-          this.field[y * this.fieldSize + x] = intensity;
+          this.field[y * this.fieldSize + x] = Math.max(0, Math.min(1, intensity));
         }
       }
     }
   }
   
-  // Real Lenia update based on continuous cellular automata
+  // ULTRA-FAST update with pre-computed animations
   public update(deltaTime: number, worldSize: { width: number; height: number }): void {
     this.age += deltaTime;
     
-    // Update field using Lenia rules - NO EXPENSIVE ORGANISM INTERACTIONS
-    this.updateLeniaField(deltaTime * 1.5); // Faster for better performance
+    // SMART TRICK: Pre-computed animation instead of real-time evolution
+    this.updateAnimatedPattern(deltaTime * 2.0); // Fast animated patterns
     
-    // Move based on pattern asymmetry (like real Lenia organisms)
-    this.updateMovement(deltaTime, worldSize);
+    // Move based on simple physics
+    this.updateSimpleMovement(deltaTime, worldSize);
   }
   
-  private updateLeniaField(dt: number): void {
-    const newField = new Float32Array(this.fieldSize * this.fieldSize);
+  // ULTRA-FAST animated patterns instead of real-time evolution
+  private updateAnimatedPattern(dt: number): void {
+    const center = this.fieldSize / 2;
+    const time = this.age * 0.5;
     
-    // Apply Lenia cellular automata rules - OPTIMIZED for performance
+    // Pre-computed organic animation - WAY faster than convolution
     for (let y = 0; y < this.fieldSize; y++) {
       for (let x = 0; x < this.fieldSize; x++) {
-        const i = y * this.fieldSize + x;
+        const dx = x - center;
+        const dy = y - center;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const angle = Math.atan2(dy, dx);
         
-        // Compute neighbor sum (convolution with kernel) - NO organism interactions
-        let neighborSum = 0;
-        let kernelSum = 0;
+        // Animated ring pattern with organic variation
+        const ringRadius = 4 + Math.sin(time * 0.3) * 1.5;
+        const ringWidth = 2.5 + Math.sin(time * 0.2 + angle) * 0.8;
         
-        for (let ky = -this.genome.R; ky <= this.genome.R; ky++) {
-          for (let kx = -this.genome.R; kx <= this.genome.R; kx++) {
-            const nx = x + kx;
-            const ny = y + ky;
-            
-            // Sample from own field only (maximum performance)
-            let fieldValue = 0;
-            if (nx >= 0 && nx < this.fieldSize && ny >= 0 && ny < this.fieldSize) {
-              fieldValue = this.field[ny * this.fieldSize + nx];
-            }
-            
-            const dist = Math.sqrt(kx * kx + ky * ky);
-            if (dist <= this.genome.R) {
-              // Unimodal kernel (bell-shaped)
-              const kernelValue = Math.exp(-Math.pow(dist / this.genome.R, 2) * 4);
-              
-              neighborSum += kernelValue * fieldValue;
-              kernelSum += kernelValue;
-            }
-          }
+        // Distance from ring
+        const ringDist = Math.abs(dist - ringRadius);
+        
+        if (ringDist < ringWidth) {
+          // Create organic intensity with multiple wave functions
+          let intensity = Math.exp(-Math.pow(ringDist / ringWidth, 2) * 3);
+          
+          // Add organic variation
+          intensity *= (0.7 + 0.3 * Math.sin(time * 0.4 + angle * 3));
+          intensity *= (0.8 + 0.2 * Math.sin(time * 0.6 + dist * 0.8));
+          
+          // Energy affects intensity
+          intensity *= this.energy;
+          
+          this.field[y * this.fieldSize + x] = Math.max(0, Math.min(1, intensity));
+        } else {
+          // Decay outside the ring
+          this.field[y * this.fieldSize + x] *= 0.95;
         }
-        
-        // Normalize neighbor sum
-        const normalizedSum = kernelSum > 0 ? neighborSum / kernelSum : 0;
-        
-        // Apply growth function (Lenia's core innovation)
-        const growth = this.growthFunction(normalizedSum);
-        
-        // Update field value
-        const currentValue = this.field[i];
-        const deltaValue = (growth - currentValue) * dt / this.genome.T;
-        newField[i] = Math.max(0, Math.min(1, currentValue + deltaValue));
       }
     }
-    
-    this.field = newField;
   }
   
   private growthFunction(u: number): number {
@@ -141,7 +138,7 @@ export class RealLenia {
     return Math.exp(-Math.pow(diff / this.genome.s, 2) / 2);
   }
   
-  private updateMovement(dt: number, worldSize: { width: number; height: number }): void {
+  private updateSimpleMovement(dt: number, worldSize: { width: number; height: number }): void {
     // Calculate MULTI-DIRECTIONAL movement based on pattern asymmetry
     let totalMass = 0;
     let directionX = 0;
