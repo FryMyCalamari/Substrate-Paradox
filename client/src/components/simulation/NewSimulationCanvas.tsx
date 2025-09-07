@@ -127,7 +127,7 @@ const NewSimulationCanvas: React.FC = () => {
         const colorIndex = atom[4];
         
         if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
-          const color = colors[colorIndex];
+          const color = colors[colorIndex] || 'white'; // Safety fallback
           const [r, g, b] = getRGBFromColor(color);
           const radius = settings.atomRadius;
           
@@ -282,7 +282,7 @@ const NewSimulationCanvas: React.FC = () => {
       const colorIndex = atom[4];
       
       if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
-        const color = colors[colorIndex];
+        const color = colors[colorIndex] || 'white'; // Safety fallback
         const [r, g, b] = getRGBFromColor(color);
         const radius = settings.atomRadius;
         
