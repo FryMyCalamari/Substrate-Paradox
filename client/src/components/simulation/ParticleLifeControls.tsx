@@ -67,7 +67,11 @@ export const ParticleLifeControls: React.FC = () => {
             <Label className="text-gray-200 font-medium">Number of Colors: {settings.numColors}</Label>
             <Slider
               value={[settings.numColors]}
-              onValueChange={(value) => updateSettings({ numColors: value[0] })}
+              onValueChange={(value) => {
+                updateSettings({ numColors: value[0] });
+                // Reset simulation to apply new color count
+                reset();
+              }}
               min={1}
               max={7}
               step={1}
@@ -79,10 +83,14 @@ export const ParticleLifeControls: React.FC = () => {
             <Label className="text-gray-200 font-medium">Atoms per Color: {settings.atomsPerColor}</Label>
             <Slider
               value={[settings.atomsPerColor]}
-              onValueChange={(value) => updateSettings({ atomsPerColor: value[0] })}
-              min={50}
-              max={500}
-              step={10}
+              onValueChange={(value) => {
+                updateSettings({ atomsPerColor: value[0] });
+                // Reset simulation to apply new atom count
+                reset();
+              }}
+              min={100}
+              max={800}
+              step={20}
               className="mt-2 slider-white"
             />
           </div>
@@ -116,9 +124,9 @@ export const ParticleLifeControls: React.FC = () => {
             <Slider
               value={[settings.gravity]}
               onValueChange={(value) => updateSettings({ gravity: value[0] })}
-              min={0.0}
-              max={1.0}
-              step={0.05}
+              min={-0.5}
+              max={2.0}
+              step={0.1}
               className="mt-2 slider-white"
             />
           </div>
@@ -156,7 +164,11 @@ export const ParticleLifeControls: React.FC = () => {
             <Label className="text-gray-200 font-medium">Lenia Population: {settings.leniaPopulation || 3}</Label>
             <Slider
               value={[settings.leniaPopulation || 3]}
-              onValueChange={(value) => updateSettings({ leniaPopulation: value[0] })}
+              onValueChange={(value) => {
+                updateSettings({ leniaPopulation: value[0] });
+                // Reset to regenerate Lenia organisms
+                reset();
+              }}
               min={0}
               max={8}
               step={1}
