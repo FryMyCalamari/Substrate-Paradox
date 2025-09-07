@@ -150,46 +150,48 @@ export class HybridParticleLife {
       const gravityMultiplier = isInWater ? 1.5 : 0.8;
       fy += this.settings.gravity * gravityMultiplier * 100; // Much stronger gravity effect
       
-      // 3. LENIA ORGANISM INTERACTIONS (as requested - viscous barriers)
+      // 3. OPTIMIZED LENIA INTERACTIONS - Only check every 4th particle for performance
       let insideLenia = false;
       let leniaViscosityFactor = 1.0;
       
-      for (const lenia of this.leniaOrganisms) {
-        const dx = atomA[0] - lenia.position.x;
-        const dy = atomA[1] - lenia.position.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        
-        if (dist < lenia.radius) {
-          // Check if actually inside the Lenia pattern
-          const intensity = lenia.getPatternIntensityAt(atomA[0], atomA[1]);
-          if (intensity > 0.2) { // Inside cellular structure
+      if (i % 4 === 0) { // Only check every 4th particle for massive performance boost
+        for (const lenia of this.leniaOrganisms) {
+          const dx = atomA[0] - lenia.position.x;
+          const dy = atomA[1] - lenia.position.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          
+          if (dist < lenia.radius * 0.7) { // Smaller interaction radius for performance
+            // Simple distance-based interaction (no expensive field sampling)
+            const normalizedDist = dist / lenia.radius;
+            const intensity = Math.max(0, 1 - normalizedDist * 2); // Simple falloff
             
-            // Calculate particle velocity magnitude for force interaction
-            const velocityMag = Math.sqrt(atomA[2] * atomA[2] + atomA[3] * atomA[3]);
-            const forceThreshold = 0.8; // Threshold for absorption
-            
-            if (velocityMag > forceThreshold) {
-              // HIGH VELOCITY: Particle gets absorbed into Lenia
-              // Move particle toward Lenia center and slow it down
-              const absorptionForce = 2.0 * intensity;
-              fx += -(dx / dist) * absorptionForce; // Pull inward
-              fy += -(dy / dist) * absorptionForce;
+            if (intensity > 0.1) {
+              // Calculate particle velocity magnitude for force interaction
+              const velocityMag = Math.sqrt(atomA[2] * atomA[2] + atomA[3] * atomA[3]);
+              const forceThreshold = 0.8; // Threshold for absorption
               
-              // Reduce velocity drastically (getting absorbed)
-              atomA[2] *= 0.3;
-              atomA[3] *= 0.3;
-              
-              // Add energy to Lenia organism (makes it grow/move)
-              lenia.addEnergy(velocityMag * 0.1);
-              
-            } else {
-              // LOW VELOCITY: Lenia repels the particle
-              const repelForce = 1.5 * intensity;
-              fx += (dx / dist) * repelForce; // Push outward
-              fy += (dy / dist) * repelForce;
-              
-              insideLenia = true;
-              leniaViscosityFactor = this.settings.leniaViscosity;
+              if (velocityMag > forceThreshold) {
+                // HIGH VELOCITY: Particle gets absorbed into Lenia
+                const absorptionForce = 1.0 * intensity;
+                fx += -(dx / dist) * absorptionForce; // Pull inward
+                fy += -(dy / dist) * absorptionForce;
+                
+                // Reduce velocity (getting absorbed)
+                atomA[2] *= 0.5;
+                atomA[3] *= 0.5;
+                
+                // Add energy to Lenia organism
+                lenia.addEnergy(velocityMag * 0.05);
+                
+              } else {
+                // LOW VELOCITY: Lenia repels the particle
+                const repelForce = 0.8 * intensity;
+                fx += (dx / dist) * repelForce; // Push outward
+                fy += (dy / dist) * repelForce;
+                
+                insideLenia = true;
+                leniaViscosityFactor = this.settings.leniaViscosity;
+              }
             }
           }
         }
@@ -256,9 +258,9 @@ export class HybridParticleLife {
   private updateLeniaOrganisms(deltaTime: number): void {
     const worldSize = { width: this.worldWidth, height: this.worldHeight };
     
-    // Update each Lenia organism with awareness of others (for interactions)
+    // Update each Lenia organism independently for performance
     for (const lenia of this.leniaOrganisms) {
-      lenia.update(deltaTime, worldSize, this.leniaOrganisms);
+      lenia.update(deltaTime, worldSize);
     }
   }
 
