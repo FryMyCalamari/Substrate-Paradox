@@ -56,9 +56,8 @@ const GPUParticleSystem: React.FC = () => {
           float dist = length(vUv);
           float radius = 0.5;
           
-          // Professional anti-aliasing using fwidth for resolution independence
-          float delta = fwidth(dist);
-          float alpha = 1.0 - smoothstep(radius - delta, radius + delta, dist);
+          // Professional anti-aliasing
+          float alpha = 1.0 - smoothstep(radius - 0.1, radius + 0.1, dist);
           
           // Apply depth-based transparency
           alpha *= vAlpha;
@@ -183,40 +182,79 @@ const GPUParticleSystem: React.FC = () => {
   );
 };
 
-// Professional 2.5D Environment
+// 2.5D Land/Water Environment
 const Professional2_5DEnvironment: React.FC = () => {
+  const { particleLife } = useParticleLife();
+  const terrainRef = useRef<THREE.InstancedMesh>(null);
+
+  // Create land/water terrain using instanced planes
+  const terrainData = useMemo(() => {
+    if (!particleLife) return null;
+    
+    const environment = particleLife.getEnvironment();
+    const gridSize = 20; // 20x20 terrain grid
+    const landPatches: Array<{x: number, y: number, isLand: boolean}> = [];
+    
+    // Sample the environment at regular intervals
+    for (let x = 0; x < gridSize; x++) {
+      for (let y = 0; y < gridSize; y++) {
+        const worldX = (x / gridSize) * 800;
+        const worldY = (y / gridSize) * 600;
+        const cell = environment.getCell(worldX, worldY);
+        
+        landPatches.push({
+          x: (x - gridSize/2) * 0.8,
+          y: -(y - gridSize/2) * 0.6,
+          isLand: cell.type === 'land'
+        });
+      }
+    }
+    
+    return landPatches;
+  }, [particleLife]);
+
+  useEffect(() => {
+    if (!terrainRef.current || !terrainData) return;
+    
+    const mesh = terrainRef.current;
+    const dummy = new THREE.Object3D();
+    
+    terrainData.forEach((patch, i) => {
+      dummy.position.set(patch.x, patch.y, -1);
+      dummy.scale.setScalar(0.8);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      
+      // Color based on terrain type
+      const color = patch.isLand 
+        ? new THREE.Color(0x4ade80) // Bright green for land
+        : new THREE.Color(0x1e40af); // Dark blue for water
+      mesh.setColorAt(i, color);
+    });
+    
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [terrainData]);
+
+  if (!terrainData) return null;
+
   return (
     <>
-      {/* Professional lighting setup for high-end visuals */}
-      <ambientLight intensity={0.3} color="#1a1a2e" />
-      <directionalLight 
-        position={[0, 10, 0]} 
-        intensity={1.2} 
-        color="#ffffff"
-        castShadow={false}
-      />
-      <pointLight position={[5, 5, 2]} intensity={0.8} color="#4a90e2" />
-      <pointLight position={[-5, -5, 2]} intensity={0.6} color="#e24a90" />
+      {/* Clean lighting setup */}
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[0, 10, 5]} intensity={1.0} />
       
-      {/* Top-down grid for depth reference */}
-      <gridHelper 
-        args={[20, 40, '#333366', '#222244']} 
-        position={[0, 0, -2]}
-        rotation={[0, 0, 0]}
-      />
+      {/* Land/Water terrain */}
+      <instancedMesh 
+        ref={terrainRef}
+        args={[undefined, undefined, terrainData.length]}
+      >
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial vertexColors />
+      </instancedMesh>
       
-      {/* Depth layer indicators */}
-      {[0, 0.5, 1.0, 1.5, 2.0].map((z, i) => (
-        <gridHelper 
-          key={i}
-          args={[18, 36, `hsl(${240 + i * 20}, 30%, ${20 + i * 5}%)`, 'transparent']} 
-          position={[0, 0, z]}
-          rotation={[0, 0, 0]}
-        />
-      ))}
-      
-      {/* Atmospheric fog for depth perception */}
-      <fog attach="fog" args={['#000022', 8, 25]} />
+      {/* Subtle depth fog */}
+      <fog attach="fog" args={['#111111', 15, 30]} />
     </>
   );
 };
