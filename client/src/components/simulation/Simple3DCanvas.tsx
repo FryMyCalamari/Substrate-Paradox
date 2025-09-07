@@ -9,13 +9,13 @@ const Simple3DParticles: React.FC = () => {
   const pointsRef = useRef<THREE.Points>(null);
   const { particleLife } = useParticleLife();
 
-  // Create geometry and material
+  // Create geometry and material for sprite-like rendering
   const geometry = new THREE.BufferGeometry();
   const material = new THREE.PointsMaterial({
-    size: 8,
+    size: 0.15, // Smaller for isometric view
     vertexColors: true,
-    transparent: true,
-    alphaTest: 0.1
+    transparent: false,
+    sizeAttenuation: false // Keep consistent size like sprites
   });
 
   useFrame(() => {
@@ -46,10 +46,10 @@ const Simple3DParticles: React.FC = () => {
       const colorName = colors[colorIndex] || 'white';
       const color = colorMap[colorName] || new THREE.Color(0xffffff);
       
-      // Convert 2D to 3D coordinates - ALL IN SAME PLANE
-      positions[i * 3] = (atom[0] - 400) * 0.02; // X: center and scale
-      positions[i * 3 + 1] = -(atom[1] - 300) * 0.02; // Y: flip for top-down
-      positions[i * 3 + 2] = 0; // Z: ALL particles in same plane, no layers
+      // Isometric coordinates - flat plane like sprite games
+      positions[i * 3] = (atom[0] - 400) * 0.01; // X: scale for isometric
+      positions[i * 3 + 1] = 0; // Y: keep flat
+      positions[i * 3 + 2] = -(atom[1] - 300) * 0.01; // Z: use for what was Y
       
       colorArray[i * 3] = color.r;
       colorArray[i * 3 + 1] = color.g;
@@ -91,20 +91,20 @@ const Simple3DTerrain: React.FC = () => {
         const worldY = (y / 30) * 600;
         const cell = environment.getCell(worldX, worldY);
         
-        const geometry = new THREE.PlaneGeometry(1, 1);
+        const geometry = new THREE.PlaneGeometry(0.8, 0.8);
         const material = new THREE.MeshBasicMaterial({
           color: cell.type === 'land' ? 0x4ade80 : 0x1e40af,
           transparent: true,
-          opacity: 0.7
+          opacity: 0.8
         });
         
         const mesh = new THREE.Mesh(geometry, material);
         mesh.position.set(
-          (x - 20) * 0.4,
-          -(y - 15) * 0.4,
-          -0.5
+          (x - 20) * 0.2,
+          -0.1,
+          -(y - 15) * 0.2
         );
-        mesh.rotation.x = 0;
+        mesh.rotation.x = -Math.PI / 2; // Lay flat on ground
         
         group.add(mesh);
       }
@@ -157,9 +157,12 @@ const RobustCanvas: React.FC<{children: React.ReactNode}> = ({ children }) => {
   return (
     <Canvas
       ref={canvasRef}
+      orthographic
       camera={{ 
-        position: [0, 4, 8], 
-        fov: 60
+        position: [10, 10, 10], 
+        zoom: 100,
+        near: 0.1,
+        far: 100
       }}
       gl={{ 
         antialias: false, // Reduce GPU load
@@ -193,14 +196,12 @@ export const Simple3DCanvas: React.FC = () => {
         <Simple3DTerrain />
         <Simple3DParticles />
         
-        {/* Camera controls - locked to top-down */}
+        {/* Fixed isometric camera - no rotation */}
         <OrbitControls 
-          enablePan={false}
+          enablePan={true}
           enableZoom={true}
-          enableRotate={true}
+          enableRotate={false}
           target={[0, 0, 0]}
-          maxPolarAngle={Math.PI * 0.4}
-          minPolarAngle={Math.PI * 0.2}
         />
       </RobustCanvas>
       
