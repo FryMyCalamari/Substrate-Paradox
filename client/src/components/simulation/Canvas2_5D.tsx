@@ -7,11 +7,11 @@ export const Canvas2_5D: React.FC = () => {
   const lastFrameTimeRef = useRef<number>(0);
   const { particleLife, isRunning } = useParticleLife();
 
-  // Simple isometric transformation
+  // Simple isometric transformation with correct gravity orientation
   const to2_5D = (x: number, y: number) => {
-    // Simple perspective transform like classic RTS games
-    const isoX = (x - y) * 0.866; // cos(30°) for isometric
-    const isoY = (x + y) * 0.5;   // sin(30°) for isometric
+    // Isometric projection that keeps gravity pointing down
+    const isoX = x * 0.866 - y * 0.5;     // Adjusted for proper gravity
+    const isoY = x * 0.5 + y * 0.866;     // Y-axis closer to screen-down
     return { x: isoX, y: isoY };
   };
 
