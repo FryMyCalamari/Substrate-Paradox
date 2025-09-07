@@ -46,155 +46,227 @@ const NewSimulationCanvas: React.FC = () => {
     return v1 * (1 - fy) + v2 * fy;
   }, []);
 
+  // ULTRA-FAST ImageData buffer for batch rendering
+  const imageDataRef = useRef<ImageData | null>(null);
+  const bufferRef = useRef<Uint8ClampedArray | null>(null);
+
   const animate = useCallback((currentTime: number) => {
     if (!canvasRef.current || !particleLife) {
       animationFrameRef.current = requestAnimationFrame(animate);
       return;
     }
     
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Initialize ImageData buffer once
+    if (!imageDataRef.current) {
+      imageDataRef.current = ctx.createImageData(width, height);
+      bufferRef.current = imageDataRef.current.data;
+    }
+
+    const buffer = bufferRef.current!;
+    const imageData = imageDataRef.current!;
+
     if (!isRunning) {
-      // Still render but don't update physics when paused
-      animationFrameRef.current = requestAnimationFrame(animate);
-      
-      // Render current state
-      const canvas = canvasRef.current;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      // Still render but don't update physics when paused - FAST VERSION
+      // Clear buffer to black
+      for (let i = 0; i < buffer.length; i += 4) {
+        buffer[i] = 0;     // R
+        buffer[i + 1] = 0; // G  
+        buffer[i + 2] = 0; // B
+        buffer[i + 3] = 255; // A
+      }
 
-      // Simple black background - EXACTLY like original particle-life
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, width, height);
-
-      // Draw particles/atoms as circles
+      // FAST particle rendering with ImageData
       const atoms = particleLife.getAtoms();
       const colors = particleLife.getColors();
       
       for (let i = 0; i < atoms.length; i++) {
         const atom = atoms[i];
-        const x = atom[0];
-        const y = atom[1];
+        const x = Math.floor(atom[0]);
+        const y = Math.floor(atom[1]);
         const colorIndex = atom[4];
-        const color = colors[colorIndex] || 'white';
         
-        // Draw as circles for better visual appeal
-        ctx.fillStyle = color;
-        const radius = settings.atomRadius;
-        ctx.beginPath();
-        ctx.arc(x, y, radius, 0, 2 * Math.PI);
-        ctx.fill();
+        if (x >= 0 && x < width && y >= 0 && y < height) {
+          const pixelIndex = (y * width + x) * 4;
+          const color = colors[colorIndex];
+          
+          // Parse hex color to RGB
+          const r = parseInt(color.slice(1, 3), 16);
+          const g = parseInt(color.slice(3, 5), 16);
+          const b = parseInt(color.slice(5, 7), 16);
+          
+          // Draw 2x2 particle for visibility
+          for (let dy = 0; dy < 2; dy++) {
+            for (let dx = 0; dx < 2; dx++) {
+              const px = x + dx;
+              const py = y + dy;
+              if (px < width && py < height) {
+                const idx = (py * width + px) * 4;
+                buffer[idx] = r;
+                buffer[idx + 1] = g;
+                buffer[idx + 2] = b;
+                buffer[idx + 3] = 255;
+              }
+            }
+          }
+        }
       }
+      
+      // Single putImageData call - MASSIVE performance boost!
+      ctx.putImageData(imageData, 0, 0);
+      animationFrameRef.current = requestAnimationFrame(animate);
       return;
     }
 
-    const deltaTime = (currentTime - lastTimeRef.current) / 1000; // Convert to seconds
+    const deltaTime = (currentTime - lastTimeRef.current) / 1000;
     lastTimeRef.current = currentTime;
 
     // Update simulation
     particleLife.update(deltaTime);
 
-    // Render
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Draw environment first (land/water terrain) with smooth edges
+    // ULTRA-FAST rendering with ImageData batching
+    // Clear buffer and draw environment in one pass
     const environment = particleLife.getEnvironment();
     
-    // Create smooth terrain using canvas gradients and shapes
-    for (let y = 0; y < height; y += 4) {
-      for (let x = 0; x < width; x += 4) {
-        const cell = environment.getCell(x, y);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const pixelIndex = (y * width + x) * 4;
+        
+        // Sample environment every 4 pixels for performance
+        const cell = environment.getCell(x - (x % 4), y - (y % 4));
         const isLand = cell.type === 'land';
         
         if (isLand) {
-          // Bright green land areas
-          ctx.fillStyle = '#4ade80'; // Bright green
+          // Land - bright green
+          buffer[pixelIndex] = 74;   // R
+          buffer[pixelIndex + 1] = 222; // G  
+          buffer[pixelIndex + 2] = 128; // B
         } else {
-          // Dark blue water areas  
-          ctx.fillStyle = '#1e40af'; // Dark blue
+          // Water - dark blue
+          buffer[pixelIndex] = 30;  // R
+          buffer[pixelIndex + 1] = 64;  // G
+          buffer[pixelIndex + 2] = 175; // B
         }
-        
-        // Smooth 4x4 blocks with slight randomness for organic look
-        const jitter = Math.sin(x * 0.1) * Math.cos(y * 0.1) * 2;
-        ctx.fillRect(x + jitter, y + jitter, 4, 4);
+        buffer[pixelIndex + 3] = 255; // Alpha
       }
     }
     
-    // Draw ORGANIC Lenia with proper interactions - NO SQUARES
+    // BATCH render Lenia organisms directly to ImageData buffer
     const leniaOrganisms = particleLife.getLeniaOrganisms();
     for (const lenia of leniaOrganisms) {
-      const centerX = lenia.position.x;
-      const centerY = lenia.position.y;
+      const centerX = Math.floor(lenia.position.x);
+      const centerY = Math.floor(lenia.position.y);
       const fieldData = lenia.getFieldData();
       const fieldSize = fieldData.size;
       const field = fieldData.data;
       
       if (!field || fieldSize <= 0) continue;
       
-      ctx.save();
-      
-      // Efficient organic rendering - sample field at strategic points
-      const cellSize = 1.5; // Size of each field cell in pixels
+      const cellSize = 2; // Smaller cells for performance
       const halfSize = fieldSize * cellSize * 0.5;
       
-      // ULTRA-OPTIMIZED rendering with VISUAL COMPLEXITY TRICKS
-      ctx.globalCompositeOperation = 'lighter'; // Blend mode for organic glow
-      
-      // SMART SAMPLING: Only render every 2nd cell but make them bigger for same visual impact
-      for (let fy = 0; fy < fieldSize; fy += 2) { 
-        for (let fx = 0; fx < fieldSize; fx += 2) {
+      // Render directly to ImageData buffer - MASSIVE speed boost
+      for (let fy = 0; fy < fieldSize; fy += 1) {
+        for (let fx = 0; fx < fieldSize; fx += 1) {
           const intensity = field[fy * fieldSize + fx];
           
-          if (intensity > 0.1) { // Higher threshold = fewer draw calls
-            const worldX = centerX - halfSize + fx * cellSize;
-            const worldY = centerY - halfSize + fy * cellSize;
+          if (intensity > 0.15) {
+            const worldX = Math.floor(centerX - halfSize + fx * cellSize);
+            const worldY = Math.floor(centerY - halfSize + fy * cellSize);
             
-            // VISUAL TRICK: Sample neighboring cells to create gradients
-            const rightIntensity = (fx + 1 < fieldSize) ? field[fy * fieldSize + (fx + 1)] : 0;
-            const downIntensity = (fy + 1 < fieldSize) ? field[(fy + 1) * fieldSize + fx] : 0;
-            const avgIntensity = (intensity + rightIntensity + downIntensity) / 3;
-            
-            // Enhanced color with organic hues
-            const normalizedIntensity = Math.min(1, avgIntensity);
-            const hue = (lenia.age * 50 + fx * 23 + fy * 17) % 360; // Dynamic hue shift
-            const saturation = 70 + normalizedIntensity * 30;
-            const lightness = 40 + normalizedIntensity * 50;
-            
-            // HSL gives much richer colors than RGB
-            ctx.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${normalizedIntensity * 0.9})`;
-            
-            // BIGGER circles to compensate for fewer samples (same visual density)
-            const radius = cellSize * (1.2 + intensity * 1.0);
-            ctx.beginPath();
-            ctx.arc(worldX, worldY, radius, 0, Math.PI * 2);
-            ctx.fill();
+            if (worldX >= 0 && worldX < width && worldY >= 0 && worldY < height) {
+              // Calculate dynamic color
+              const hue = (lenia.age * 30 + fx * 15 + fy * 10) % 360;
+              const saturation = 0.7 + intensity * 0.3;
+              const lightness = 0.4 + intensity * 0.4;
+              
+              // Convert HSL to RGB for ImageData
+              const c = (1 - Math.abs(2 * lightness - 1)) * saturation;
+              const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+              const m = lightness - c / 2;
+              
+              let r, g, b;
+              if (hue < 60) { r = c; g = x; b = 0; }
+              else if (hue < 120) { r = x; g = c; b = 0; }
+              else if (hue < 180) { r = 0; g = c; b = x; }
+              else if (hue < 240) { r = 0; g = x; b = c; }
+              else if (hue < 300) { r = x; g = 0; b = c; }
+              else { r = c; g = 0; b = x; }
+              
+              const finalR = Math.floor((r + m) * 255);
+              const finalG = Math.floor((g + m) * 255);
+              const finalB = Math.floor((b + m) * 255);
+              const alpha = Math.floor(intensity * 255);
+              
+              // Draw 2x2 block for visibility
+              for (let dy = 0; dy < 2; dy++) {
+                for (let dx = 0; dx < 2; dx++) {
+                  const px = worldX + dx;
+                  const py = worldY + dy;
+                  if (px < width && py < height) {
+                    const pixelIndex = (py * width + px) * 4;
+                    
+                    // Additive blending for glow effect
+                    buffer[pixelIndex] = Math.min(255, buffer[pixelIndex] + finalR);
+                    buffer[pixelIndex + 1] = Math.min(255, buffer[pixelIndex + 1] + finalG);
+                    buffer[pixelIndex + 2] = Math.min(255, buffer[pixelIndex + 2] + finalB);
+                    buffer[pixelIndex + 3] = 255;
+                  }
+                }
+              }
+            }
           }
         }
       }
-      
-      ctx.globalCompositeOperation = 'source-over'; // Reset blend mode
-      
-      ctx.restore();
     }
 
-    // Draw particles/atoms as circles with particle-life physics
+    // BATCH render all particles to ImageData buffer - ULTRA FAST!
     const atoms = particleLife.getAtoms();
     const colors = particleLife.getColors();
     
     for (let i = 0; i < atoms.length; i++) {
       const atom = atoms[i];
-      const x = atom[0];
-      const y = atom[1];
+      const x = Math.floor(atom[0]);
+      const y = Math.floor(atom[1]);
       const colorIndex = atom[4];
-      const color = colors[colorIndex] || 'white';
       
-      // Draw as circles for better visual appeal
-      ctx.fillStyle = color;
-      const radius = settings.atomRadius;
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, 2 * Math.PI);
-      ctx.fill();
+      if (x >= 0 && x < width && y >= 0 && y < height) {
+        const color = colors[colorIndex];
+        
+        // Parse hex color to RGB
+        const r = parseInt(color.slice(1, 3), 16);
+        const g = parseInt(color.slice(3, 5), 16);
+        const b = parseInt(color.slice(5, 7), 16);
+        
+        // Draw particle as 3x3 block for better visibility
+        const radius = settings.atomRadius;
+        for (let dy = -radius; dy <= radius; dy++) {
+          for (let dx = -radius; dx <= radius; dx++) {
+            const px = x + dx;
+            const py = y + dy;
+            if (px >= 0 && px < width && py >= 0 && py < height) {
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist <= radius) {
+                const pixelIndex = (py * width + px) * 4;
+                const alpha = 1 - (dist / radius) * 0.5; // Soft edges
+                
+                // Blend with existing pixel
+                buffer[pixelIndex] = Math.floor(buffer[pixelIndex] * (1 - alpha) + r * alpha);
+                buffer[pixelIndex + 1] = Math.floor(buffer[pixelIndex + 1] * (1 - alpha) + g * alpha);
+                buffer[pixelIndex + 2] = Math.floor(buffer[pixelIndex + 2] * (1 - alpha) + b * alpha);
+                buffer[pixelIndex + 3] = 255;
+              }
+            }
+          }
+        }
+      }
     }
+
+    // SINGLE draw call for everything - MASSIVE performance boost!
+    ctx.putImageData(imageData, 0, 0);
 
     // Continue animation
     animationFrameRef.current = requestAnimationFrame(animate);
