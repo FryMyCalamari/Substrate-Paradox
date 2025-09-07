@@ -34,7 +34,7 @@ export class RealLenia {
     };
     
     this.radius = this.genome.R;
-    this.fieldSize = 64; // Fixed size like original (64x64 field, displayed at 128x128)
+    this.fieldSize = 32; // Smaller field for better performance (32x32 field)
     
     // Initialize field with Orbium pattern
     this.field = new Float32Array(this.fieldSize * this.fieldSize);
@@ -75,26 +75,25 @@ export class RealLenia {
   }
   
   // Real Lenia update based on continuous cellular automata
-  public update(deltaTime: number, worldSize: { width: number; height: number }, otherLenia?: RealLenia[]): void {
+  public update(deltaTime: number, worldSize: { width: number; height: number }): void {
     this.age += deltaTime;
     
-    // Update field using Lenia rules with organism interactions - OPTIMIZED SPEED
-    this.updateLeniaField(deltaTime * 1.5, otherLenia); // Faster for better performance
+    // Update field using Lenia rules - NO EXPENSIVE ORGANISM INTERACTIONS
+    this.updateLeniaField(deltaTime * 1.5); // Faster for better performance
     
     // Move based on pattern asymmetry (like real Lenia organisms)
     this.updateMovement(deltaTime, worldSize);
   }
   
-  private updateLeniaField(dt: number, otherLenia?: RealLenia[]): void {
+  private updateLeniaField(dt: number): void {
     const newField = new Float32Array(this.fieldSize * this.fieldSize);
-    const center = this.fieldSize / 2;
     
-    // Apply Lenia cellular automata rules
+    // Apply Lenia cellular automata rules - OPTIMIZED for performance
     for (let y = 0; y < this.fieldSize; y++) {
       for (let x = 0; x < this.fieldSize; x++) {
         const i = y * this.fieldSize + x;
         
-        // Compute neighbor sum (convolution with kernel) + interactions with other Lenia
+        // Compute neighbor sum (convolution with kernel) - NO organism interactions
         let neighborSum = 0;
         let kernelSum = 0;
         
@@ -103,33 +102,10 @@ export class RealLenia {
             const nx = x + kx;
             const ny = y + ky;
             
+            // Sample from own field only (maximum performance)
             let fieldValue = 0;
-            
-            // Sample from own field
             if (nx >= 0 && nx < this.fieldSize && ny >= 0 && ny < this.fieldSize) {
               fieldValue = this.field[ny * this.fieldSize + nx];
-            }
-            
-            // Simplified interactions - only check nearby organisms for performance
-            if (otherLenia && otherLenia.length > 0 && (x + y) % 4 === 0) { // Sample every 4th cell
-              const worldX = this.position.x + (nx - this.fieldSize/2);
-              const worldY = this.position.y + (ny - this.fieldSize/2);
-              
-              for (const other of otherLenia) {
-                if (other !== this) {
-                  const dx = worldX - other.position.x;
-                  const dy = worldY - other.position.y;
-                  const dist = Math.sqrt(dx * dx + dy * dy);
-                  
-                  // Only interact if really close (performance optimization)
-                  if (dist < other.radius * 0.8) {
-                    const otherIntensity = other.getPatternIntensityAt(worldX, worldY);
-                    if (otherIntensity > 0.2) {
-                      fieldValue += otherIntensity * 0.15; // Reduced contribution for performance
-                    }
-                  }
-                }
-              }
             }
             
             const dist = Math.sqrt(kx * kx + ky * ky);

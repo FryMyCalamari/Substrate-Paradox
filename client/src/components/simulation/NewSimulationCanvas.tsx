@@ -137,57 +137,45 @@ const NewSimulationCanvas: React.FC = () => {
       const cellSize = 1.5; // Size of each field cell in pixels
       const halfSize = fieldSize * cellSize * 0.5;
       
-      // Draw cells as organic dots/circles (no squares)
-      for (let fy = 0; fy < fieldSize; fy++) {
-        for (let fx = 0; fx < fieldSize; fx++) {
+      // OPTIMIZED rendering - batch operations and skip many cells
+      ctx.globalCompositeOperation = 'lighter'; // Blend mode for organic glow
+      
+      for (let fy = 0; fy < fieldSize; fy += 1) { // Sample every cell but optimize drawing
+        for (let fx = 0; fx < fieldSize; fx += 1) {
           const intensity = field[fy * fieldSize + fx];
           
-          if (intensity > 0.05) { // Only draw significant cells
+          if (intensity > 0.08) { // Higher threshold for performance
             const worldX = centerX - halfSize + fx * cellSize;
             const worldY = centerY - halfSize + fy * cellSize;
             
-            // Organic color based on intensity and position
+            // Simplified color calculation
             const normalizedIntensity = Math.min(1, intensity);
             let r, g, b, alpha;
             
-            if (normalizedIntensity < 0.3) {
-              // Low activity - blue tones
-              r = 50;
-              g = 100 + normalizedIntensity * 100;
+            if (normalizedIntensity < 0.4) {
+              // Low activity - blue/cyan
+              r = 50 + normalizedIntensity * 100;
+              g = 100 + normalizedIntensity * 150;
               b = 200 + normalizedIntensity * 55;
-              alpha = normalizedIntensity * 2;
-            } else if (normalizedIntensity < 0.7) {
-              // Medium activity - green/yellow
-              const t = (normalizedIntensity - 0.3) / 0.4;
-              r = 100 + t * 155;
-              g = 200 + t * 55;
-              b = 150 - t * 100;
-              alpha = 0.6 + t * 0.4;
+              alpha = normalizedIntensity * 1.5;
             } else {
-              // High activity - bright yellow/white (like reference)
-              const t = (normalizedIntensity - 0.7) / 0.3;
-              r = 255;
-              g = 255;
-              b = 200 + t * 55;
-              alpha = 1.0;
+              // High activity - yellow/white 
+              r = 200 + normalizedIntensity * 55;
+              g = 200 + normalizedIntensity * 55;
+              b = 100 + normalizedIntensity * 155;
+              alpha = 0.7 + normalizedIntensity * 0.3;
             }
             
-            // Draw as small organic circles (not squares!)
+            // Single circle draw (no glow for performance)
             ctx.fillStyle = `rgba(${Math.floor(r)}, ${Math.floor(g)}, ${Math.floor(b)}, ${alpha})`;
             ctx.beginPath();
-            ctx.arc(worldX, worldY, cellSize * (0.7 + intensity * 0.8), 0, Math.PI * 2);
+            ctx.arc(worldX, worldY, cellSize * (0.8 + intensity * 0.6), 0, Math.PI * 2);
             ctx.fill();
-            
-            // Add glow for high intensity
-            if (intensity > 0.6) {
-              ctx.fillStyle = `rgba(255, 255, 255, ${(intensity - 0.6) * 0.5})`;
-              ctx.beginPath();
-              ctx.arc(worldX, worldY, cellSize * 0.5, 0, Math.PI * 2);
-              ctx.fill();
-            }
           }
         }
       }
+      
+      ctx.globalCompositeOperation = 'source-over'; // Reset blend mode
       
       ctx.restore();
     }
