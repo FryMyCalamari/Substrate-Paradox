@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -114,6 +114,66 @@ const Simple3DTerrain: React.FC = () => {
   return <group ref={terrainRef} />;
 };
 
+// Bulletproof WebGL Canvas with context recovery
+const RobustCanvas: React.FC<{children: React.ReactNode}> = ({ children }) => {
+  const [contextLost, setContextLost] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      setContextLost(true);
+      console.warn('WebGL context lost, attempting recovery...');
+    };
+
+    const handleContextRestored = () => {
+      setContextLost(false);
+      console.log('WebGL context restored');
+    };
+
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored);
+    
+    return () => {
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+    };
+  }, []);
+
+  if (contextLost) {
+    return (
+      <div className="w-full h-full bg-black flex items-center justify-center">
+        <div className="text-white text-center">
+          <p>🔄 Recovering WebGL context...</p>
+          <p className="text-sm text-gray-400 mt-2">Please wait</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Canvas
+      ref={canvasRef}
+      camera={{ 
+        position: [0, 4, 8], 
+        fov: 60
+      }}
+      gl={{ 
+        antialias: false, // Reduce GPU load
+        alpha: false,
+        preserveDrawingBuffer: false,
+        powerPreference: "default" // Don't force high-performance
+      }}
+      frameloop="demand" // Only render when needed
+    >
+      {children}
+    </Canvas>
+  );
+};
+
 // Main simple 3D canvas
 export const Simple3DCanvas: React.FC = () => {
   const { initialize } = useParticleLife();
@@ -124,16 +184,7 @@ export const Simple3DCanvas: React.FC = () => {
 
   return (
     <div className="w-full h-full bg-black">
-      <Canvas
-        camera={{ 
-          position: [0, 4, 8], 
-          fov: 60
-        }}
-        gl={{ 
-          antialias: true,
-          alpha: false
-        }}
-      >
+      <RobustCanvas>
         {/* Simple lighting */}
         <ambientLight intensity={0.6} />
         <directionalLight position={[5, 5, 5]} intensity={0.8} />
@@ -151,7 +202,7 @@ export const Simple3DCanvas: React.FC = () => {
           maxPolarAngle={Math.PI * 0.4}
           minPolarAngle={Math.PI * 0.2}
         />
-      </Canvas>
+      </RobustCanvas>
       
       {/* Small info panel */}
       <div className="absolute bottom-4 right-4 bg-black/80 backdrop-blur-sm rounded-lg p-3 text-white text-xs max-w-32">
