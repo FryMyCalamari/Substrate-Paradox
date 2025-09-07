@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import NewSimulationCanvas from './components/simulation/NewSimulationCanvas';
-import { Simple3DCanvas } from './components/simulation/Simple3DCanvas';
+import { Canvas2_5D } from './components/simulation/Canvas2_5D';
 import { ParticleLifeControls } from './components/simulation/ParticleLifeControls';
 import { LandingPage } from './components/LandingPage';
 import { useParticleLife } from './lib/stores/useParticleLife';
@@ -211,7 +211,7 @@ function App() {
             height: '100vh',
             backgroundColor: '#000'
           }}>
-            <Simple3DCanvas />
+            <Canvas2_5D />
           </div>
         </div>
       )}
