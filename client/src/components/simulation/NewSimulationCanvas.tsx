@@ -82,6 +82,16 @@ const NewSimulationCanvas: React.FC = () => {
       animationFrameRef.current = requestAnimationFrame(animate);
       return;
     }
+
+    // Smooth frame rate limiting for consistent performance
+    const targetFPS = 60;
+    const targetFrameTime = 1000 / targetFPS;
+    const timeSinceLastFrame = currentTime - lastTimeRef.current;
+    
+    if (timeSinceLastFrame < targetFrameTime * 0.95) {
+      animationFrameRef.current = requestAnimationFrame(animate);
+      return;
+    }
     
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
@@ -159,11 +169,11 @@ const NewSimulationCanvas: React.FC = () => {
       return;
     }
 
-    const deltaTime = (currentTime - lastTimeRef.current) / 1000;
+    const deltaTime = Math.min((currentTime - lastTimeRef.current) / 1000, 1/30); // Cap at 30fps equivalent
     lastTimeRef.current = currentTime;
 
-    // Update simulation
-    particleLife.update(deltaTime);
+    // Smooth simulation updates
+    particleLife.update(deltaTime * 0.8); // Slightly slower for smoother movement
 
     // ULTRA-FAST rendering with ImageData batching
     // Clear buffer and draw environment in one pass
