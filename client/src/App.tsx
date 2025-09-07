@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import NewSimulationCanvas from './components/simulation/NewSimulationCanvas';
-import { ThreeDCanvas } from './components/simulation/ThreeD_Canvas';
+import { Professional3DCanvas } from './components/simulation/Professional3DCanvas';
 import { ParticleLifeControls } from './components/simulation/ParticleLifeControls';
 import { LandingPage } from './components/LandingPage';
 import { useParticleLife } from './lib/stores/useParticleLife';
@@ -211,7 +211,7 @@ function App() {
             height: '100vh',
             backgroundColor: '#000'
           }}>
-            <ThreeDCanvas />
+            <Professional3DCanvas />
           </div>
         </div>
       )}
