@@ -148,7 +148,8 @@ const NewSimulationCanvas: React.FC = () => {
         if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
           const color = colors[colorIndex] || 'white'; // Safety fallback
           const [r, g, b] = getRGBFromColor(color);
-          const radius = colorSizes[colorIndex] || settings.atomRadius; // Use color-specific size
+          const baseSize = colorSizes[colorIndex] || 4; // Base color-specific size
+          const radius = baseSize * (settings.atomRadius / 3); // Scale by atom radius slider
           const baseAlpha = colorAlphas[colorIndex] || 1.0; // Use color-specific transparency
           
           // Draw smooth anti-aliased circle
@@ -314,7 +315,8 @@ const NewSimulationCanvas: React.FC = () => {
       if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
         const color = colors[colorIndex] || 'white'; // Safety fallback
         const [r, g, b] = getRGBFromColor(color);
-        const radius = colorSizes[colorIndex] || settings.atomRadius; // Use color-specific size
+        const baseSize = colorSizes[colorIndex] || 4; // Base color-specific size
+        const radius = baseSize * (settings.atomRadius / 3); // Scale by atom radius slider
         const baseAlpha = colorAlphas[colorIndex] || 1.0; // Use color-specific transparency
         
         // Draw smooth anti-aliased circle - PERFECT CIRCLES!

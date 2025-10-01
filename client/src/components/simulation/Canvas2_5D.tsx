@@ -237,7 +237,8 @@ export const Canvas2_5D: React.FC = () => {
       const particleY = screenY - zPos; // Higher Z = higher on screen
       
       // Use color-specific size and transparency
-      const particleRadius = colorSizes[colorIndex] || settings.atomRadius;
+      const baseSize = colorSizes[colorIndex] || 4; // Base color-specific size
+      const particleRadius = baseSize * (settings.atomRadius / 3); // Scale by atom radius slider
       const particleAlpha = colorAlphas[colorIndex] || 1.0;
       const shadowRadius = particleRadius * 0.6;
       
