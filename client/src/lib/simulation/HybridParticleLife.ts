@@ -256,21 +256,27 @@ export class HybridParticleLife {
       if (!isFinite(atomA[0])) atomA[0] = Math.random() * this.worldWidth;
       if (!isFinite(atomA[1])) atomA[1] = Math.random() * this.worldHeight;
       
-      // Wall bouncing in 3D
-      if (atomA[0] <= this.settings.wallRepel) {
+      // Wall bouncing in 3D - adjusted to match visual front rectangle
+      // Left wall: slightly tighter (56 instead of 60)
+      if (atomA[0] <= 56) {
         atomA[3] = Math.abs(atomA[3]);
-        atomA[0] = this.settings.wallRepel;
-      } else if (atomA[0] >= this.worldWidth - this.settings.wallRepel) {
+        atomA[0] = 56;
+      } 
+      // Right wall: slightly looser (904 instead of 900)
+      else if (atomA[0] >= 904) {
         atomA[3] = -Math.abs(atomA[3]);
-        atomA[0] = this.worldWidth - this.settings.wallRepel;
+        atomA[0] = 904;
       }
       
-      if (atomA[1] <= this.settings.wallRepel) {
+      // Top wall: tighter (52 instead of 60)
+      if (atomA[1] <= 52) {
         atomA[4] = Math.abs(atomA[4]);
-        atomA[1] = this.settings.wallRepel;
-      } else if (atomA[1] >= this.worldHeight - this.settings.wallRepel) {
+        atomA[1] = 52;
+      } 
+      // Bottom wall: looser (668 instead of 660)
+      else if (atomA[1] >= 668) {
         atomA[4] = -Math.abs(atomA[4]);
-        atomA[1] = this.worldHeight - this.settings.wallRepel;
+        atomA[1] = 668;
       }
       
       // Z-axis bouncing (floor at 0, ceiling at 60)
