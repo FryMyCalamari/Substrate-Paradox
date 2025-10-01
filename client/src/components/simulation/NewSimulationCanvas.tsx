@@ -176,10 +176,10 @@ const NewSimulationCanvas: React.FC = () => {
     particleLife.update(deltaTime * 0.8); // Slightly slower for smoother movement
 
     // ULTRA-FAST rendering with ImageData batching
-    // Draw environment with organic gradient styling that respects actual cell types
+    // Draw environment with organic connected terrain
     const environment = particleLife.getEnvironment();
     
-    // Render each pixel based on actual cell type with organic gradient patterns
+    // Render each pixel based on actual cell type with subtle organic variation
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const pixelIndex = (y * width + x) * 4;
@@ -187,48 +187,24 @@ const NewSimulationCanvas: React.FC = () => {
         // Sample cell type at this exact location
         const cell = environment.getCell(x, y);
         
-        // Calculate distance to nearest grid point (15px grid for organic pattern)
-        const gridX = Math.round(x / 15) * 15;
-        const gridY = Math.round(y / 15) * 15;
-        const dx = x - gridX;
-        const dy = y - gridY;
-        const distToCenter = Math.sqrt(dx * dx + dy * dy);
+        // Add subtle organic variation using noise pattern (no visible circles)
+        const noiseX = Math.sin(x * 0.05) * Math.cos(y * 0.05);
+        const noiseY = Math.cos(x * 0.03) * Math.sin(y * 0.07);
+        const noise = (noiseX + noiseY) * 0.5; // -1 to 1
         
-        // Apply organic radial gradient based on cell type
+        // Apply color based on cell type with subtle variation
         if (cell.type === 'land') {
-          // Land with radial gradient pattern
-          let r, g, b;
-          if (distToCenter < 5) {
-            // Center: bright green #4ade80
-            r = 74; g = 222; b = 128;
-          } else if (distToCenter < 10) {
-            // Middle: mid green #22c55e  
-            r = 34; g = 197; b = 94;
-          } else {
-            // Edge: dark green #16a34a
-            r = 22; g = 163; b = 74;
-          }
-          
-          buffer[pixelIndex] = r;
-          buffer[pixelIndex + 1] = g;
-          buffer[pixelIndex + 2] = b;
+          // Land: green with subtle variation #22c55e to #4ade80
+          const variation = Math.floor(noise * 20);
+          buffer[pixelIndex] = 34 + variation;      // R
+          buffer[pixelIndex + 1] = 197 + variation * 1.5; // G  
+          buffer[pixelIndex + 2] = 94 + variation;  // B
         } else {
-          // Water with radial gradient pattern
-          let r, g, b;
-          if (distToCenter < 5) {
-            // Center: bright blue #3b82f6
-            r = 59; g = 130; b = 246;
-          } else if (distToCenter < 10) {
-            // Middle: mid blue #2563eb
-            r = 37; g = 99; b = 235;
-          } else {
-            // Edge: dark blue #1e40af
-            r = 30; g = 64; b = 175;
-          }
-          
-          buffer[pixelIndex] = r;
-          buffer[pixelIndex + 1] = g;
-          buffer[pixelIndex + 2] = b;
+          // Water: blue with subtle variation #1e40af to #2563eb
+          const variation = Math.floor(noise * 15);
+          buffer[pixelIndex] = 30 + variation;      // R
+          buffer[pixelIndex + 1] = 64 + variation;  // G
+          buffer[pixelIndex + 2] = 175 + variation * 1.2; // B
         }
         buffer[pixelIndex + 3] = 255; // Alpha
       }
