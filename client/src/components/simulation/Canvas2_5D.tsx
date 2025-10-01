@@ -37,106 +37,86 @@ export const Canvas2_5D: React.FC = () => {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
 
-    // Draw terrain first (organic shapes) - with safety checks
+    // Draw terrain as cohesive connected regions
+    // First pass: Fill entire background with water base
     ctx.globalAlpha = 0.6;
-    for (let x = 0; x < 960; x += 60) {  // 20% larger world
-      for (let y = 0; y < 720; y += 60) {  // 20% larger world
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Second pass: Draw overlapping land blobs that connect
+    ctx.fillStyle = '#16a34a';
+    for (let x = 0; x < 960; x += 30) {  // Denser sampling
+      for (let y = 0; y < 720; y += 30) {
         let cell;
         try {
           cell = environment.getCell(x, y);
         } catch (error) {
-          // Default to water if getCell fails
           cell = { type: 'water' };
         }
         
-        const iso = to2_5D(x - 480, y - 360);  // Updated center for 960x720
-        
-        // Safety check for NaN coordinates
-        if (!isFinite(iso.x) || !isFinite(iso.y)) continue;
-        
-        const tileX = centerX + iso.x * 0.8;  // Larger scale to fill window
-        const tileY = centerY + iso.y * 0.8;
-        
-        const baseSize = 44;
-        
-        // Create organic blob shape using multiple control points
-        const seed = x * 1000 + y; // Deterministic "randomness" based on position
-        const points = 8;
-        const vertices: {x: number, y: number}[] = [];
-        
-        for (let i = 0; i < points; i++) {
-          const angle = (i / points) * Math.PI * 2;
-          // Use sine wave variations for consistent organic shapes
-          const radiusVar = baseSize/2 * (0.8 + 0.3 * Math.sin(seed + i * 2.5));
-          const angleVar = angle + Math.sin(seed * 0.001 + i) * 0.3;
-          vertices.push({
-            x: tileX + Math.cos(angleVar) * radiusVar,
-            y: tileY + Math.sin(angleVar) * radiusVar
-          });
+        if (cell.type === 'land') {
+          const iso = to2_5D(x - 480, y - 360);
+          if (!isFinite(iso.x) || !isFinite(iso.y)) continue;
+          
+          const tileX = centerX + iso.x * 0.8;
+          const tileY = centerY + iso.y * 0.8;
+          
+          // Draw large overlapping circle to create cohesive land mass
+          ctx.beginPath();
+          ctx.arc(tileX, tileY, 30, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    
+    // Third pass: Add lighter land surface layer
+    ctx.fillStyle = '#4ade80';
+    for (let x = 0; x < 960; x += 30) {
+      for (let y = 0; y < 720; y += 30) {
+        let cell;
+        try {
+          cell = environment.getCell(x, y);
+        } catch (error) {
+          cell = { type: 'water' };
         }
         
         if (cell.type === 'land') {
-          // Organic land shape with depth
-          // Base layer (darker)
-          ctx.fillStyle = '#16a34a';
-          ctx.beginPath();
-          ctx.moveTo(vertices[0].x, vertices[0].y);
-          for (let i = 1; i < vertices.length; i++) {
-            ctx.lineTo(vertices[i].x, vertices[i].y);
-          }
-          ctx.closePath();
-          ctx.fill();
+          const iso = to2_5D(x - 480, y - 360);
+          if (!isFinite(iso.x) || !isFinite(iso.y)) continue;
           
-          // Inner organic shape (lighter)
-          ctx.fillStyle = '#4ade80';
-          ctx.beginPath();
-          ctx.moveTo(vertices[0].x * 0.95 + tileX * 0.05, vertices[0].y * 0.95 + tileY * 0.05);
-          for (let i = 1; i < vertices.length; i++) {
-            const vx = vertices[i].x * 0.95 + tileX * 0.05;
-            const vy = vertices[i].y * 0.95 + tileY * 0.05;
-            ctx.lineTo(vx, vy);
-          }
-          ctx.closePath();
-          ctx.fill();
+          const tileX = centerX + iso.x * 0.8;
+          const tileY = centerY + iso.y * 0.8;
           
-          // Subtle highlight
-          ctx.fillStyle = '#86efac';
-          ctx.globalAlpha = 0.3;
+          // Slightly smaller for depth effect
           ctx.beginPath();
-          ctx.arc(tileX - 5, tileY - 5, 8, 0, Math.PI * 2);
+          ctx.arc(tileX, tileY, 26, 0, Math.PI * 2);
           ctx.fill();
-          ctx.globalAlpha = 0.6;
-        } else {
-          // Organic water shape
-          // Deep water base
-          ctx.fillStyle = '#1e3a8a';
-          ctx.beginPath();
-          ctx.moveTo(vertices[0].x, vertices[0].y);
-          for (let i = 1; i < vertices.length; i++) {
-            ctx.lineTo(vertices[i].x, vertices[i].y);
-          }
-          ctx.closePath();
-          ctx.fill();
+        }
+      }
+    }
+    
+    // Fourth pass: Add water surface layer over base
+    ctx.fillStyle = '#1e40af';
+    for (let x = 0; x < 960; x += 30) {
+      for (let y = 0; y < 720; y += 30) {
+        let cell;
+        try {
+          cell = environment.getCell(x, y);
+        } catch (error) {
+          cell = { type: 'water' };
+        }
+        
+        if (cell.type === 'water') {
+          const iso = to2_5D(x - 480, y - 360);
+          if (!isFinite(iso.x) || !isFinite(iso.y)) continue;
           
-          // Water surface layer
-          ctx.fillStyle = '#1e40af';
-          ctx.beginPath();
-          ctx.moveTo(vertices[0].x * 0.9 + tileX * 0.1, vertices[0].y * 0.9 + tileY * 0.1);
-          for (let i = 1; i < vertices.length; i++) {
-            const vx = vertices[i].x * 0.9 + tileX * 0.1;
-            const vy = vertices[i].y * 0.9 + tileY * 0.1;
-            ctx.lineTo(vx, vy);
-          }
-          ctx.closePath();
-          ctx.fill();
+          const tileX = centerX + iso.x * 0.8;
+          const tileY = centerY + iso.y * 0.8;
           
-          // Water highlight
-          ctx.fillStyle = '#3b82f6';
-          ctx.globalAlpha = 0.3;
+          // Add water surface variation
           ctx.beginPath();
-          ctx.arc(tileX - 6, tileY - 6, 6, 0, Math.PI * 2);
+          ctx.arc(tileX, tileY, 20, 0, Math.PI * 2);
           ctx.fill();
-          ctx.globalAlpha = 0.6;
         }
       }
     }
