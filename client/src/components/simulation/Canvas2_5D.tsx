@@ -135,23 +135,29 @@ export const Canvas2_5D: React.FC = () => {
       y: centerY + bottomRightTile.y * worldScale 
     };
     
-    // Glass rim corners (FRONT toward viewer - where particles hit the boundary)
-    // Offset DOWN and RIGHT to show coming toward viewer
-    const frontBottomLeft = { 
-      x: backBottomLeft.x - zDepth * 0.3, 
-      y: backBottomLeft.y + zDepth 
-    };
-    const frontBottomRight = { 
-      x: backBottomRight.x + zDepth * 0.3, 
-      y: backBottomRight.y + zDepth 
-    };
+    // Glass rim corners (FRONT toward viewer) - match ACTUAL particle boundaries
+    // Particles bounded: X: 60 to 900, Y: 60 to 660 (not 0 to 960, 0 to 720!)
+    // So the front rim should match (60, 60) to (900, 660) + tile offset
+    const particleTopLeftTile = to2_5D(60 - halfTile - 480, 60 - halfTile - 360);
+    const particleTopRightTile = to2_5D(900 + halfTile - 480, 60 - halfTile - 360);
+    const particleBottomLeftTile = to2_5D(60 - halfTile - 480, 660 + halfTile - 360);
+    const particleBottomRightTile = to2_5D(900 + halfTile - 480, 660 + halfTile - 360);
+    
     const frontTopLeft = { 
-      x: backTopLeft.x - zDepth * 0.3, 
-      y: backTopLeft.y + zDepth 
+      x: centerX + particleTopLeftTile.x * worldScale, 
+      y: centerY + particleTopLeftTile.y * worldScale + zDepth 
     };
     const frontTopRight = { 
-      x: backTopRight.x + zDepth * 0.3, 
-      y: backTopRight.y + zDepth 
+      x: centerX + particleTopRightTile.x * worldScale, 
+      y: centerY + particleTopRightTile.y * worldScale + zDepth 
+    };
+    const frontBottomLeft = { 
+      x: centerX + particleBottomLeftTile.x * worldScale, 
+      y: centerY + particleBottomLeftTile.y * worldScale + zDepth 
+    };
+    const frontBottomRight = { 
+      x: centerX + particleBottomRightTile.x * worldScale, 
+      y: centerY + particleBottomRightTile.y * worldScale + zDepth 
     };
     
     // Draw the glass rectangle (FRONT rim - particle boundary)
