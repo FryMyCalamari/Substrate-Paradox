@@ -136,9 +136,9 @@ export const Canvas2_5D: React.FC = () => {
     };
     
     // Glass rim corners (FRONT toward viewer) - SAME SIZE as tile floor
-    // Just offset uniformly by Z-depth (bottom edge is correct, match that offset)
-    const zOffsetX = zDepth * 0.4;  // Uniform horizontal offset (toward viewer = right)
-    const zOffsetY = zDepth;        // Uniform vertical offset (toward viewer = down)
+    // Just offset uniformly by Z-depth
+    const zOffsetX = 26;  // Uniform horizontal offset (toward viewer = right)
+    const zOffsetY = 30;  // Uniform vertical offset (toward viewer = down)
     
     // Apply SAME offset to all four corners
     const frontTopLeft = { 
