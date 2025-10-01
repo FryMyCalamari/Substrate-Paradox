@@ -257,14 +257,10 @@ export class HybridParticleLife {
         effectiveViscosity *= leniaViscosityFactor;
       }
       
-      // Get mass for this color (larger particles are heavier)
-      const mass = this.colorMasses[colorA] || 1;
-      
-      // Update velocity in 3D with hybrid damping and mass
-      // F = ma -> a = F/m (heavier particles accelerate less)
-      atomA[3] = (atomA[3] + (fx / mass) * dt) * effectiveViscosity;
-      atomA[4] = (atomA[4] + (fy / mass) * dt) * effectiveViscosity;
-      atomA[5] = (atomA[5] + (fz / mass) * dt) * effectiveViscosity * 0.9; // More damping in Z
+      // Update velocity in 3D with hybrid damping
+      atomA[3] = (atomA[3] + fx * dt) * effectiveViscosity;
+      atomA[4] = (atomA[4] + fy * dt) * effectiveViscosity;
+      atomA[5] = (atomA[5] + fz * dt) * effectiveViscosity * 0.9; // More damping in Z
       
       // Safety check to prevent NaN velocities
       if (!isFinite(atomA[3])) atomA[3] = 0;
