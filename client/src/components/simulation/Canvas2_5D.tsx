@@ -135,37 +135,23 @@ export const Canvas2_5D: React.FC = () => {
       y: centerY + bottomRightTile.y * worldScale 
     };
     
-    // Glass rim corners (FRONT toward viewer) - Calculate where particles at Z=60 appear
-    // Particle boundaries: X: 60 to 900, Y: 60 to 660, Z: 0 to 60
-    const ceilingZ = 60;
-    
-    // Calculate ceiling corner positions (particles at Z=60)
-    // Top-left ceiling corner
-    const topLeftCeiling = to2_5D(60 - 480, 60 - 360);
+    // Glass rim corners with exact pixel adjustments per user feedback
+    // Top: move down 10px, Right: perfect, Bottom: move down 100px, Left: move right 3px
     const frontTopLeft = { 
-      x: centerX + topLeftCeiling.x * worldScale, 
-      y: centerY + topLeftCeiling.y * worldScale - ceilingZ
+      x: backTopLeft.x + 29 + 3,    // left side: right 3px
+      y: backTopLeft.y + 30 + 10    // top: down 10px
     };
-    
-    // Top-right ceiling corner
-    const topRightCeiling = to2_5D(900 - 480, 60 - 360);
     const frontTopRight = { 
-      x: centerX + topRightCeiling.x * worldScale, 
-      y: centerY + topRightCeiling.y * worldScale - ceilingZ
+      x: backTopRight.x + 29,       // right side: no change (perfect)
+      y: backTopRight.y + 30 + 10   // top: down 10px
     };
-    
-    // Bottom-left ceiling corner
-    const bottomLeftCeiling = to2_5D(60 - 480, 660 - 360);
     const frontBottomLeft = { 
-      x: centerX + bottomLeftCeiling.x * worldScale, 
-      y: centerY + bottomLeftCeiling.y * worldScale - ceilingZ
+      x: backBottomLeft.x + 29 + 3,   // left side: right 3px
+      y: backBottomLeft.y + 30 + 100  // bottom: down 100px
     };
-    
-    // Bottom-right ceiling corner
-    const bottomRightCeiling = to2_5D(900 - 480, 660 - 360);
     const frontBottomRight = { 
-      x: centerX + bottomRightCeiling.x * worldScale, 
-      y: centerY + bottomRightCeiling.y * worldScale - ceilingZ
+      x: backBottomRight.x + 29,      // right side: no change (perfect)
+      y: backBottomRight.y + 30 + 100 // bottom: down 100px
     };
     
     // Draw the glass rectangle (FRONT rim - particle boundary)
