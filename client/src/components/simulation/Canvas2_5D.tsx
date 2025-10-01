@@ -155,26 +155,36 @@ export const Canvas2_5D: React.FC = () => {
       y: centerY + bottomRightTile.y * worldScale 
     };
     
+    // Draw the BACK rectangle (floor)
+    ctx.strokeStyle = 'rgba(120, 140, 180, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(backBottomLeft.x, backBottomLeft.y);
+    ctx.lineTo(backBottomRight.x, backBottomRight.y);
+    ctx.lineTo(backTopRight.x, backTopRight.y);
+    ctx.lineTo(backTopLeft.x, backTopLeft.y);
+    ctx.closePath();
+    ctx.stroke();
+    
     // Glass rim corners with exact pixel adjustments per user feedback
-    // Top up 4px more, bottom up 2px more
     const frontTopLeft = { 
-      x: backTopLeft.x + 22,    // left side: 22
-      y: backTopLeft.y - 40     // top: -36 - 4 = -40
+      x: backTopLeft.x + 22,
+      y: backTopLeft.y - 40
     };
     const frontTopRight = { 
-      x: backTopRight.x + 29,   // right side: perfect (no change)
-      y: backTopRight.y - 40    // top: -36 - 4 = -40
+      x: backTopRight.x + 29,
+      y: backTopRight.y - 40
     };
     const frontBottomLeft = { 
-      x: backBottomLeft.x + 22,   // left side: 22
-      y: backBottomLeft.y + 30    // bottom: 32 - 2 = 30
+      x: backBottomLeft.x + 22,
+      y: backBottomLeft.y + 30
     };
     const frontBottomRight = { 
-      x: backBottomRight.x + 29,  // right side: perfect (no change)
-      y: backBottomRight.y + 30   // bottom: 32 - 2 = 30
+      x: backBottomRight.x + 29,
+      y: backBottomRight.y + 30
     };
     
-    // Draw the glass rectangle (FRONT rim - particle boundary)
+    // Draw the FRONT rectangle (glass rim - ceiling)
     ctx.strokeStyle = 'rgba(120, 140, 180, 0.5)';
     ctx.lineWidth = 3;
     ctx.beginPath();
