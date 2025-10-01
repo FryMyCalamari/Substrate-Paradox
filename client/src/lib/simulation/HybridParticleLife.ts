@@ -26,7 +26,7 @@ export class HybridParticleLife {
   private settings: HybridParticleLifeSettings;
   private worldWidth: number;
   private worldHeight: number;
-  private colors: string[] = ['#A8D5BA', '#F4B5C4', '#FFD8A8', '#B5D9E6', '#D4B5E6', '#FFF5B5', '#E8E8E8']; // Pastel colors
+  private colors: string[] = ['#2D5A3D', '#8B3A62', '#D68910', '#B5D9E6', '#D4B5E6', '#FFF5B5', '#E8E8E8']; // Mix of dark and light colors
   private colorAlphas: number[] = []; // Transparency per color (0-1)
   private colorSizes: number[] = [];  // Radius per color
   private colorMasses: number[] = []; // Mass per color (affects physics)
@@ -97,8 +97,8 @@ export class HybridParticleLife {
       for (let i = 0; i < this.settings.atomsPerColor; i++) {
         // [x, y, z, vx, vy, vz, colorIndex] - NOW 3D!
         this.atoms.push([
-          Math.random() * (this.worldWidth - 120) + 60,  // x
-          Math.random() * (this.worldHeight - 120) + 60, // y
+          Math.random() * (this.worldWidth - 60) + 30,  // x: 30px margin
+          Math.random() * (this.worldHeight - 60) + 30, // y: 30px margin
           Math.random() * zHeight,                        // z (height above floor)
           0,          // vx
           0,          // vy
@@ -280,21 +280,21 @@ export class HybridParticleLife {
       if (!isFinite(atomA[0])) atomA[0] = Math.random() * this.worldWidth;
       if (!isFinite(atomA[1])) atomA[1] = Math.random() * this.worldHeight;
       
-      // Wall bouncing in 3D - matched to terrain boundaries (60-900, 60-660)
-      if (atomA[0] <= 60) {
+      // Wall bouncing in 3D - matched to terrain boundaries (30-930, 30-690)
+      if (atomA[0] <= 30) {
         atomA[3] = Math.abs(atomA[3]);
-        atomA[0] = 60;
-      } else if (atomA[0] >= 900) {
+        atomA[0] = 30;
+      } else if (atomA[0] >= 930) {
         atomA[3] = -Math.abs(atomA[3]);
-        atomA[0] = 900;
+        atomA[0] = 930;
       }
       
-      if (atomA[1] <= 60) {
+      if (atomA[1] <= 30) {
         atomA[4] = Math.abs(atomA[4]);
-        atomA[1] = 60;
-      } else if (atomA[1] >= 660) {
+        atomA[1] = 30;
+      } else if (atomA[1] >= 690) {
         atomA[4] = -Math.abs(atomA[4]);
-        atomA[1] = 660;
+        atomA[1] = 690;
       }
       
       // Z-axis bouncing (floor at 0, ceiling at 60)

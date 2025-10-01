@@ -108,12 +108,29 @@ const NewSimulationCanvas: React.FC = () => {
 
     if (!isRunning) {
       // Still render but don't update physics when paused - FAST VERSION
-      // Clear buffer to black
-      for (let i = 0; i < buffer.length; i += 4) {
-        buffer[i] = 0;     // R
-        buffer[i + 1] = 0; // G  
-        buffer[i + 2] = 0; // B
-        buffer[i + 3] = 255; // A
+      // Render terrain
+      const environment = particleLife.getEnvironment();
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const pixelIndex = (y * width + x) * 4;
+          const cell = environment.getCell(x, y);
+          const noiseX = Math.sin(x * 0.05) * Math.cos(y * 0.05);
+          const noiseY = Math.cos(x * 0.03) * Math.sin(y * 0.07);
+          const noise = (noiseX + noiseY) * 0.5;
+          
+          if (cell.type === 'land') {
+            const variation = Math.floor(noise * 15);
+            buffer[pixelIndex] = 200 + variation;
+            buffer[pixelIndex + 1] = 230 + variation;
+            buffer[pixelIndex + 2] = 201 + variation;
+          } else {
+            const variation = Math.floor(noise * 15);
+            buffer[pixelIndex] = 179 + variation;
+            buffer[pixelIndex + 1] = 229 + variation;
+            buffer[pixelIndex + 2] = 252 - variation;
+          }
+          buffer[pixelIndex + 3] = 255;
+        }
       }
 
       // FAST particle rendering with ImageData - SMOOTH CIRCLES
@@ -197,17 +214,17 @@ const NewSimulationCanvas: React.FC = () => {
         
         // Apply color based on cell type with subtle variation
         if (cell.type === 'land') {
-          // Land: green with subtle variation #22c55e to #4ade80
-          const variation = Math.floor(noise * 20);
-          buffer[pixelIndex] = 34 + variation;      // R
-          buffer[pixelIndex + 1] = 197 + variation * 1.5; // G  
-          buffer[pixelIndex + 2] = 94 + variation;  // B
-        } else {
-          // Water: blue with subtle variation #1e40af to #2563eb
+          // Land: light pastel green with subtle variation #C8E6C9 to #A5D6A7
           const variation = Math.floor(noise * 15);
-          buffer[pixelIndex] = 30 + variation;      // R
-          buffer[pixelIndex + 1] = 64 + variation;  // G
-          buffer[pixelIndex + 2] = 175 + variation * 1.2; // B
+          buffer[pixelIndex] = 200 + variation;     // R
+          buffer[pixelIndex + 1] = 230 + variation; // G  
+          buffer[pixelIndex + 2] = 201 + variation; // B
+        } else {
+          // Water: light pastel blue with subtle variation #B3E5FC to #81D4FA
+          const variation = Math.floor(noise * 15);
+          buffer[pixelIndex] = 179 + variation;     // R
+          buffer[pixelIndex + 1] = 229 + variation; // G
+          buffer[pixelIndex + 2] = 252 - variation; // B
         }
         buffer[pixelIndex + 3] = 255; // Alpha
       }

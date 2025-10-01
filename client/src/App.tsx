@@ -99,7 +99,7 @@ function App() {
                   fontSize: '14px'
                 }}
               >
-                ← Back to Landing
+                ← Back to Main Menu
               </button>
             </div>
           </div>
@@ -180,7 +180,7 @@ function App() {
                   fontSize: '14px'
                 }}
               >
-                ← Back to Landing
+                ← Back to Main Menu
               </button>
             </div>
 
