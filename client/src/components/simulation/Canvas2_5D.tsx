@@ -40,11 +40,11 @@ export const Canvas2_5D: React.FC = () => {
     // Draw terrain as cohesive connected regions constrained to rectangle
     ctx.globalAlpha = 0.6;
     
-    // Calculate rectangle boundary in screen space (particle boundaries: 60-900, 60-660)
-    const topLeft = to2_5D(60 - 480, 60 - 360);
-    const topRight = to2_5D(900 - 480, 60 - 360);
-    const bottomLeft = to2_5D(60 - 480, 660 - 360);
-    const bottomRight = to2_5D(900 - 480, 660 - 360);
+    // Calculate rectangle boundary in screen space (particle boundaries: 30-930, 30-690)
+    const topLeft = to2_5D(30 - 480, 30 - 360);
+    const topRight = to2_5D(930 - 480, 30 - 360);
+    const bottomLeft = to2_5D(30 - 480, 690 - 360);
+    const bottomRight = to2_5D(930 - 480, 690 - 360);
     
     // Create clipping path for the rectangle
     ctx.save();
@@ -61,8 +61,8 @@ export const Canvas2_5D: React.FC = () => {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     // Second pass: Draw overlapping land blobs with gradients
-    for (let x = 60; x < 900; x += 30) {  // Constrained to particle boundaries
-      for (let y = 60; y < 660; y += 30) {
+    for (let x = 30; x < 930; x += 30) {  // Constrained to particle boundaries
+      for (let y = 30; y < 690; y += 30) {
         let cell;
         try {
           cell = environment.getCell(x, y);
@@ -92,8 +92,8 @@ export const Canvas2_5D: React.FC = () => {
     }
     
     // Third pass: Add water surface blobs with gradients
-    for (let x = 60; x < 900; x += 30) {
-      for (let y = 60; y < 660; y += 30) {
+    for (let x = 30; x < 930; x += 30) {
+      for (let y = 30; y < 690; y += 30) {
         let cell;
         try {
           cell = environment.getCell(x, y);
@@ -130,7 +130,7 @@ export const Canvas2_5D: React.FC = () => {
     // Draw 3D box: terrain rectangle (BACK) + glass rim (FRONT toward viewer) + 4 Z-axis corner lines
     const worldScale = 0.8;
     
-    // BACK corners are the TERRAIN RECTANGLE corners (60, 60) to (900, 660)
+    // BACK corners are the TERRAIN RECTANGLE corners (30, 30) to (930, 690)
     // These are the same corners used for clipping the terrain!
     const backTopLeft = { 
       x: centerX + topLeft.x * worldScale, 
@@ -409,13 +409,6 @@ export const Canvas2_5D: React.FC = () => {
         style={{ imageRendering: 'crisp-edges' }}
       />
       
-      {/* Simple info */}
-      <div className="absolute bottom-4 right-4 bg-black/80 backdrop-blur-sm rounded-lg p-2 text-white text-xs">
-        <h4 className="font-semibold text-blue-400 mb-1">
-          🎮 2.5D Canvas
-        </h4>
-        <p>Fast & smooth!</p>
-      </div>
     </div>
   );
 };

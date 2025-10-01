@@ -200,41 +200,6 @@ export const ParticleLifeControls: React.FC = () => {
             />
           </div>
         </div>
-
-        {/* Color Rules Matrix */}
-        <div className="space-y-2 border-t border-gray-600 pt-3">
-          <Label className="text-sm font-bold text-gray-100">Attraction/Repulsion Rules</Label>
-          <div className="text-xs text-gray-300 mb-2">
-            Click Random Rules to generate new interactions
-          </div>
-          
-          {/* Show current active colors */}
-          <div className="grid grid-cols-4 gap-1 text-xs">
-            {colors.slice(0, settings.numColors).map((color, i) => (
-              <div 
-                key={color}
-                className="w-4 h-4 rounded border-2 border-gray-400"
-                style={{ backgroundColor: color }}
-                title={color}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Instructions */}
-        <div className="text-xs text-gray-300 space-y-1 border-t border-gray-600 pt-3">
-          <div className="mb-2 text-xs font-bold text-gray-100">Hybrid Artificial Life:</div>
-          <p>• Brown areas = Land (less gravity)</p>
-          <p>• Blue areas = Water (more gravity)</p>
-          <p>• Cyan blobs = Lenia organisms (viscous barriers)</p>
-          <p>• Particles can be trapped in Lenia!</p>
-          
-          <div className="mt-3 text-xs font-bold text-gray-100">Controls:</div>
-          <p><strong className="text-white">Click:</strong> Attract particles</p>
-          <p><strong className="text-white">Shift+Click:</strong> Repel particles</p>
-          <p><strong className="text-white">R key:</strong> Random rules</p>
-          <p><strong className="text-white">O key:</strong> Reset positions</p>
-        </div>
       </CardContent>
     </Card>
   );
