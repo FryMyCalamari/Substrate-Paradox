@@ -136,22 +136,22 @@ export const Canvas2_5D: React.FC = () => {
     };
     
     // Glass rim corners with exact pixel adjustments per user feedback
-    // Top: up 50px, Right: perfect, Bottom: up 75px, Left: left 6px
+    // Top: up 15px more, Right: perfect, Bottom: up 12px more, Left: left 4px more
     const frontTopLeft = { 
-      x: backTopLeft.x + 26,    // left side: left 6px from previous
-      y: backTopLeft.y - 10     // top: up 50px from previous
+      x: backTopLeft.x + 22,    // left side: 26 - 4 = 22
+      y: backTopLeft.y - 25     // top: -10 - 15 = -25
     };
     const frontTopRight = { 
       x: backTopRight.x + 29,   // right side: perfect (no change)
-      y: backTopRight.y - 10    // top: up 50px from previous
+      y: backTopRight.y - 25    // top: -10 - 15 = -25
     };
     const frontBottomLeft = { 
-      x: backBottomLeft.x + 26,   // left side: left 6px from previous
-      y: backBottomLeft.y + 55    // bottom: up 75px from previous
+      x: backBottomLeft.x + 22,   // left side: 26 - 4 = 22
+      y: backBottomLeft.y + 43    // bottom: 55 - 12 = 43
     };
     const frontBottomRight = { 
       x: backBottomRight.x + 29,  // right side: perfect (no change)
-      y: backBottomRight.y + 55   // bottom: up 75px from previous
+      y: backBottomRight.y + 43   // bottom: 55 - 12 = 43
     };
     
     // Draw the glass rectangle (FRONT rim - particle boundary)
