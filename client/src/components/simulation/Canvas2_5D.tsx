@@ -37,16 +37,32 @@ export const Canvas2_5D: React.FC = () => {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
 
-    // Draw terrain as cohesive connected regions
-    // First pass: Fill entire background with water base
+    // Draw terrain as cohesive connected regions constrained to rectangle
     ctx.globalAlpha = 0.6;
+    
+    // Calculate rectangle boundary in screen space (particle boundaries: 60-900, 60-660)
+    const topLeft = to2_5D(60 - 480, 60 - 360);
+    const topRight = to2_5D(900 - 480, 60 - 360);
+    const bottomLeft = to2_5D(60 - 480, 660 - 360);
+    const bottomRight = to2_5D(900 - 480, 660 - 360);
+    
+    // Create clipping path for the rectangle
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(centerX + topLeft.x * 0.8, centerY + topLeft.y * 0.8);
+    ctx.lineTo(centerX + topRight.x * 0.8, centerY + topRight.y * 0.8);
+    ctx.lineTo(centerX + bottomRight.x * 0.8, centerY + bottomRight.y * 0.8);
+    ctx.lineTo(centerX + bottomLeft.x * 0.8, centerY + bottomLeft.y * 0.8);
+    ctx.closePath();
+    ctx.clip();
+    
+    // First pass: Fill background with water base
     ctx.fillStyle = '#1e3a8a';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
-    // Second pass: Draw overlapping land blobs that connect
-    ctx.fillStyle = '#16a34a';
-    for (let x = 0; x < 960; x += 30) {  // Denser sampling
-      for (let y = 0; y < 720; y += 30) {
+    // Second pass: Draw overlapping land blobs with gradients
+    for (let x = 60; x < 900; x += 30) {  // Constrained to particle boundaries
+      for (let y = 60; y < 660; y += 30) {
         let cell;
         try {
           cell = environment.getCell(x, y);
@@ -61,7 +77,13 @@ export const Canvas2_5D: React.FC = () => {
           const tileX = centerX + iso.x * 0.8;
           const tileY = centerY + iso.y * 0.8;
           
-          // Draw large overlapping circle to create cohesive land mass
+          // Create radial gradient for land
+          const gradient = ctx.createRadialGradient(tileX, tileY, 0, tileX, tileY, 30);
+          gradient.addColorStop(0, '#4ade80');  // Bright center
+          gradient.addColorStop(0.6, '#22c55e'); // Mid green
+          gradient.addColorStop(1, '#16a34a');   // Dark edge
+          
+          ctx.fillStyle = gradient;
           ctx.beginPath();
           ctx.arc(tileX, tileY, 30, 0, Math.PI * 2);
           ctx.fill();
@@ -69,36 +91,9 @@ export const Canvas2_5D: React.FC = () => {
       }
     }
     
-    // Third pass: Add lighter land surface layer
-    ctx.fillStyle = '#4ade80';
-    for (let x = 0; x < 960; x += 30) {
-      for (let y = 0; y < 720; y += 30) {
-        let cell;
-        try {
-          cell = environment.getCell(x, y);
-        } catch (error) {
-          cell = { type: 'water' };
-        }
-        
-        if (cell.type === 'land') {
-          const iso = to2_5D(x - 480, y - 360);
-          if (!isFinite(iso.x) || !isFinite(iso.y)) continue;
-          
-          const tileX = centerX + iso.x * 0.8;
-          const tileY = centerY + iso.y * 0.8;
-          
-          // Slightly smaller for depth effect
-          ctx.beginPath();
-          ctx.arc(tileX, tileY, 26, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
-    
-    // Fourth pass: Add water surface layer over base
-    ctx.fillStyle = '#1e40af';
-    for (let x = 0; x < 960; x += 30) {
-      for (let y = 0; y < 720; y += 30) {
+    // Third pass: Add water surface blobs with gradients
+    for (let x = 60; x < 900; x += 30) {
+      for (let y = 60; y < 660; y += 30) {
         let cell;
         try {
           cell = environment.getCell(x, y);
@@ -113,13 +108,22 @@ export const Canvas2_5D: React.FC = () => {
           const tileX = centerX + iso.x * 0.8;
           const tileY = centerY + iso.y * 0.8;
           
-          // Add water surface variation
+          // Create radial gradient for water
+          const gradient = ctx.createRadialGradient(tileX, tileY, 0, tileX, tileY, 20);
+          gradient.addColorStop(0, '#3b82f6');  // Bright center
+          gradient.addColorStop(0.5, '#2563eb'); // Mid blue
+          gradient.addColorStop(1, '#1e40af');   // Dark edge
+          
+          ctx.fillStyle = gradient;
           ctx.beginPath();
           ctx.arc(tileX, tileY, 20, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
+    
+    // Restore context (remove clipping)
+    ctx.restore();
     
     ctx.globalAlpha = 1.0;
 
