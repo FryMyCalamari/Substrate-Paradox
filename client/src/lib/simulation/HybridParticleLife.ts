@@ -265,10 +265,10 @@ export class HybridParticleLife {
         atomA[0] = 928;
       }
       
-      if (atomA[1] <= 78) {  // Top: 68 + 10 = 78
+      if (atomA[1] <= 84) {  // Top: 78 + 6 = 84
         atomA[4] = Math.abs(atomA[4]);
-        atomA[1] = 78;
-      } else if (atomA[1] >= 691) {  // Bottom: 688 + 3 = 691
+        atomA[1] = 84;
+      } else if (atomA[1] >= 691) {  // Bottom: no change
         atomA[4] = -Math.abs(atomA[4]);
         atomA[1] = 691;
       }
