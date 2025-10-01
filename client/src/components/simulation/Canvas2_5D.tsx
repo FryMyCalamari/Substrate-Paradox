@@ -104,77 +104,72 @@ export const Canvas2_5D: React.FC = () => {
     
     ctx.globalAlpha = 1.0;
 
-    // Draw 3D box: tile floor + glass rim (particle boundary) + 4 corner lines
+    // Draw 3D box: tile floor (BACK) + glass rim (FRONT toward viewer) + 4 Z-axis corner lines
     const worldScale = 0.8;
-    const zHeight = 60; // Z-axis height offset
+    const zDepth = 50; // Z-axis depth coming toward viewer
     
-    // Floor corners (the tile grid itself forms the back panel)
-    const floorFrontLeft = { x: centerX - 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
-    const floorFrontRight = { x: centerX + 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
-    const floorBackLeft = { x: centerX - 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
-    const floorBackRight = { x: centerX + 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
+    // Tile floor corners (BACK panel - the blue/green tiles)
+    const backBottomLeft = { x: centerX - 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
+    const backBottomRight = { x: centerX + 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
+    const backTopLeft = { x: centerX - 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
+    const backTopRight = { x: centerX + 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
     
-    // Glass rim corners represent ACTUAL particle boundary with 3D perspective
-    // Particles bounded: X: 60 to 900, Y: 60 to 660 in world space (960x720)
-    // Left/Top (back in perspective): inset from floor
-    // Right/Bottom (front in perspective): outset from floor
-    const rimInset = 30; // Inset on left/top (back side)
-    const rimOutset = 30; // Outset on right/bottom (front side)
-    
-    const rimFrontLeft = { 
-      x: floorFrontLeft.x + rimInset, 
-      y: floorFrontLeft.y + rimOutset - zHeight 
+    // Glass rim corners (FRONT toward viewer - where particles hit the boundary)
+    // Offset DOWN and RIGHT to show coming toward viewer
+    const frontBottomLeft = { 
+      x: backBottomLeft.x - zDepth * 0.3, 
+      y: backBottomLeft.y + zDepth 
     };
-    const rimFrontRight = { 
-      x: floorFrontRight.x + rimOutset, 
-      y: floorFrontRight.y + rimOutset - zHeight 
+    const frontBottomRight = { 
+      x: backBottomRight.x + zDepth * 0.3, 
+      y: backBottomRight.y + zDepth 
     };
-    const rimBackLeft = { 
-      x: floorBackLeft.x + rimInset, 
-      y: floorBackLeft.y - rimInset - zHeight 
+    const frontTopLeft = { 
+      x: backTopLeft.x - zDepth * 0.3, 
+      y: backTopLeft.y + zDepth 
     };
-    const rimBackRight = { 
-      x: floorBackRight.x + rimOutset, 
-      y: floorBackRight.y - rimInset - zHeight 
+    const frontTopRight = { 
+      x: backTopRight.x + zDepth * 0.3, 
+      y: backTopRight.y + zDepth 
     };
     
-    // Draw the ONE glass rectangle (rim)
+    // Draw the glass rectangle (FRONT rim - particle boundary)
     ctx.strokeStyle = 'rgba(120, 140, 180, 0.5)';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(rimFrontLeft.x, rimFrontLeft.y);
-    ctx.lineTo(rimFrontRight.x, rimFrontRight.y);
-    ctx.lineTo(rimBackRight.x, rimBackRight.y);
-    ctx.lineTo(rimBackLeft.x, rimBackLeft.y);
+    ctx.moveTo(frontBottomLeft.x, frontBottomLeft.y);
+    ctx.lineTo(frontBottomRight.x, frontBottomRight.y);
+    ctx.lineTo(frontTopRight.x, frontTopRight.y);
+    ctx.lineTo(frontTopLeft.x, frontTopLeft.y);
     ctx.closePath();
     ctx.stroke();
     
-    // Draw 4 corner lines (connecting floor to rim)
+    // Draw 4 Z-axis corner lines (connecting back tile floor to front glass rim)
     ctx.strokeStyle = 'rgba(120, 140, 180, 0.4)';
     ctx.lineWidth = 2;
     
-    // Front-left corner line
+    // Bottom-left Z-axis line
     ctx.beginPath();
-    ctx.moveTo(floorFrontLeft.x, floorFrontLeft.y);
-    ctx.lineTo(rimFrontLeft.x, rimFrontLeft.y);
+    ctx.moveTo(backBottomLeft.x, backBottomLeft.y);
+    ctx.lineTo(frontBottomLeft.x, frontBottomLeft.y);
     ctx.stroke();
     
-    // Front-right corner line
+    // Bottom-right Z-axis line
     ctx.beginPath();
-    ctx.moveTo(floorFrontRight.x, floorFrontRight.y);
-    ctx.lineTo(rimFrontRight.x, rimFrontRight.y);
+    ctx.moveTo(backBottomRight.x, backBottomRight.y);
+    ctx.lineTo(frontBottomRight.x, frontBottomRight.y);
     ctx.stroke();
     
-    // Back-left corner line
+    // Top-left Z-axis line
     ctx.beginPath();
-    ctx.moveTo(floorBackLeft.x, floorBackLeft.y);
-    ctx.lineTo(rimBackLeft.x, rimBackLeft.y);
+    ctx.moveTo(backTopLeft.x, backTopLeft.y);
+    ctx.lineTo(frontTopLeft.x, frontTopLeft.y);
     ctx.stroke();
     
-    // Back-right corner line
+    // Top-right Z-axis line
     ctx.beginPath();
-    ctx.moveTo(floorBackRight.x, floorBackRight.y);
-    ctx.lineTo(rimBackRight.x, rimBackRight.y);
+    ctx.moveTo(backTopRight.x, backTopRight.y);
+    ctx.lineTo(frontTopRight.x, frontTopRight.y);
     ctx.stroke();
 
     // Draw particles
