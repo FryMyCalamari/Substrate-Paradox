@@ -14,8 +14,8 @@ const NewSimulationCanvas: React.FC = () => {
     addPulse
   } = useParticleLife();
 
-  const width = 800;
-  const height = 600;
+  const width = 960;  // 20% larger for more space
+  const height = 720; // 20% larger for more space
 
   // Initialize particle life simulation
   useEffect(() => {

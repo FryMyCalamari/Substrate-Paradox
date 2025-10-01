@@ -76,8 +76,8 @@ export class HybridParticleLife {
       for (let i = 0; i < this.settings.atomsPerColor; i++) {
         // [x, y, vx, vy, colorIndex] - EXACTLY as original
         this.atoms.push([
-          Math.random() * (this.worldWidth - 100) + 50,  // x
-          Math.random() * (this.worldHeight - 100) + 50, // y
+          Math.random() * (this.worldWidth - 120) + 60,  // x - updated margins for larger world
+          Math.random() * (this.worldHeight - 120) + 60, // y - updated margins for larger world
           0, // vx
           0, // vy
           colorIndex
@@ -93,8 +93,8 @@ export class HybridParticleLife {
     
     for (let i = 0; i < this.settings.leniaPopulation; i++) {
       const position = { 
-        x: Math.random() * (this.worldWidth - 100) + 50,
-        y: Math.random() * (this.worldHeight - 100) + 50
+        x: Math.random() * (this.worldWidth - 120) + 60,
+        y: Math.random() * (this.worldHeight - 120) + 60
       };
       const lenia = new RealLenia(position);
       this.leniaOrganisms.push(lenia);
