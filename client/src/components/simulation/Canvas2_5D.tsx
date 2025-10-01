@@ -107,13 +107,16 @@ export const Canvas2_5D: React.FC = () => {
     // Draw 3D box: tile floor (BACK) + glass rim (FRONT toward viewer) + 4 Z-axis corner lines
     const worldScale = 0.8;
     const zDepth = 50; // Z-axis depth coming toward viewer
+    const tileSize = 44;
+    const halfTile = tileSize / 2;
     
-    // Tile floor corners (BACK panel) - EXACT positions matching the tile loop
-    // Tiles go from x=0 to x=900, y=0 to y=660 in world space
-    const topLeftTile = to2_5D(0 - 480, 0 - 360);
-    const topRightTile = to2_5D(900 - 480, 0 - 360);
-    const bottomLeftTile = to2_5D(0 - 480, 660 - 360);
-    const bottomRightTile = to2_5D(900 - 480, 660 - 360);
+    // Tile floor OUTER corners (BACK panel) - to the edges of the corner tiles
+    // Corner tiles are at (0,0), (900,0), (0,660), (900,660)
+    // Outer edges are at tile center +/- halfTile
+    const topLeftTile = to2_5D(0 - halfTile - 480, 0 - halfTile - 360);
+    const topRightTile = to2_5D(900 + halfTile - 480, 0 - halfTile - 360);
+    const bottomLeftTile = to2_5D(0 - halfTile - 480, 660 + halfTile - 360);
+    const bottomRightTile = to2_5D(900 + halfTile - 480, 660 + halfTile - 360);
     
     const backTopLeft = { 
       x: centerX + topLeftTile.x * worldScale, 
