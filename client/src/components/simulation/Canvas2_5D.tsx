@@ -56,11 +56,11 @@ export const Canvas2_5D: React.FC = () => {
     ctx.closePath();
     ctx.clip();
     
-    // First pass: Fill background with water base
-    ctx.fillStyle = '#1e3a8a';
+    // First pass: Fill background with water base (subtle darker blue)
+    ctx.fillStyle = '#3d4a5c';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
-    // Second pass: Draw overlapping land blobs with gradients
+    // Second pass: Draw overlapping land blobs with gradients (subtle darker green)
     for (let x = 30; x < 930; x += 30) {  // Constrained to particle boundaries
       for (let y = 30; y < 690; y += 30) {
         let cell;
@@ -77,11 +77,11 @@ export const Canvas2_5D: React.FC = () => {
           const tileX = centerX + iso.x * 0.8;
           const tileY = centerY + iso.y * 0.8;
           
-          // Create radial gradient for land
+          // Create radial gradient for land (subtle greens)
           const gradient = ctx.createRadialGradient(tileX, tileY, 0, tileX, tileY, 30);
-          gradient.addColorStop(0, '#4ade80');  // Bright center
-          gradient.addColorStop(0.6, '#22c55e'); // Mid green
-          gradient.addColorStop(1, '#16a34a');   // Dark edge
+          gradient.addColorStop(0, '#6b8e6b');  // Bright center
+          gradient.addColorStop(0.6, '#577a57'); // Mid green
+          gradient.addColorStop(1, '#446644');   // Dark edge
           
           ctx.fillStyle = gradient;
           ctx.beginPath();
@@ -91,7 +91,7 @@ export const Canvas2_5D: React.FC = () => {
       }
     }
     
-    // Third pass: Add water surface blobs with gradients
+    // Third pass: Add water surface blobs with gradients (subtle blues)
     for (let x = 30; x < 930; x += 30) {
       for (let y = 30; y < 690; y += 30) {
         let cell;
@@ -108,11 +108,11 @@ export const Canvas2_5D: React.FC = () => {
           const tileX = centerX + iso.x * 0.8;
           const tileY = centerY + iso.y * 0.8;
           
-          // Create radial gradient for water
+          // Create radial gradient for water (subtle blues)
           const gradient = ctx.createRadialGradient(tileX, tileY, 0, tileX, tileY, 20);
-          gradient.addColorStop(0, '#3b82f6');  // Bright center
-          gradient.addColorStop(0.5, '#2563eb'); // Mid blue
-          gradient.addColorStop(1, '#1e40af');   // Dark edge
+          gradient.addColorStop(0, '#5a7a9a');  // Bright center
+          gradient.addColorStop(0.5, '#4a6a8a'); // Mid blue
+          gradient.addColorStop(1, '#3a5a7a');   // Dark edge
           
           ctx.fillStyle = gradient;
           ctx.beginPath();
