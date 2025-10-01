@@ -37,7 +37,7 @@ export const Canvas2_5D: React.FC = () => {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
 
-    // Draw terrain first (straight grid tiles) - with safety checks
+    // Draw terrain first (organic shapes) - with safety checks
     ctx.globalAlpha = 0.6;
     for (let x = 0; x < 960; x += 60) {  // 20% larger world
       for (let y = 0; y < 720; y += 60) {  // 20% larger world
@@ -57,47 +57,86 @@ export const Canvas2_5D: React.FC = () => {
         const tileX = centerX + iso.x * 0.8;  // Larger scale to fill window
         const tileY = centerY + iso.y * 0.8;
         
-        const tileSize = 44;
+        const baseSize = 44;
+        
+        // Create organic blob shape using multiple control points
+        const seed = x * 1000 + y; // Deterministic "randomness" based on position
+        const points = 8;
+        const vertices: {x: number, y: number}[] = [];
+        
+        for (let i = 0; i < points; i++) {
+          const angle = (i / points) * Math.PI * 2;
+          // Use sine wave variations for consistent organic shapes
+          const radiusVar = baseSize/2 * (0.8 + 0.3 * Math.sin(seed + i * 2.5));
+          const angleVar = angle + Math.sin(seed * 0.001 + i) * 0.3;
+          vertices.push({
+            x: tileX + Math.cos(angleVar) * radiusVar,
+            y: tileY + Math.sin(angleVar) * radiusVar
+          });
+        }
         
         if (cell.type === 'land') {
-          // 3D land tile with raised edges
+          // Organic land shape with depth
           // Base layer (darker)
           ctx.fillStyle = '#16a34a';
-          ctx.fillRect(tileX - tileSize/2, tileY - tileSize/2, tileSize, tileSize);
+          ctx.beginPath();
+          ctx.moveTo(vertices[0].x, vertices[0].y);
+          for (let i = 1; i < vertices.length; i++) {
+            ctx.lineTo(vertices[i].x, vertices[i].y);
+          }
+          ctx.closePath();
+          ctx.fill();
           
-          // Top surface (lighter, slightly inset for 3D effect)
+          // Inner organic shape (lighter)
           ctx.fillStyle = '#4ade80';
-          ctx.fillRect(tileX - tileSize/2 + 2, tileY - tileSize/2 + 2, tileSize - 4, tileSize - 4);
+          ctx.beginPath();
+          ctx.moveTo(vertices[0].x * 0.95 + tileX * 0.05, vertices[0].y * 0.95 + tileY * 0.05);
+          for (let i = 1; i < vertices.length; i++) {
+            const vx = vertices[i].x * 0.95 + tileX * 0.05;
+            const vy = vertices[i].y * 0.95 + tileY * 0.05;
+            ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+          ctx.fill();
           
-          // Highlight edge (top-left)
+          // Subtle highlight
           ctx.fillStyle = '#86efac';
-          ctx.fillRect(tileX - tileSize/2 + 2, tileY - tileSize/2 + 2, tileSize - 4, 2);
-          ctx.fillRect(tileX - tileSize/2 + 2, tileY - tileSize/2 + 2, 2, tileSize - 4);
-          
-          // Border
-          ctx.strokeStyle = '#22c55e';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(tileX - tileSize/2, tileY - tileSize/2, tileSize, tileSize);
+          ctx.globalAlpha = 0.3;
+          ctx.beginPath();
+          ctx.arc(tileX - 5, tileY - 5, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.6;
         } else {
-          // 3D water tile with ripple effect
+          // Organic water shape
           // Deep water base
           ctx.fillStyle = '#1e3a8a';
-          ctx.fillRect(tileX - tileSize/2, tileY - tileSize/2, tileSize, tileSize);
+          ctx.beginPath();
+          ctx.moveTo(vertices[0].x, vertices[0].y);
+          for (let i = 1; i < vertices.length; i++) {
+            ctx.lineTo(vertices[i].x, vertices[i].y);
+          }
+          ctx.closePath();
+          ctx.fill();
           
-          // Water surface (animated ripples would go here)
+          // Water surface layer
           ctx.fillStyle = '#1e40af';
-          ctx.fillRect(tileX - tileSize/2 + 3, tileY - tileSize/2 + 3, tileSize - 6, tileSize - 6);
+          ctx.beginPath();
+          ctx.moveTo(vertices[0].x * 0.9 + tileX * 0.1, vertices[0].y * 0.9 + tileY * 0.1);
+          for (let i = 1; i < vertices.length; i++) {
+            const vx = vertices[i].x * 0.9 + tileX * 0.1;
+            const vy = vertices[i].y * 0.9 + tileY * 0.1;
+            ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+          ctx.fill();
           
-          // Highlight (light reflection)
+          // Water highlight
           ctx.fillStyle = '#3b82f6';
-          ctx.globalAlpha = 0.4;
-          ctx.fillRect(tileX - tileSize/2 + 4, tileY - tileSize/2 + 4, tileSize/3, 2);
-          ctx.globalAlpha = 1.0;
-          
-          // Border
-          ctx.strokeStyle = '#1d4ed8';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(tileX - tileSize/2, tileY - tileSize/2, tileSize, tileSize);
+          ctx.globalAlpha = 0.3;
+          ctx.beginPath();
+          ctx.arc(tileX - 6, tileY - 6, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.6;
         }
       }
     }
