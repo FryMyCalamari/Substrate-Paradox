@@ -5,7 +5,7 @@ export const Canvas2_5D: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number>();
   const lastFrameTimeRef = useRef<number>(0);
-  const { particleLife, isRunning } = useParticleLife();
+  const { particleLife, isRunning, settings } = useParticleLife();
 
   // Straight top-down view with slight perspective depth
   const to2_5D = (x: number, y: number) => {
@@ -54,17 +54,51 @@ export const Canvas2_5D: React.FC = () => {
         // Safety check for NaN coordinates
         if (!isFinite(iso.x) || !isFinite(iso.y)) continue;
         
-        const tileX = centerX + iso.x * 0.65;  // Slightly larger scale
-        const tileY = centerY + iso.y * 0.65;
+        const tileX = centerX + iso.x * 0.8;  // Larger scale to fill window
+        const tileY = centerY + iso.y * 0.8;
         
-        // Draw straight square tile (top-down view)
-        ctx.fillStyle = cell.type === 'land' ? '#4ade80' : '#1e40af';
-        ctx.fillRect(tileX - 18, tileY - 18, 36, 36);  // Square tiles
+        const tileSize = 44;
         
-        // Add border for definition
-        ctx.strokeStyle = cell.type === 'land' ? '#22c55e' : '#1d4ed8';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(tileX - 18, tileY - 18, 36, 36);
+        if (cell.type === 'land') {
+          // 3D land tile with raised edges
+          // Base layer (darker)
+          ctx.fillStyle = '#16a34a';
+          ctx.fillRect(tileX - tileSize/2, tileY - tileSize/2, tileSize, tileSize);
+          
+          // Top surface (lighter, slightly inset for 3D effect)
+          ctx.fillStyle = '#4ade80';
+          ctx.fillRect(tileX - tileSize/2 + 2, tileY - tileSize/2 + 2, tileSize - 4, tileSize - 4);
+          
+          // Highlight edge (top-left)
+          ctx.fillStyle = '#86efac';
+          ctx.fillRect(tileX - tileSize/2 + 2, tileY - tileSize/2 + 2, tileSize - 4, 2);
+          ctx.fillRect(tileX - tileSize/2 + 2, tileY - tileSize/2 + 2, 2, tileSize - 4);
+          
+          // Border
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(tileX - tileSize/2, tileY - tileSize/2, tileSize, tileSize);
+        } else {
+          // 3D water tile with ripple effect
+          // Deep water base
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(tileX - tileSize/2, tileY - tileSize/2, tileSize, tileSize);
+          
+          // Water surface (animated ripples would go here)
+          ctx.fillStyle = '#1e40af';
+          ctx.fillRect(tileX - tileSize/2 + 3, tileY - tileSize/2 + 3, tileSize - 6, tileSize - 6);
+          
+          // Highlight (light reflection)
+          ctx.fillStyle = '#3b82f6';
+          ctx.globalAlpha = 0.4;
+          ctx.fillRect(tileX - tileSize/2 + 4, tileY - tileSize/2 + 4, tileSize/3, 2);
+          ctx.globalAlpha = 1.0;
+          
+          // Border
+          ctx.strokeStyle = '#1d4ed8';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(tileX - tileSize/2, tileY - tileSize/2, tileSize, tileSize);
+        }
       }
     }
 
@@ -95,44 +129,71 @@ export const Canvas2_5D: React.FC = () => {
       // Skip if coordinates are invalid
       if (!isFinite(iso.x) || !isFinite(iso.y)) return;
       
-      const screenX = centerX + iso.x * 0.65;  // Slightly larger scale
-      const screenY = centerY + iso.y * 0.65;
+      const screenX = centerX + iso.x * 0.8;  // Larger scale to fill window
+      const screenY = centerY + iso.y * 0.8;
       
       // Skip if off-screen (performance optimization)
       if (screenX < -50 || screenX > canvas.width + 50 || 
           screenY < -50 || screenY > canvas.height + 50) return;
       
-      // Add some "height" variation for depth
-      const height = (index % 10) * 0.5; // Small height differences
-      const particleY = screenY - height * 2; // Particles slightly above terrain
+      // Get terrain type for bounce effect
+      const terrainX = Math.floor(atom[0]);
+      const terrainY = Math.floor(atom[1]);
+      let terrainCell;
+      try {
+        terrainCell = environment.getCell(terrainX, terrainY);
+      } catch {
+        terrainCell = { type: 'land' };
+      }
       
-      // Draw shadow first (on terrain level)
+      // Calculate bounce height based on velocity and terrain
+      const vx = atom[2] || 0;
+      const vy = atom[3] || 0;
+      const speed = Math.sqrt(vx * vx + vy * vy);
+      
+      // Bounce effect - particles bounce higher on land, damped on water
+      let bounceHeight = 0;
+      if (terrainCell.type === 'land') {
+        // Land: crisp bounce, shows height clearly
+        bounceHeight = Math.min(speed * 8, 20); // More visible bounce
+      } else {
+        // Water: damped bounce, particles sink slightly
+        bounceHeight = Math.min(speed * 3, 8) - 2; // Smaller bounce, slight sink
+      }
+      
+      const particleY = screenY - bounceHeight;
+      
+      // Use atom radius from settings
+      const particleRadius = settings.atomRadius;
+      const shadowRadius = particleRadius * 0.6;
+      
+      // Draw shadow (on terrain surface)
       ctx.globalAlpha = 0.3;
       ctx.fillStyle = '#000000';
       ctx.beginPath();
-      ctx.arc(screenX + 1, screenY + 1, 2, 0, Math.PI * 2);
+      ctx.arc(screenX + 1, screenY + 1, shadowRadius, 0, Math.PI * 2);
       ctx.fill();
       
-      // Draw main particle with depth effect
+      // Draw main particle sphere
       ctx.globalAlpha = 1.0;
       
-      // Main particle
+      // Main sphere
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(screenX, particleY, 4, 0, Math.PI * 2);
+      ctx.arc(screenX, particleY, particleRadius, 0, Math.PI * 2);
       ctx.fill();
       
-      // Add highlight for 3D effect
+      // Add highlight for 3D sphere effect
       ctx.fillStyle = '#ffffff';
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = 0.6;
       ctx.beginPath();
-      ctx.arc(screenX - 1, particleY - 1, 1.5, 0, Math.PI * 2);
+      ctx.arc(screenX - particleRadius * 0.3, particleY - particleRadius * 0.3, particleRadius * 0.4, 0, Math.PI * 2);
       ctx.fill();
       
       ctx.globalAlpha = 1.0;
     });
 
-  }, [particleLife]);
+  }, [particleLife, settings.atomRadius]);
 
   const render = useCallback((currentTime: number = 0) => {
     if (!isRunning) return; // Don't continue animation if paused
@@ -194,13 +255,13 @@ export const Canvas2_5D: React.FC = () => {
   }, []);
 
   return (
-    <div className="w-full h-full bg-black relative">
+    <div className="w-full h-full bg-black relative flex items-center justify-center">
       <canvas
         ref={canvasRef}
-        width={960}  // 20% larger
-        height={720} // 20% larger
-        className="w-full h-full object-contain"
-        style={{ imageRendering: 'pixelated' }}
+        width={1152}  // 44% larger (was 800, now 1152)
+        height={864}  // 44% larger (was 600, now 864)
+        className="max-w-full max-h-full"
+        style={{ imageRendering: 'crisp-edges' }}
       />
       
       {/* Simple info */}
