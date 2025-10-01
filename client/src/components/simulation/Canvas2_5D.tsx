@@ -135,30 +135,27 @@ export const Canvas2_5D: React.FC = () => {
       y: centerY + bottomRightTile.y * worldScale 
     };
     
-    // Glass rim corners (FRONT toward viewer) - match ACTUAL particle boundaries
-    // Particles bounded: X: 60 to 900, Y: 60 to 660
-    // Use SAME coordinates as back but for particle bounds, then apply Z-offset
-    const particleTopLeft = to2_5D(60 - 480, 60 - 360);
-    const particleTopRight = to2_5D(900 - 480, 60 - 360);
-    const particleBottomLeft = to2_5D(60 - 480, 660 - 360);
-    const particleBottomRight = to2_5D(900 - 480, 660 - 360);
+    // Glass rim corners (FRONT toward viewer) - SAME SIZE as tile floor
+    // Just offset uniformly by Z-depth (bottom edge is correct, match that offset)
+    const zOffsetX = zDepth * 0.4;  // Uniform horizontal offset (toward viewer = right)
+    const zOffsetY = zDepth;        // Uniform vertical offset (toward viewer = down)
     
-    // Apply Z-depth: shift DOWN (Y+) and slightly RIGHT (X+) for perspective
+    // Apply SAME offset to all four corners
     const frontTopLeft = { 
-      x: centerX + particleTopLeft.x * worldScale + zDepth * 0.2, 
-      y: centerY + particleTopLeft.y * worldScale + zDepth 
+      x: backTopLeft.x + zOffsetX, 
+      y: backTopLeft.y + zOffsetY 
     };
     const frontTopRight = { 
-      x: centerX + particleTopRight.x * worldScale + zDepth * 0.5, 
-      y: centerY + particleTopRight.y * worldScale + zDepth 
+      x: backTopRight.x + zOffsetX, 
+      y: backTopRight.y + zOffsetY 
     };
     const frontBottomLeft = { 
-      x: centerX + particleBottomLeft.x * worldScale + zDepth * 0.2, 
-      y: centerY + particleBottomLeft.y * worldScale + zDepth 
+      x: backBottomLeft.x + zOffsetX, 
+      y: backBottomLeft.y + zOffsetY 
     };
     const frontBottomRight = { 
-      x: centerX + particleBottomRight.x * worldScale + zDepth * 0.5, 
-      y: centerY + particleBottomRight.y * worldScale + zDepth 
+      x: backBottomRight.x + zOffsetX, 
+      y: backBottomRight.y + zOffsetY 
     };
     
     // Draw the glass rectangle (FRONT rim - particle boundary)
