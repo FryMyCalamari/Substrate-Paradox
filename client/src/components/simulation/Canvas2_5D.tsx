@@ -127,35 +127,30 @@ export const Canvas2_5D: React.FC = () => {
     
     ctx.globalAlpha = 1.0;
 
-    // Draw 3D box: tile floor (BACK) + glass rim (FRONT toward viewer) + 4 Z-axis corner lines
+    // Draw 3D box: terrain floor (BACK) + glass rim (FRONT toward viewer) + 4 Z-axis corner lines
     const worldScale = 0.8;
-    const zDepth = 50; // Z-axis depth coming toward viewer
-    const tileSize = 44;
-    const halfTile = tileSize / 2;
     
-    // Tile floor OUTER corners (BACK panel) - to the edges of the corner tiles
-    // Corner tiles are at (0,0), (900,0), (0,660), (900,660)
-    // Outer edges are at tile center +/- halfTile
-    const topLeftTile = to2_5D(0 - halfTile - 480, 0 - halfTile - 360);
-    const topRightTile = to2_5D(900 + halfTile - 480, 0 - halfTile - 360);
-    const bottomLeftTile = to2_5D(0 - halfTile - 480, 660 + halfTile - 360);
-    const bottomRightTile = to2_5D(900 + halfTile - 480, 660 + halfTile - 360);
+    // BACK corners match terrain rectangle boundaries (60, 60) to (900, 660)
+    const backTopLeftIso = to2_5D(60 - 480, 60 - 360);
+    const backTopRightIso = to2_5D(900 - 480, 60 - 360);
+    const backBottomLeftIso = to2_5D(60 - 480, 660 - 360);
+    const backBottomRightIso = to2_5D(900 - 480, 660 - 360);
     
     const backTopLeft = { 
-      x: centerX + topLeftTile.x * worldScale, 
-      y: centerY + topLeftTile.y * worldScale 
+      x: centerX + backTopLeftIso.x * worldScale, 
+      y: centerY + backTopLeftIso.y * worldScale 
     };
     const backTopRight = { 
-      x: centerX + topRightTile.x * worldScale, 
-      y: centerY + topRightTile.y * worldScale 
+      x: centerX + backTopRightIso.x * worldScale, 
+      y: centerY + backTopRightIso.y * worldScale 
     };
     const backBottomLeft = { 
-      x: centerX + bottomLeftTile.x * worldScale, 
-      y: centerY + bottomLeftTile.y * worldScale 
+      x: centerX + backBottomLeftIso.x * worldScale, 
+      y: centerY + backBottomLeftIso.y * worldScale 
     };
     const backBottomRight = { 
-      x: centerX + bottomRightTile.x * worldScale, 
-      y: centerY + bottomRightTile.y * worldScale 
+      x: centerX + backBottomRightIso.x * worldScale, 
+      y: centerY + backBottomRightIso.y * worldScale 
     };
     
     // Glass rim corners with exact pixel adjustments per user feedback
