@@ -101,6 +101,54 @@ export const Canvas2_5D: React.FC = () => {
         }
       }
     }
+    
+    ctx.globalAlpha = 1.0;
+
+    // Draw transparent side walls (fish tank effect)
+    const worldScale = 0.8;
+    const worldLeft = centerX - 480 * worldScale;
+    const worldRight = centerX + 480 * worldScale;
+    const worldTop = centerY - 360 * worldScale * 0.95;
+    const worldBottom = centerY + 360 * worldScale * 0.95;
+    const wallHeight = 60; // Height of the walls
+    
+    // Front wall (bottom edge facing viewer)
+    ctx.fillStyle = 'rgba(100, 150, 255, 0.15)';
+    ctx.strokeStyle = 'rgba(100, 150, 255, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.fillRect(worldLeft, worldBottom, worldRight - worldLeft, wallHeight);
+    ctx.strokeRect(worldLeft, worldBottom, worldRight - worldLeft, wallHeight);
+    
+    // Left wall
+    ctx.fillStyle = 'rgba(100, 150, 255, 0.12)';
+    ctx.strokeStyle = 'rgba(100, 150, 255, 0.4)';
+    ctx.beginPath();
+    ctx.moveTo(worldLeft, worldTop);
+    ctx.lineTo(worldLeft, worldBottom);
+    ctx.lineTo(worldLeft, worldBottom + wallHeight);
+    ctx.lineTo(worldLeft, worldTop + wallHeight * 0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    
+    // Right wall
+    ctx.fillStyle = 'rgba(100, 150, 255, 0.12)';
+    ctx.strokeStyle = 'rgba(100, 150, 255, 0.4)';
+    ctx.beginPath();
+    ctx.moveTo(worldRight, worldTop);
+    ctx.lineTo(worldRight, worldBottom);
+    ctx.lineTo(worldRight, worldBottom + wallHeight);
+    ctx.lineTo(worldRight, worldTop + wallHeight * 0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    
+    // Back wall (top edge)
+    ctx.fillStyle = 'rgba(100, 150, 255, 0.1)';
+    ctx.strokeStyle = 'rgba(100, 150, 255, 0.3)';
+    ctx.lineWidth = 2;
+    ctx.fillRect(worldLeft, worldTop, worldRight - worldLeft, wallHeight * 0.5);
+    ctx.strokeRect(worldLeft, worldTop, worldRight - worldLeft, wallHeight * 0.5);
 
     // Draw particles
     ctx.globalAlpha = 1.0;
@@ -192,6 +240,77 @@ export const Canvas2_5D: React.FC = () => {
       
       ctx.globalAlpha = 1.0;
     });
+    
+    // Draw 3D axis labels (X, Y, Z)
+    const axisOriginX = 80;
+    const axisOriginY = canvas.height - 80;
+    const axisLength = 50;
+    
+    // X axis (Red) - pointing right
+    ctx.strokeStyle = '#ff4444';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(axisOriginX, axisOriginY);
+    ctx.lineTo(axisOriginX + axisLength, axisOriginY);
+    ctx.stroke();
+    
+    // Arrow head for X
+    ctx.fillStyle = '#ff4444';
+    ctx.beginPath();
+    ctx.moveTo(axisOriginX + axisLength, axisOriginY);
+    ctx.lineTo(axisOriginX + axisLength - 8, axisOriginY - 4);
+    ctx.lineTo(axisOriginX + axisLength - 8, axisOriginY + 4);
+    ctx.closePath();
+    ctx.fill();
+    
+    // X label
+    ctx.font = 'bold 16px Arial';
+    ctx.fillStyle = '#ff4444';
+    ctx.fillText('X', axisOriginX + axisLength + 12, axisOriginY + 5);
+    
+    // Y axis (Green) - pointing up
+    ctx.strokeStyle = '#44ff44';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(axisOriginX, axisOriginY);
+    ctx.lineTo(axisOriginX, axisOriginY - axisLength);
+    ctx.stroke();
+    
+    // Arrow head for Y
+    ctx.fillStyle = '#44ff44';
+    ctx.beginPath();
+    ctx.moveTo(axisOriginX, axisOriginY - axisLength);
+    ctx.lineTo(axisOriginX - 4, axisOriginY - axisLength + 8);
+    ctx.lineTo(axisOriginX + 4, axisOriginY - axisLength + 8);
+    ctx.closePath();
+    ctx.fill();
+    
+    // Y label
+    ctx.font = 'bold 16px Arial';
+    ctx.fillStyle = '#44ff44';
+    ctx.fillText('Y', axisOriginX - 5, axisOriginY - axisLength - 10);
+    
+    // Z axis (Blue) - pointing up-right (into screen metaphorically, but shown as height)
+    ctx.strokeStyle = '#4444ff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(axisOriginX, axisOriginY);
+    ctx.lineTo(axisOriginX + axisLength * 0.5, axisOriginY - axisLength * 0.7);
+    ctx.stroke();
+    
+    // Arrow head for Z
+    ctx.fillStyle = '#4444ff';
+    ctx.beginPath();
+    ctx.moveTo(axisOriginX + axisLength * 0.5, axisOriginY - axisLength * 0.7);
+    ctx.lineTo(axisOriginX + axisLength * 0.5 - 6, axisOriginY - axisLength * 0.7 + 7);
+    ctx.lineTo(axisOriginX + axisLength * 0.5 + 3, axisOriginY - axisLength * 0.7 + 4);
+    ctx.closePath();
+    ctx.fill();
+    
+    // Z label
+    ctx.font = 'bold 16px Arial';
+    ctx.fillStyle = '#4444ff';
+    ctx.fillText('Z', axisOriginX + axisLength * 0.5 + 8, axisOriginY - axisLength * 0.7 - 5);
 
   }, [particleLife, settings.atomRadius]);
 
