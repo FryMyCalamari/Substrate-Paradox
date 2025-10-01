@@ -119,17 +119,15 @@ const NewSimulationCanvas: React.FC = () => {
           const noise = (noiseX + noiseY) * 0.5;
           
           if (cell.type === 'land') {
-            // Land: subtle green - slightly lighter than before
-            const variation = Math.floor(noise * 8);
-            buffer[pixelIndex] = 80 + variation;
-            buffer[pixelIndex + 1] = 100 + variation;
-            buffer[pixelIndex + 2] = 85 + variation;
+            const variation = Math.floor(noise * 10);
+            buffer[pixelIndex] = 40 + variation;
+            buffer[pixelIndex + 1] = 80 + variation;
+            buffer[pixelIndex + 2] = 40 + variation;
           } else {
-            // Water: subtle blue - slightly lighter than before
-            const variation = Math.floor(noise * 8);
-            buffer[pixelIndex] = 70 + variation;
-            buffer[pixelIndex + 1] = 85 + variation;
-            buffer[pixelIndex + 2] = 110 - variation;
+            const variation = Math.floor(noise * 10);
+            buffer[pixelIndex] = 30 + variation;
+            buffer[pixelIndex + 1] = 50 + variation;
+            buffer[pixelIndex + 2] = 90 - variation;
           }
           buffer[pixelIndex + 3] = 255;
         }
@@ -217,17 +215,15 @@ const NewSimulationCanvas: React.FC = () => {
         
         // Apply color based on cell type with subtle variation
         if (cell.type === 'land') {
-          // Land: subtle green - slightly lighter than before
-          const variation = Math.floor(noise * 8);
-          buffer[pixelIndex] = 80 + variation;      // R
-          buffer[pixelIndex + 1] = 100 + variation; // G  
-          buffer[pixelIndex + 2] = 85 + variation;  // B
+          const variation = Math.floor(noise * 10);
+          buffer[pixelIndex] = 40 + variation;      // R
+          buffer[pixelIndex + 1] = 80 + variation;  // G  
+          buffer[pixelIndex + 2] = 40 + variation;  // B
         } else {
-          // Water: subtle blue - slightly lighter than before
-          const variation = Math.floor(noise * 8);
-          buffer[pixelIndex] = 70 + variation;      // R
-          buffer[pixelIndex + 1] = 85 + variation;  // G
-          buffer[pixelIndex + 2] = 110 - variation; // B
+          const variation = Math.floor(noise * 10);
+          buffer[pixelIndex] = 30 + variation;      // R
+          buffer[pixelIndex + 1] = 50 + variation;  // G
+          buffer[pixelIndex + 2] = 90 - variation;  // B
         }
         buffer[pixelIndex + 3] = 255; // Alpha
       }
