@@ -127,44 +127,27 @@ export const Canvas2_5D: React.FC = () => {
     
     ctx.globalAlpha = 1.0;
 
-    // Draw 3D box: tile floor (BACK) + glass rim (FRONT toward viewer) + 4 Z-axis corner lines
+    // Draw 3D box: terrain rectangle (BACK) + glass rim (FRONT toward viewer) + 4 Z-axis corner lines
     const worldScale = 0.8;
-    const tileSize = 44;
-    const halfTile = tileSize / 2;
     
-    // BACK corners at tile edges (restored to original)
-    const topLeftTile = to2_5D(0 - halfTile - 480, 0 - halfTile - 360);
-    const topRightTile = to2_5D(900 + halfTile - 480, 0 - halfTile - 360);
-    const bottomLeftTile = to2_5D(0 - halfTile - 480, 660 + halfTile - 360);
-    const bottomRightTile = to2_5D(900 + halfTile - 480, 660 + halfTile - 360);
-    
+    // BACK corners are the TERRAIN RECTANGLE corners (60, 60) to (900, 660)
+    // These are the same corners used for clipping the terrain!
     const backTopLeft = { 
-      x: centerX + topLeftTile.x * worldScale, 
-      y: centerY + topLeftTile.y * worldScale 
+      x: centerX + topLeft.x * worldScale, 
+      y: centerY + topLeft.y * worldScale 
     };
     const backTopRight = { 
-      x: centerX + topRightTile.x * worldScale, 
-      y: centerY + topRightTile.y * worldScale 
+      x: centerX + topRight.x * worldScale, 
+      y: centerY + topRight.y * worldScale 
     };
     const backBottomLeft = { 
-      x: centerX + bottomLeftTile.x * worldScale, 
-      y: centerY + bottomLeftTile.y * worldScale 
+      x: centerX + bottomLeft.x * worldScale, 
+      y: centerY + bottomLeft.y * worldScale 
     };
     const backBottomRight = { 
-      x: centerX + bottomRightTile.x * worldScale, 
-      y: centerY + bottomRightTile.y * worldScale 
+      x: centerX + bottomRight.x * worldScale, 
+      y: centerY + bottomRight.y * worldScale 
     };
-    
-    // Draw the BACK rectangle (floor)
-    ctx.strokeStyle = 'rgba(120, 140, 180, 0.4)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(backBottomLeft.x, backBottomLeft.y);
-    ctx.lineTo(backBottomRight.x, backBottomRight.y);
-    ctx.lineTo(backTopRight.x, backTopRight.y);
-    ctx.lineTo(backTopLeft.x, backTopLeft.y);
-    ctx.closePath();
-    ctx.stroke();
     
     // Glass rim corners with exact pixel adjustments per user feedback
     const frontTopLeft = { 
