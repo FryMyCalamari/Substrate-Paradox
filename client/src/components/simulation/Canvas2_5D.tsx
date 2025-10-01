@@ -104,51 +104,73 @@ export const Canvas2_5D: React.FC = () => {
     
     ctx.globalAlpha = 1.0;
 
-    // Draw transparent side walls (fish tank effect)
+    // Draw 3D box wireframe (fish tank with transparent walls)
     const worldScale = 0.8;
-    const worldLeft = centerX - 480 * worldScale;
-    const worldRight = centerX + 480 * worldScale;
-    const worldTop = centerY - 360 * worldScale * 0.95;
-    const worldBottom = centerY + 360 * worldScale * 0.95;
-    const wallHeight = 60; // Height of the walls
+    const boxDepth = 60; // Z-axis depth (height of walls)
     
-    // Front wall (bottom edge facing viewer)
-    ctx.fillStyle = 'rgba(100, 150, 255, 0.15)';
-    ctx.strokeStyle = 'rgba(100, 150, 255, 0.5)';
-    ctx.lineWidth = 2;
-    ctx.fillRect(worldLeft, worldBottom, worldRight - worldLeft, wallHeight);
-    ctx.strokeRect(worldLeft, worldBottom, worldRight - worldLeft, wallHeight);
+    // Bottom rectangle corners (floor level, Z=0) - LOWER on screen = LARGER Y
+    const bottomLeft = { x: centerX - 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
+    const bottomRight = { x: centerX + 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
+    const bottomTopLeft = { x: centerX - 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
+    const bottomTopRight = { x: centerX + 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
     
-    // Left wall
-    ctx.fillStyle = 'rgba(100, 150, 255, 0.12)';
-    ctx.strokeStyle = 'rgba(100, 150, 255, 0.4)';
-    ctx.beginPath();
-    ctx.moveTo(worldLeft, worldTop);
-    ctx.lineTo(worldLeft, worldBottom);
-    ctx.lineTo(worldLeft, worldBottom + wallHeight);
-    ctx.lineTo(worldLeft, worldTop + wallHeight * 0.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    // Top rectangle corners (rim level, Z=boxDepth) - HIGHER on screen = SMALLER Y
+    const topLeft = { x: bottomLeft.x, y: bottomLeft.y - boxDepth };
+    const topRight = { x: bottomRight.x, y: bottomRight.y - boxDepth };
+    const topTopLeft = { x: bottomTopLeft.x, y: bottomTopLeft.y - boxDepth * 0.5 }; // Less depth at back
+    const topTopRight = { x: bottomTopRight.x, y: bottomTopRight.y - boxDepth * 0.5 };
     
-    // Right wall
-    ctx.fillStyle = 'rgba(100, 150, 255, 0.12)';
-    ctx.strokeStyle = 'rgba(100, 150, 255, 0.4)';
-    ctx.beginPath();
-    ctx.moveTo(worldRight, worldTop);
-    ctx.lineTo(worldRight, worldBottom);
-    ctx.lineTo(worldRight, worldBottom + wallHeight);
-    ctx.lineTo(worldRight, worldTop + wallHeight * 0.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    
-    // Back wall (top edge)
-    ctx.fillStyle = 'rgba(100, 150, 255, 0.1)';
+    // Draw bottom rectangle (floor) - semi-transparent
     ctx.strokeStyle = 'rgba(100, 150, 255, 0.3)';
     ctx.lineWidth = 2;
-    ctx.fillRect(worldLeft, worldTop, worldRight - worldLeft, wallHeight * 0.5);
-    ctx.strokeRect(worldLeft, worldTop, worldRight - worldLeft, wallHeight * 0.5);
+    ctx.setLineDash([5, 5]); // Dashed to show it's the floor
+    ctx.beginPath();
+    ctx.moveTo(bottomLeft.x, bottomLeft.y);
+    ctx.lineTo(bottomRight.x, bottomRight.y);
+    ctx.lineTo(bottomTopRight.x, bottomTopRight.y);
+    ctx.lineTo(bottomTopLeft.x, bottomTopLeft.y);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.setLineDash([]); // Reset dash
+    
+    // Draw top rectangle (open rim) - more visible
+    ctx.strokeStyle = 'rgba(100, 150, 255, 0.6)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(topLeft.x, topLeft.y);
+    ctx.lineTo(topRight.x, topRight.y);
+    ctx.lineTo(topTopRight.x, topTopRight.y);
+    ctx.lineTo(topTopLeft.x, topTopLeft.y);
+    ctx.closePath();
+    ctx.stroke();
+    
+    // Draw 4 vertical corner lines (Z-axis edges)
+    ctx.strokeStyle = 'rgba(100, 150, 255, 0.4)';
+    ctx.lineWidth = 2;
+    
+    // Front-left corner
+    ctx.beginPath();
+    ctx.moveTo(bottomLeft.x, bottomLeft.y);
+    ctx.lineTo(topLeft.x, topLeft.y);
+    ctx.stroke();
+    
+    // Front-right corner
+    ctx.beginPath();
+    ctx.moveTo(bottomRight.x, bottomRight.y);
+    ctx.lineTo(topRight.x, topRight.y);
+    ctx.stroke();
+    
+    // Back-left corner
+    ctx.beginPath();
+    ctx.moveTo(bottomTopLeft.x, bottomTopLeft.y);
+    ctx.lineTo(topTopLeft.x, topTopLeft.y);
+    ctx.stroke();
+    
+    // Back-right corner
+    ctx.beginPath();
+    ctx.moveTo(bottomTopRight.x, bottomTopRight.y);
+    ctx.lineTo(topTopRight.x, topTopRight.y);
+    ctx.stroke();
 
     // Draw particles
     ctx.globalAlpha = 1.0;
