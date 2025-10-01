@@ -133,7 +133,7 @@ const NewSimulationCanvas: React.FC = () => {
         }
       }
 
-      // FAST particle rendering with ImageData - SMOOTH CIRCLES
+      // FAST particle rendering with ImageData - SMOOTH CIRCLES with size variations
       const atoms = particleLife.getAtoms();
       const colors = particleLife.getColors();
       
@@ -146,7 +146,12 @@ const NewSimulationCanvas: React.FC = () => {
         if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
           const color = colors[colorIndex] || 'white'; // Safety fallback
           const [r, g, b] = getRGBFromColor(color);
-          const radius = settings.atomRadius;
+          
+          // Size variations: base, +3px, +10px based on particle index
+          const sizeVariation = i % 3;
+          let radius = settings.atomRadius;
+          if (sizeVariation === 1) radius += 3;
+          if (sizeVariation === 2) radius += 10;
           
           // Draw smooth anti-aliased circle
           for (let dy = -radius - 1; dy <= radius + 1; dy++) {
@@ -294,7 +299,7 @@ const NewSimulationCanvas: React.FC = () => {
       }
     }
 
-    // BATCH render all particles to ImageData buffer - ULTRA FAST SMOOTH CIRCLES!
+    // BATCH render all particles to ImageData buffer - ULTRA FAST SMOOTH CIRCLES with size variations!
     const atoms = particleLife.getAtoms();
     const colors = particleLife.getColors();
     
@@ -307,7 +312,12 @@ const NewSimulationCanvas: React.FC = () => {
       if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
         const color = colors[colorIndex] || 'white'; // Safety fallback
         const [r, g, b] = getRGBFromColor(color);
-        const radius = settings.atomRadius;
+        
+        // Size variations: base, +3px, +10px based on particle index
+        const sizeVariation = i % 3;
+        let radius = settings.atomRadius;
+        if (sizeVariation === 1) radius += 3;
+        if (sizeVariation === 2) radius += 10;
         
         // Draw smooth anti-aliased circle - PERFECT CIRCLES!
         for (let dy = -radius - 1; dy <= radius + 1; dy++) {
