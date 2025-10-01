@@ -7,12 +7,13 @@ export const Canvas2_5D: React.FC = () => {
   const lastFrameTimeRef = useRef<number>(0);
   const { particleLife, isRunning } = useParticleLife();
 
-  // Simple isometric transformation with correct gravity orientation
+  // Straight top-down view with slight perspective depth
   const to2_5D = (x: number, y: number) => {
-    // Isometric projection that keeps gravity pointing down
-    const isoX = x * 0.866 - y * 0.5;     // Adjusted for proper gravity
-    const isoY = x * 0.5 + y * 0.866;     // Y-axis closer to screen-down
-    return { x: isoX, y: isoY };
+    // Simple orthographic top-down view - no diagonal tilt!
+    return { 
+      x: x,           // Direct X mapping (no rotation)
+      y: y * 0.95     // Slight Y compression for subtle depth
+    };
   };
 
   // Separate function just for rendering (no simulation update)
@@ -36,10 +37,10 @@ export const Canvas2_5D: React.FC = () => {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
 
-    // Draw terrain first (isometric diamond tiles) - with safety checks
+    // Draw terrain first (straight grid tiles) - with safety checks
     ctx.globalAlpha = 0.6;
-    for (let x = 0; x < 800; x += 60) {
-      for (let y = 0; y < 600; y += 60) {
+    for (let x = 0; x < 960; x += 60) {  // 20% larger world
+      for (let y = 0; y < 720; y += 60) {  // 20% larger world
         let cell;
         try {
           cell = environment.getCell(x, y);
@@ -48,28 +49,22 @@ export const Canvas2_5D: React.FC = () => {
           cell = { type: 'water' };
         }
         
-        const iso = to2_5D(x - 400, y - 300);
+        const iso = to2_5D(x - 480, y - 360);  // Updated center for 960x720
         
         // Safety check for NaN coordinates
         if (!isFinite(iso.x) || !isFinite(iso.y)) continue;
         
-        const tileX = centerX + iso.x * 0.6;
-        const tileY = centerY + iso.y * 0.6;
+        const tileX = centerX + iso.x * 0.65;  // Slightly larger scale
+        const tileY = centerY + iso.y * 0.65;
         
-        // Draw isometric diamond tile
+        // Draw straight square tile (top-down view)
         ctx.fillStyle = cell.type === 'land' ? '#4ade80' : '#1e40af';
-        ctx.beginPath();
-        ctx.moveTo(tileX, tileY - 15);        // Top
-        ctx.lineTo(tileX + 15, tileY);        // Right
-        ctx.lineTo(tileX, tileY + 15);        // Bottom
-        ctx.lineTo(tileX - 15, tileY);        // Left
-        ctx.closePath();
-        ctx.fill();
+        ctx.fillRect(tileX - 18, tileY - 18, 36, 36);  // Square tiles
         
         // Add border for definition
         ctx.strokeStyle = cell.type === 'land' ? '#22c55e' : '#1d4ed8';
         ctx.lineWidth = 1;
-        ctx.stroke();
+        ctx.strokeRect(tileX - 18, tileY - 18, 36, 36);
       }
     }
 
@@ -95,13 +90,13 @@ export const Canvas2_5D: React.FC = () => {
       const color = colorMap[colorName] || '#ffffff';
       
       // Transform 2D coordinates to 2.5D
-      const iso = to2_5D(atom[0] - 400, atom[1] - 300);
+      const iso = to2_5D(atom[0] - 480, atom[1] - 360);  // Updated center for 960x720
       
       // Skip if coordinates are invalid
       if (!isFinite(iso.x) || !isFinite(iso.y)) return;
       
-      const screenX = centerX + iso.x * 0.6;  // Smaller scale for better view
-      const screenY = centerY + iso.y * 0.6;
+      const screenX = centerX + iso.x * 0.65;  // Slightly larger scale
+      const screenY = centerY + iso.y * 0.65;
       
       // Skip if off-screen (performance optimization)
       if (screenX < -50 || screenX > canvas.width + 50 || 
@@ -195,15 +190,15 @@ export const Canvas2_5D: React.FC = () => {
   // Initialize simulation
   useEffect(() => {
     const { initialize } = useParticleLife.getState();
-    initialize(800, 600);
+    initialize(960, 720);  // 20% larger world space
   }, []);
 
   return (
     <div className="w-full h-full bg-black relative">
       <canvas
         ref={canvasRef}
-        width={800}
-        height={600}
+        width={960}  // 20% larger
+        height={720} // 20% larger
         className="w-full h-full object-contain"
         style={{ imageRendering: 'pixelated' }}
       />
