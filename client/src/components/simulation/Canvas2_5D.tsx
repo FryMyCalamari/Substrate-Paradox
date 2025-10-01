@@ -127,30 +127,32 @@ export const Canvas2_5D: React.FC = () => {
     
     ctx.globalAlpha = 1.0;
 
-    // Draw 3D box: terrain floor (BACK) + glass rim (FRONT toward viewer) + 4 Z-axis corner lines
+    // Draw 3D box: tile floor (BACK) + glass rim (FRONT toward viewer) + 4 Z-axis corner lines
     const worldScale = 0.8;
+    const tileSize = 44;
+    const halfTile = tileSize / 2;
     
-    // BACK corners match terrain rectangle boundaries (60, 60) to (900, 660)
-    const backTopLeftIso = to2_5D(60 - 480, 60 - 360);
-    const backTopRightIso = to2_5D(900 - 480, 60 - 360);
-    const backBottomLeftIso = to2_5D(60 - 480, 660 - 360);
-    const backBottomRightIso = to2_5D(900 - 480, 660 - 360);
+    // BACK corners at tile edges (restored to original)
+    const topLeftTile = to2_5D(0 - halfTile - 480, 0 - halfTile - 360);
+    const topRightTile = to2_5D(900 + halfTile - 480, 0 - halfTile - 360);
+    const bottomLeftTile = to2_5D(0 - halfTile - 480, 660 + halfTile - 360);
+    const bottomRightTile = to2_5D(900 + halfTile - 480, 660 + halfTile - 360);
     
     const backTopLeft = { 
-      x: centerX + backTopLeftIso.x * worldScale, 
-      y: centerY + backTopLeftIso.y * worldScale 
+      x: centerX + topLeftTile.x * worldScale, 
+      y: centerY + topLeftTile.y * worldScale 
     };
     const backTopRight = { 
-      x: centerX + backTopRightIso.x * worldScale, 
-      y: centerY + backTopRightIso.y * worldScale 
+      x: centerX + topRightTile.x * worldScale, 
+      y: centerY + topRightTile.y * worldScale 
     };
     const backBottomLeft = { 
-      x: centerX + backBottomLeftIso.x * worldScale, 
-      y: centerY + backBottomLeftIso.y * worldScale 
+      x: centerX + bottomLeftTile.x * worldScale, 
+      y: centerY + bottomLeftTile.y * worldScale 
     };
     const backBottomRight = { 
-      x: centerX + backBottomRightIso.x * worldScale, 
-      y: centerY + backBottomRightIso.y * worldScale 
+      x: centerX + bottomRightTile.x * worldScale, 
+      y: centerY + bottomRightTile.y * worldScale 
     };
     
     // Glass rim corners with exact pixel adjustments per user feedback
