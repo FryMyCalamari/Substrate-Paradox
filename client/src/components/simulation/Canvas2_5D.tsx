@@ -208,15 +208,8 @@ export const Canvas2_5D: React.FC = () => {
 
     // Draw particles
     ctx.globalAlpha = 1.0;
-    const colorMap: {[key: string]: string} = {
-      'green': '#00ff00',
-      'red': '#ff0000',
-      'orange': '#ffa500',
-      'cyan': '#00ffff',
-      'magenta': '#ff00ff',
-      'yellow': '#ffff00',
-      'white': '#ffffff'
-    };
+    const colorSizes = particleLife.getColorSizes();
+    const colorAlphas = particleLife.getColorAlphas();
 
     atoms.forEach((atom, index) => {
       // Safety check for valid atom data (now 7 elements: x, y, z, vx, vy, vz, colorIndex)
@@ -224,8 +217,7 @@ export const Canvas2_5D: React.FC = () => {
       if (!isFinite(atom[0]) || !isFinite(atom[1]) || !isFinite(atom[2])) return;
       
       const colorIndex = atom[6]; // Color is now at index 6
-      const colorName = colors[colorIndex] || 'white';
-      const color = colorMap[colorName] || '#ffffff';
+      const color = colors[colorIndex] || '#E8E8E8'; // Use hex pastel colors directly
       
       // Transform 2D coordinates to 2.5D
       const iso = to2_5D(atom[0] - 480, atom[1] - 360);  // Updated center for 960x720
@@ -244,19 +236,20 @@ export const Canvas2_5D: React.FC = () => {
       const zPos = atom[2]; // Z position (0 to 60)
       const particleY = screenY - zPos; // Higher Z = higher on screen
       
-      // Use atom radius from settings
-      const particleRadius = settings.atomRadius;
+      // Use color-specific size and transparency
+      const particleRadius = colorSizes[colorIndex] || settings.atomRadius;
+      const particleAlpha = colorAlphas[colorIndex] || 1.0;
       const shadowRadius = particleRadius * 0.6;
       
       // Draw shadow (on terrain surface)
-      ctx.globalAlpha = 0.3;
+      ctx.globalAlpha = 0.3 * particleAlpha; // Shadow also respects transparency
       ctx.fillStyle = '#000000';
       ctx.beginPath();
       ctx.arc(screenX + 1, screenY + 1, shadowRadius, 0, Math.PI * 2);
       ctx.fill();
       
       // Draw main particle sphere
-      ctx.globalAlpha = 1.0;
+      ctx.globalAlpha = particleAlpha; // Use color-specific transparency
       
       // Main sphere
       ctx.fillStyle = color;
@@ -266,7 +259,7 @@ export const Canvas2_5D: React.FC = () => {
       
       // Add highlight for 3D sphere effect
       ctx.fillStyle = '#ffffff';
-      ctx.globalAlpha = 0.6;
+      ctx.globalAlpha = 0.6 * particleAlpha; // Highlight also respects transparency
       ctx.beginPath();
       ctx.arc(screenX - particleRadius * 0.3, particleY - particleRadius * 0.3, particleRadius * 0.4, 0, Math.PI * 2);
       ctx.fill();

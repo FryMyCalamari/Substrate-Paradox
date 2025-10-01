@@ -26,7 +26,10 @@ export class HybridParticleLife {
   private settings: HybridParticleLifeSettings;
   private worldWidth: number;
   private worldHeight: number;
-  private colors: string[] = ['green', 'red', 'orange', 'cyan', 'magenta', 'yellow', 'white'];
+  private colors: string[] = ['#A8D5BA', '#F4B5C4', '#FFD8A8', '#B5D9E6', '#D4B5E6', '#FFF5B5', '#E8E8E8']; // Pastel colors
+  private colorAlphas: number[] = []; // Transparency per color (0-1)
+  private colorSizes: number[] = [];  // Radius per color
+  private colorMasses: number[] = []; // Mass per color (affects physics)
   private pulse = 0;
   private pulseX = 0;
   private pulseY = 0;
@@ -52,6 +55,9 @@ export class HybridParticleLife {
     // EXACT particle-life rules generation with MORE VARIATION
     this.settings.rules = [];
     this.settings.radii = [];
+    this.colorAlphas = [];
+    this.colorSizes = [];
+    this.colorMasses = [];
     
     for (let i = 0; i < this.settings.numColors; i++) {
       this.settings.rules[i] = [];
@@ -62,10 +68,24 @@ export class HybridParticleLife {
       }
       // Varied interaction radii for different behaviors
       this.settings.radii[i] = 60 + Math.random() * 40; // Range 60-100
+      
+      // Varied transparency (0.4 to 0.9 - some more transparent than others)
+      this.colorAlphas[i] = 0.4 + Math.random() * 0.5;
+      
+      // Varied sizes (2 to 7 pixels - different colors have different sizes)
+      this.colorSizes[i] = 2 + Math.random() * 5;
+      
+      // Mass proportional to size (larger = heavier, affects physics)
+      this.colorMasses[i] = this.colorSizes[i] * this.colorSizes[i]; // Mass scales with area
     }
     
     console.log('Generated stronger hybrid rules:', this.settings.rules);
     console.log('Generated varied radii:', this.settings.radii);
+    console.log('Generated particle properties:', {
+      alphas: this.colorAlphas,
+      sizes: this.colorSizes,
+      masses: this.colorMasses
+    });
   }
 
   private createAtoms(): void {
@@ -237,10 +257,14 @@ export class HybridParticleLife {
         effectiveViscosity *= leniaViscosityFactor;
       }
       
-      // Update velocity in 3D with hybrid damping
-      atomA[3] = (atomA[3] + fx * dt) * effectiveViscosity;
-      atomA[4] = (atomA[4] + fy * dt) * effectiveViscosity;
-      atomA[5] = (atomA[5] + fz * dt) * effectiveViscosity * 0.9; // More damping in Z
+      // Get mass for this color (larger particles are heavier)
+      const mass = this.colorMasses[colorA] || 1;
+      
+      // Update velocity in 3D with hybrid damping and mass
+      // F = ma -> a = F/m (heavier particles accelerate less)
+      atomA[3] = (atomA[3] + (fx / mass) * dt) * effectiveViscosity;
+      atomA[4] = (atomA[4] + (fy / mass) * dt) * effectiveViscosity;
+      atomA[5] = (atomA[5] + (fz / mass) * dt) * effectiveViscosity * 0.9; // More damping in Z
       
       // Safety check to prevent NaN velocities
       if (!isFinite(atomA[3])) atomA[3] = 0;
@@ -311,6 +335,14 @@ export class HybridParticleLife {
 
   public getColors(): string[] {
     return this.colors.slice(0, this.settings.numColors);
+  }
+  
+  public getColorAlphas(): number[] {
+    return this.colorAlphas.slice(0, this.settings.numColors);
+  }
+  
+  public getColorSizes(): number[] {
+    return this.colorSizes.slice(0, this.settings.numColors);
   }
 
   public getEnvironment(): Environment {
