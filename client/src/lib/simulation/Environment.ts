@@ -88,6 +88,91 @@ export class Environment {
     
     // Post-process to smooth water edges and create more natural shapes
     this.smoothWaterBodies();
+    
+    // Adjust to match exact water percentage
+    this.adjustWaterPercentage();
+  }
+  
+  private adjustWaterPercentage(): void {
+    // Count current water cells
+    let waterCount = 0;
+    const totalCells = this.width * this.height;
+    
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        if (this.grid[y][x].type === 'water') {
+          waterCount++;
+        }
+      }
+    }
+    
+    const currentPercentage = waterCount / totalCells;
+    const targetWaterCount = Math.floor(totalCells * this.waterPercentage);
+    const diff = targetWaterCount - waterCount;
+    
+    if (diff > 0) {
+      // Need more water - convert land cells near water
+      for (let i = 0; i < Math.abs(diff); i++) {
+        let attempts = 0;
+        while (attempts < 100) {
+          const x = Math.floor(Math.random() * this.width);
+          const y = Math.floor(Math.random() * this.height);
+          
+          if (this.grid[y][x].type === 'land') {
+            // Check if near water
+            let hasWaterNeighbor = false;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = (x + dx + this.width) % this.width;
+                const ny = (y + dy + this.height) % this.height;
+                if (this.grid[ny][nx].type === 'water') {
+                  hasWaterNeighbor = true;
+                  break;
+                }
+              }
+              if (hasWaterNeighbor) break;
+            }
+            
+            if (hasWaterNeighbor || attempts > 50) {
+              this.grid[y][x].type = 'water';
+              break;
+            }
+          }
+          attempts++;
+        }
+      }
+    } else if (diff < 0) {
+      // Need less water - convert water cells on edges
+      for (let i = 0; i < Math.abs(diff); i++) {
+        let attempts = 0;
+        while (attempts < 100) {
+          const x = Math.floor(Math.random() * this.width);
+          const y = Math.floor(Math.random() * this.height);
+          
+          if (this.grid[y][x].type === 'water') {
+            // Check if on edge of water body
+            let hasLandNeighbor = false;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = (x + dx + this.width) % this.width;
+                const ny = (y + dy + this.height) % this.height;
+                if (this.grid[ny][nx].type === 'land') {
+                  hasLandNeighbor = true;
+                  break;
+                }
+              }
+              if (hasLandNeighbor) break;
+            }
+            
+            if (hasLandNeighbor || attempts > 50) {
+              this.grid[y][x].type = 'land';
+              break;
+            }
+          }
+          attempts++;
+        }
+      }
+    }
   }
 
   private smoothWaterBodies(): void {

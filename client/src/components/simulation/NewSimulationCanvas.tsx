@@ -176,27 +176,59 @@ const NewSimulationCanvas: React.FC = () => {
     particleLife.update(deltaTime * 0.8); // Slightly slower for smoother movement
 
     // ULTRA-FAST rendering with ImageData batching
-    // Clear buffer and draw environment in one pass
+    // Draw environment with organic gradient styling that respects actual cell types
     const environment = particleLife.getEnvironment();
     
+    // Render each pixel based on actual cell type with organic gradient patterns
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const pixelIndex = (y * width + x) * 4;
         
-        // Sample environment every 4 pixels for performance
-        const cell = environment.getCell(x - (x % 4), y - (y % 4));
-        const isLand = cell.type === 'land';
+        // Sample cell type at this exact location
+        const cell = environment.getCell(x, y);
         
-        if (isLand) {
-          // Land - bright green
-          buffer[pixelIndex] = 74;   // R
-          buffer[pixelIndex + 1] = 222; // G  
-          buffer[pixelIndex + 2] = 128; // B
+        // Calculate distance to nearest grid point (15px grid for organic pattern)
+        const gridX = Math.round(x / 15) * 15;
+        const gridY = Math.round(y / 15) * 15;
+        const dx = x - gridX;
+        const dy = y - gridY;
+        const distToCenter = Math.sqrt(dx * dx + dy * dy);
+        
+        // Apply organic radial gradient based on cell type
+        if (cell.type === 'land') {
+          // Land with radial gradient pattern
+          let r, g, b;
+          if (distToCenter < 5) {
+            // Center: bright green #4ade80
+            r = 74; g = 222; b = 128;
+          } else if (distToCenter < 10) {
+            // Middle: mid green #22c55e  
+            r = 34; g = 197; b = 94;
+          } else {
+            // Edge: dark green #16a34a
+            r = 22; g = 163; b = 74;
+          }
+          
+          buffer[pixelIndex] = r;
+          buffer[pixelIndex + 1] = g;
+          buffer[pixelIndex + 2] = b;
         } else {
-          // Water - dark blue
-          buffer[pixelIndex] = 30;  // R
-          buffer[pixelIndex + 1] = 64;  // G
-          buffer[pixelIndex + 2] = 175; // B
+          // Water with radial gradient pattern
+          let r, g, b;
+          if (distToCenter < 5) {
+            // Center: bright blue #3b82f6
+            r = 59; g = 130; b = 246;
+          } else if (distToCenter < 10) {
+            // Middle: mid blue #2563eb
+            r = 37; g = 99; b = 235;
+          } else {
+            // Edge: dark blue #1e40af
+            r = 30; g = 64; b = 175;
+          }
+          
+          buffer[pixelIndex] = r;
+          buffer[pixelIndex + 1] = g;
+          buffer[pixelIndex + 2] = b;
         }
         buffer[pixelIndex + 3] = 255; // Alpha
       }
