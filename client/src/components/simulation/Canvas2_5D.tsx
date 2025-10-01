@@ -210,11 +210,11 @@ export const Canvas2_5D: React.FC = () => {
     };
 
     atoms.forEach((atom, index) => {
-      // Safety check for valid atom data
-      if (!atom || atom.length < 5) return;
-      if (!isFinite(atom[0]) || !isFinite(atom[1])) return;
+      // Safety check for valid atom data (now 7 elements: x, y, z, vx, vy, vz, colorIndex)
+      if (!atom || atom.length < 7) return;
+      if (!isFinite(atom[0]) || !isFinite(atom[1]) || !isFinite(atom[2])) return;
       
-      const colorIndex = atom[4];
+      const colorIndex = atom[6]; // Color is now at index 6
       const colorName = colors[colorIndex] || 'white';
       const color = colorMap[colorName] || '#ffffff';
       
@@ -231,33 +231,9 @@ export const Canvas2_5D: React.FC = () => {
       if (screenX < -50 || screenX > canvas.width + 50 || 
           screenY < -50 || screenY > canvas.height + 50) return;
       
-      // Get terrain type for bounce effect
-      const terrainX = Math.floor(atom[0]);
-      const terrainY = Math.floor(atom[1]);
-      let terrainCell;
-      try {
-        terrainCell = environment.getCell(terrainX, terrainY);
-      } catch {
-        terrainCell = { type: 'land' };
-      }
-      
-      // Calculate bounce height based on velocity and terrain
-      const vx = atom[2] || 0;
-      const vy = atom[3] || 0;
-      const speed = Math.sqrt(vx * vx + vy * vy);
-      
-      // Bounce effect - particles bounce higher on land, damped on water
-      // Enhanced to show Z-axis movement more clearly
-      let bounceHeight = 0;
-      if (terrainCell.type === 'land') {
-        // Land: crisp bounce, shows height clearly
-        bounceHeight = Math.min(speed * 12, 30); // Much more visible bounce
-      } else {
-        // Water: damped bounce, particles sink slightly
-        bounceHeight = Math.min(speed * 5, 12) - 3; // Bigger bounce, more sink
-      }
-      
-      const particleY = screenY - bounceHeight;
+      // Use ACTUAL Z position from physics engine
+      const zPos = atom[2]; // Z position (0 to 60)
+      const particleY = screenY - zPos; // Higher Z = higher on screen
       
       // Use atom radius from settings
       const particleRadius = settings.atomRadius;
