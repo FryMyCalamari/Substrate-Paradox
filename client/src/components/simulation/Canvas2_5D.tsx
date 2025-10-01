@@ -104,7 +104,7 @@ export const Canvas2_5D: React.FC = () => {
     
     ctx.globalAlpha = 1.0;
 
-    // Draw 3D box: tile floor + glass rim + 4 corner lines
+    // Draw 3D box: tile floor + glass rim (particle boundary) + 4 corner lines
     const worldScale = 0.8;
     const zHeight = 60; // Z-axis height offset
     
@@ -114,11 +114,29 @@ export const Canvas2_5D: React.FC = () => {
     const floorBackLeft = { x: centerX - 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
     const floorBackRight = { x: centerX + 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
     
-    // Glass rim corners (offset by Z height)
-    const rimFrontLeft = { x: floorFrontLeft.x, y: floorFrontLeft.y - zHeight };
-    const rimFrontRight = { x: floorFrontRight.x, y: floorFrontRight.y - zHeight };
-    const rimBackLeft = { x: floorBackLeft.x, y: floorBackLeft.y - zHeight };
-    const rimBackRight = { x: floorBackRight.x, y: floorBackRight.y - zHeight };
+    // Glass rim corners represent ACTUAL particle boundary with 3D perspective
+    // Particles bounded: X: 60 to 900, Y: 60 to 660 in world space (960x720)
+    // Left/Top (back in perspective): inset from floor
+    // Right/Bottom (front in perspective): outset from floor
+    const rimInset = 30; // Inset on left/top (back side)
+    const rimOutset = 30; // Outset on right/bottom (front side)
+    
+    const rimFrontLeft = { 
+      x: floorFrontLeft.x + rimInset, 
+      y: floorFrontLeft.y + rimOutset - zHeight 
+    };
+    const rimFrontRight = { 
+      x: floorFrontRight.x + rimOutset, 
+      y: floorFrontRight.y + rimOutset - zHeight 
+    };
+    const rimBackLeft = { 
+      x: floorBackLeft.x + rimInset, 
+      y: floorBackLeft.y - rimInset - zHeight 
+    };
+    const rimBackRight = { 
+      x: floorBackRight.x + rimOutset, 
+      y: floorBackRight.y - rimInset - zHeight 
+    };
     
     // Draw the ONE glass rectangle (rim)
     ctx.strokeStyle = 'rgba(120, 140, 180, 0.5)';
