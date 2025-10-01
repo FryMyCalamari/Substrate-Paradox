@@ -26,7 +26,7 @@ export class HybridParticleLife {
   private settings: HybridParticleLifeSettings;
   private worldWidth: number;
   private worldHeight: number;
-  private colors: string[] = ['#2D5A3D', '#8B3A62', '#D68910', '#B5D9E6', '#D4B5E6', '#FFF5B5', '#E8E8E8']; // Mix of dark and light colors
+  private colors: string[] = ['#4CAF50', '#8B3A62', '#D68910', '#B5D9E6', '#D4B5E6', '#FFF5B5', '#E8E8E8']; // Mix of bright and light colors
   private colorAlphas: number[] = []; // Transparency per color (0-1)
   private colorSizes: number[] = [];  // Radius per color
   private colorMasses: number[] = []; // Mass per color (affects physics)
@@ -257,10 +257,16 @@ export class HybridParticleLife {
         effectiveViscosity *= leniaViscosityFactor;
       }
       
+      // Slightly different physics for different sizes (2D mode only has visual effect)
+      const sizeVariation = i % 3;
+      let physicsMultiplier = 1.0;
+      if (sizeVariation === 1) physicsMultiplier = 1.05; // +3px particles slightly faster
+      if (sizeVariation === 2) physicsMultiplier = 0.95; // +10px particles slightly slower
+      
       // Update velocity in 3D with hybrid damping
-      atomA[3] = (atomA[3] + fx * dt) * effectiveViscosity;
-      atomA[4] = (atomA[4] + fy * dt) * effectiveViscosity;
-      atomA[5] = (atomA[5] + fz * dt) * effectiveViscosity * 0.9; // More damping in Z
+      atomA[3] = (atomA[3] + fx * dt * physicsMultiplier) * effectiveViscosity;
+      atomA[4] = (atomA[4] + fy * dt * physicsMultiplier) * effectiveViscosity;
+      atomA[5] = (atomA[5] + fz * dt * physicsMultiplier) * effectiveViscosity * 0.9; // More damping in Z
       
       // Safety check to prevent NaN velocities
       if (!isFinite(atomA[3])) atomA[3] = 0;
