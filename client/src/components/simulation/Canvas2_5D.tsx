@@ -108,11 +108,29 @@ export const Canvas2_5D: React.FC = () => {
     const worldScale = 0.8;
     const zDepth = 50; // Z-axis depth coming toward viewer
     
-    // Tile floor corners (BACK panel - the blue/green tiles)
-    const backBottomLeft = { x: centerX - 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
-    const backBottomRight = { x: centerX + 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
-    const backTopLeft = { x: centerX - 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
-    const backTopRight = { x: centerX + 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
+    // Tile floor corners (BACK panel) - EXACT positions matching the tile loop
+    // Tiles go from x=0 to x=900, y=0 to y=660 in world space
+    const topLeftTile = to2_5D(0 - 480, 0 - 360);
+    const topRightTile = to2_5D(900 - 480, 0 - 360);
+    const bottomLeftTile = to2_5D(0 - 480, 660 - 360);
+    const bottomRightTile = to2_5D(900 - 480, 660 - 360);
+    
+    const backTopLeft = { 
+      x: centerX + topLeftTile.x * worldScale, 
+      y: centerY + topLeftTile.y * worldScale 
+    };
+    const backTopRight = { 
+      x: centerX + topRightTile.x * worldScale, 
+      y: centerY + topRightTile.y * worldScale 
+    };
+    const backBottomLeft = { 
+      x: centerX + bottomLeftTile.x * worldScale, 
+      y: centerY + bottomLeftTile.y * worldScale 
+    };
+    const backBottomRight = { 
+      x: centerX + bottomRightTile.x * worldScale, 
+      y: centerY + bottomRightTile.y * worldScale 
+    };
     
     // Glass rim corners (FRONT toward viewer - where particles hit the boundary)
     // Offset DOWN and RIGHT to show coming toward viewer
