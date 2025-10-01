@@ -124,7 +124,7 @@ const NewSimulationCanvas: React.FC = () => {
         const atom = atoms[i];
         const centerX = Math.floor(atom[0]);
         const centerY = Math.floor(atom[1]);
-        const colorIndex = atom[4];
+        const colorIndex = atom[6]; // Color now at index 6
         
         if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
           const color = colors[colorIndex] || 'white'; // Safety fallback
@@ -279,7 +279,7 @@ const NewSimulationCanvas: React.FC = () => {
       const atom = atoms[i];
       const centerX = Math.floor(atom[0]);
       const centerY = Math.floor(atom[1]);
-      const colorIndex = atom[4];
+      const colorIndex = atom[6]; // Color now at index 6
       
       if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
         const color = colors[colorIndex] || 'white'; // Safety fallback
