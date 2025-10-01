@@ -104,72 +104,59 @@ export const Canvas2_5D: React.FC = () => {
     
     ctx.globalAlpha = 1.0;
 
-    // Draw 3D box wireframe (fish tank with transparent walls)
+    // Draw 3D box: tile floor + glass rim + 4 corner lines
     const worldScale = 0.8;
-    const boxDepth = 60; // Z-axis depth (height of walls)
+    const zHeight = 60; // Z-axis height offset
     
-    // Bottom rectangle corners (floor level, Z=0) - LOWER on screen = LARGER Y
-    const bottomLeft = { x: centerX - 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
-    const bottomRight = { x: centerX + 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
-    const bottomTopLeft = { x: centerX - 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
-    const bottomTopRight = { x: centerX + 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
+    // Floor corners (the tile grid itself forms the back panel)
+    const floorFrontLeft = { x: centerX - 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
+    const floorFrontRight = { x: centerX + 480 * worldScale, y: centerY + 360 * worldScale * 0.95 };
+    const floorBackLeft = { x: centerX - 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
+    const floorBackRight = { x: centerX + 480 * worldScale, y: centerY - 360 * worldScale * 0.95 };
     
-    // Top rectangle corners (rim level, Z=boxDepth) - HIGHER on screen = SMALLER Y
-    const topLeft = { x: bottomLeft.x, y: bottomLeft.y - boxDepth };
-    const topRight = { x: bottomRight.x, y: bottomRight.y - boxDepth };
-    const topTopLeft = { x: bottomTopLeft.x, y: bottomTopLeft.y - boxDepth * 0.5 }; // Less depth at back
-    const topTopRight = { x: bottomTopRight.x, y: bottomTopRight.y - boxDepth * 0.5 };
+    // Glass rim corners (offset by Z height)
+    const rimFrontLeft = { x: floorFrontLeft.x, y: floorFrontLeft.y - zHeight };
+    const rimFrontRight = { x: floorFrontRight.x, y: floorFrontRight.y - zHeight };
+    const rimBackLeft = { x: floorBackLeft.x, y: floorBackLeft.y - zHeight };
+    const rimBackRight = { x: floorBackRight.x, y: floorBackRight.y - zHeight };
     
-    // Draw bottom rectangle (floor) - semi-transparent
-    ctx.strokeStyle = 'rgba(100, 150, 255, 0.3)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 5]); // Dashed to show it's the floor
-    ctx.beginPath();
-    ctx.moveTo(bottomLeft.x, bottomLeft.y);
-    ctx.lineTo(bottomRight.x, bottomRight.y);
-    ctx.lineTo(bottomTopRight.x, bottomTopRight.y);
-    ctx.lineTo(bottomTopLeft.x, bottomTopLeft.y);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.setLineDash([]); // Reset dash
-    
-    // Draw top rectangle (open rim) - more visible
-    ctx.strokeStyle = 'rgba(100, 150, 255, 0.6)';
+    // Draw the ONE glass rectangle (rim)
+    ctx.strokeStyle = 'rgba(120, 140, 180, 0.5)';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(topLeft.x, topLeft.y);
-    ctx.lineTo(topRight.x, topRight.y);
-    ctx.lineTo(topTopRight.x, topTopRight.y);
-    ctx.lineTo(topTopLeft.x, topTopLeft.y);
+    ctx.moveTo(rimFrontLeft.x, rimFrontLeft.y);
+    ctx.lineTo(rimFrontRight.x, rimFrontRight.y);
+    ctx.lineTo(rimBackRight.x, rimBackRight.y);
+    ctx.lineTo(rimBackLeft.x, rimBackLeft.y);
     ctx.closePath();
     ctx.stroke();
     
-    // Draw 4 vertical corner lines (Z-axis edges)
-    ctx.strokeStyle = 'rgba(100, 150, 255, 0.4)';
+    // Draw 4 corner lines (connecting floor to rim)
+    ctx.strokeStyle = 'rgba(120, 140, 180, 0.4)';
     ctx.lineWidth = 2;
     
-    // Front-left corner
+    // Front-left corner line
     ctx.beginPath();
-    ctx.moveTo(bottomLeft.x, bottomLeft.y);
-    ctx.lineTo(topLeft.x, topLeft.y);
+    ctx.moveTo(floorFrontLeft.x, floorFrontLeft.y);
+    ctx.lineTo(rimFrontLeft.x, rimFrontLeft.y);
     ctx.stroke();
     
-    // Front-right corner
+    // Front-right corner line
     ctx.beginPath();
-    ctx.moveTo(bottomRight.x, bottomRight.y);
-    ctx.lineTo(topRight.x, topRight.y);
+    ctx.moveTo(floorFrontRight.x, floorFrontRight.y);
+    ctx.lineTo(rimFrontRight.x, rimFrontRight.y);
     ctx.stroke();
     
-    // Back-left corner
+    // Back-left corner line
     ctx.beginPath();
-    ctx.moveTo(bottomTopLeft.x, bottomTopLeft.y);
-    ctx.lineTo(topTopLeft.x, topTopLeft.y);
+    ctx.moveTo(floorBackLeft.x, floorBackLeft.y);
+    ctx.lineTo(rimBackLeft.x, rimBackLeft.y);
     ctx.stroke();
     
-    // Back-right corner
+    // Back-right corner line
     ctx.beginPath();
-    ctx.moveTo(bottomTopRight.x, bottomTopRight.y);
-    ctx.lineTo(topTopRight.x, topTopRight.y);
+    ctx.moveTo(floorBackRight.x, floorBackRight.y);
+    ctx.lineTo(rimBackRight.x, rimBackRight.y);
     ctx.stroke();
 
     // Draw particles
