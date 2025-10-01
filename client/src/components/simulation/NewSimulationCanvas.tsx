@@ -119,15 +119,17 @@ const NewSimulationCanvas: React.FC = () => {
           const noise = (noiseX + noiseY) * 0.5;
           
           if (cell.type === 'land') {
-            const variation = Math.floor(noise * 15);
-            buffer[pixelIndex] = 200 + variation;
-            buffer[pixelIndex + 1] = 230 + variation;
-            buffer[pixelIndex + 2] = 201 + variation;
+            // Land: subtle green - slightly lighter than before
+            const variation = Math.floor(noise * 8);
+            buffer[pixelIndex] = 80 + variation;
+            buffer[pixelIndex + 1] = 100 + variation;
+            buffer[pixelIndex + 2] = 85 + variation;
           } else {
-            const variation = Math.floor(noise * 15);
-            buffer[pixelIndex] = 179 + variation;
-            buffer[pixelIndex + 1] = 229 + variation;
-            buffer[pixelIndex + 2] = 252 - variation;
+            // Water: subtle blue - slightly lighter than before
+            const variation = Math.floor(noise * 8);
+            buffer[pixelIndex] = 70 + variation;
+            buffer[pixelIndex + 1] = 85 + variation;
+            buffer[pixelIndex + 2] = 110 - variation;
           }
           buffer[pixelIndex + 3] = 255;
         }
@@ -215,17 +217,17 @@ const NewSimulationCanvas: React.FC = () => {
         
         // Apply color based on cell type with subtle variation
         if (cell.type === 'land') {
-          // Land: light pastel green with subtle variation #C8E6C9 to #A5D6A7
-          const variation = Math.floor(noise * 15);
-          buffer[pixelIndex] = 200 + variation;     // R
-          buffer[pixelIndex + 1] = 230 + variation; // G  
-          buffer[pixelIndex + 2] = 201 + variation; // B
+          // Land: subtle green - slightly lighter than before
+          const variation = Math.floor(noise * 8);
+          buffer[pixelIndex] = 80 + variation;      // R
+          buffer[pixelIndex + 1] = 100 + variation; // G  
+          buffer[pixelIndex + 2] = 85 + variation;  // B
         } else {
-          // Water: light pastel blue with subtle variation #B3E5FC to #81D4FA
-          const variation = Math.floor(noise * 15);
-          buffer[pixelIndex] = 179 + variation;     // R
-          buffer[pixelIndex + 1] = 229 + variation; // G
-          buffer[pixelIndex + 2] = 252 - variation; // B
+          // Water: subtle blue - slightly lighter than before
+          const variation = Math.floor(noise * 8);
+          buffer[pixelIndex] = 70 + variation;      // R
+          buffer[pixelIndex + 1] = 85 + variation;  // G
+          buffer[pixelIndex + 2] = 110 - variation; // B
         }
         buffer[pixelIndex + 3] = 255; // Alpha
       }
