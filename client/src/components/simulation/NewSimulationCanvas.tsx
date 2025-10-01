@@ -119,6 +119,8 @@ const NewSimulationCanvas: React.FC = () => {
       // FAST particle rendering with ImageData - SMOOTH CIRCLES
       const atoms = particleLife.getAtoms();
       const colors = particleLife.getColors();
+      const colorSizes = particleLife.getColorSizes();
+      const colorAlphas = particleLife.getColorAlphas();
       
       for (let i = 0; i < atoms.length; i++) {
         const atom = atoms[i];
@@ -129,7 +131,8 @@ const NewSimulationCanvas: React.FC = () => {
         if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
           const color = colors[colorIndex] || 'white'; // Safety fallback
           const [r, g, b] = getRGBFromColor(color);
-          const radius = settings.atomRadius;
+          const radius = colorSizes[colorIndex] || settings.atomRadius; // Use color-specific size
+          const baseAlpha = colorAlphas[colorIndex] || 1.0; // Use color-specific transparency
           
           // Draw smooth anti-aliased circle
           for (let dy = -radius - 1; dy <= radius + 1; dy++) {
@@ -141,10 +144,10 @@ const NewSimulationCanvas: React.FC = () => {
                 if (dist <= radius + 0.5) {
                   const pixelIndex = (py * width + px) * 4;
                   
-                  // Anti-aliasing: smooth edge falloff
-                  let alpha = 1.0;
+                  // Anti-aliasing: smooth edge falloff with transparency
+                  let alpha = baseAlpha; // Start with color-specific transparency
                   if (dist > radius - 0.5) {
-                    alpha = Math.max(0, radius + 0.5 - dist);
+                    alpha *= Math.max(0, radius + 0.5 - dist); // Anti-aliasing
                   }
                   
                   // Blend with existing pixel for smooth rendering
@@ -282,6 +285,8 @@ const NewSimulationCanvas: React.FC = () => {
     // BATCH render all particles to ImageData buffer - ULTRA FAST SMOOTH CIRCLES!
     const atoms = particleLife.getAtoms();
     const colors = particleLife.getColors();
+    const colorSizes = particleLife.getColorSizes();
+    const colorAlphas = particleLife.getColorAlphas();
     
     for (let i = 0; i < atoms.length; i++) {
       const atom = atoms[i];
@@ -292,7 +297,8 @@ const NewSimulationCanvas: React.FC = () => {
       if (centerX >= 0 && centerX < width && centerY >= 0 && centerY < height) {
         const color = colors[colorIndex] || 'white'; // Safety fallback
         const [r, g, b] = getRGBFromColor(color);
-        const radius = settings.atomRadius;
+        const radius = colorSizes[colorIndex] || settings.atomRadius; // Use color-specific size
+        const baseAlpha = colorAlphas[colorIndex] || 1.0; // Use color-specific transparency
         
         // Draw smooth anti-aliased circle - PERFECT CIRCLES!
         for (let dy = -radius - 1; dy <= radius + 1; dy++) {
@@ -304,10 +310,10 @@ const NewSimulationCanvas: React.FC = () => {
               if (dist <= radius + 0.5) {
                 const pixelIndex = (py * width + px) * 4;
                 
-                // Perfect anti-aliasing for smooth circles
-                let alpha = 1.0;
+                // Perfect anti-aliasing for smooth circles with transparency
+                let alpha = baseAlpha; // Start with color-specific transparency
                 if (dist > radius - 0.5) {
-                  alpha = Math.max(0, radius + 0.5 - dist);
+                  alpha *= Math.max(0, radius + 0.5 - dist); // Anti-aliasing
                 }
                 
                 // Smooth blending with existing content
