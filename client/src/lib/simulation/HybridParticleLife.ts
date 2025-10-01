@@ -257,20 +257,20 @@ export class HybridParticleLife {
       if (!isFinite(atomA[1])) atomA[1] = Math.random() * this.worldHeight;
       
       // Wall bouncing in 3D - adjusted per user feedback
-      if (atomA[0] <= 72) {  // Left: right 12px
+      if (atomA[0] <= 82) {  // Left: 72 + 10 = 82
         atomA[3] = Math.abs(atomA[3]);
-        atomA[0] = 72;
-      } else if (atomA[0] >= 924) {  // Right: right 4px more
+        atomA[0] = 82;
+      } else if (atomA[0] >= 928) {  // Right: 924 + 4 = 928
         atomA[3] = -Math.abs(atomA[3]);
-        atomA[0] = 924;
+        atomA[0] = 928;
       }
       
-      if (atomA[1] <= 58) {  // Top: up 12px
+      if (atomA[1] <= 68) {  // Top: 58 + 10 = 68
         atomA[4] = Math.abs(atomA[4]);
-        atomA[1] = 58;
-      } else if (atomA[1] >= 685) {  // Bottom: down 5px
+        atomA[1] = 68;
+      } else if (atomA[1] >= 688) {  // Bottom: 685 + 3 = 688
         atomA[4] = -Math.abs(atomA[4]);
-        atomA[1] = 685;
+        atomA[1] = 688;
       }
       
       // Z-axis bouncing (floor at 0, ceiling at 60)
