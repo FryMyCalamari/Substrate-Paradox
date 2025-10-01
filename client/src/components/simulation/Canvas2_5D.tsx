@@ -137,7 +137,7 @@ export const Canvas2_5D: React.FC = () => {
     
     // Glass rim corners (FRONT toward viewer) - SAME SIZE as tile floor
     // Just offset uniformly by Z-depth
-    const zOffsetX = 26;  // Uniform horizontal offset (toward viewer = right)
+    const zOffsetX = 29;  // Uniform horizontal offset (toward viewer = right)
     const zOffsetY = 30;  // Uniform vertical offset (toward viewer = down)
     
     // Apply SAME offset to all four corners
@@ -247,13 +247,14 @@ export const Canvas2_5D: React.FC = () => {
       const speed = Math.sqrt(vx * vx + vy * vy);
       
       // Bounce effect - particles bounce higher on land, damped on water
+      // Enhanced to show Z-axis movement more clearly
       let bounceHeight = 0;
       if (terrainCell.type === 'land') {
         // Land: crisp bounce, shows height clearly
-        bounceHeight = Math.min(speed * 8, 20); // More visible bounce
+        bounceHeight = Math.min(speed * 12, 30); // Much more visible bounce
       } else {
         // Water: damped bounce, particles sink slightly
-        bounceHeight = Math.min(speed * 3, 8) - 2; // Smaller bounce, slight sink
+        bounceHeight = Math.min(speed * 5, 12) - 3; // Bigger bounce, more sink
       }
       
       const particleY = screenY - bounceHeight;
