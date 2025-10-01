@@ -304,6 +304,11 @@ const NewSimulationCanvas: React.FC = () => {
     const colorSizes = particleLife.getColorSizes();
     const colorAlphas = particleLife.getColorAlphas();
     
+    // Debug logging every 60 frames
+    if (Math.floor(currentTime / 1000) !== Math.floor(lastTimeRef.current / 1000)) {
+      console.log('2D Canvas: Rendering', atoms.length, 'atoms. First atom:', atoms[0]);
+    }
+    
     for (let i = 0; i < atoms.length; i++) {
       const atom = atoms[i];
       const centerX = Math.floor(atom[0]);
