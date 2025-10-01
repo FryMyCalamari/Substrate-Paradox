@@ -147,11 +147,15 @@ const NewSimulationCanvas: React.FC = () => {
           const color = colors[colorIndex] || 'white'; // Safety fallback
           const [r, g, b] = getRGBFromColor(color);
           
-          // Size variations: base, +3px, +10px based on particle index
+          // Size variations: base, +3px, and smaller transparent ones
           const sizeVariation = i % 3;
           let radius = settings.atomRadius;
+          let baseAlpha = 1.0;
           if (sizeVariation === 1) radius += 3;
-          if (sizeVariation === 2) radius += 10;
+          if (sizeVariation === 2) {
+            radius = radius / 3; // One third the size
+            baseAlpha = 0.5; // Transparent
+          }
           
           // Draw smooth anti-aliased circle
           for (let dy = -radius - 1; dy <= radius + 1; dy++) {
@@ -163,10 +167,10 @@ const NewSimulationCanvas: React.FC = () => {
                 if (dist <= radius + 0.5) {
                   const pixelIndex = (py * width + px) * 4;
                   
-                  // Anti-aliasing: smooth edge falloff
-                  let alpha = 1.0;
+                  // Anti-aliasing: smooth edge falloff with transparency
+                  let alpha = baseAlpha;
                   if (dist > radius - 0.5) {
-                    alpha = Math.max(0, radius + 0.5 - dist); // Anti-aliasing
+                    alpha *= Math.max(0, radius + 0.5 - dist); // Anti-aliasing
                   }
                   
                   // Blend with existing pixel for smooth rendering
@@ -313,11 +317,15 @@ const NewSimulationCanvas: React.FC = () => {
         const color = colors[colorIndex] || 'white'; // Safety fallback
         const [r, g, b] = getRGBFromColor(color);
         
-        // Size variations: base, +3px, +10px based on particle index
+        // Size variations: base, +3px, and smaller transparent ones
         const sizeVariation = i % 3;
         let radius = settings.atomRadius;
+        let baseAlpha = 1.0;
         if (sizeVariation === 1) radius += 3;
-        if (sizeVariation === 2) radius += 10;
+        if (sizeVariation === 2) {
+          radius = radius / 3; // One third the size
+          baseAlpha = 0.5; // Transparent
+        }
         
         // Draw smooth anti-aliased circle - PERFECT CIRCLES!
         for (let dy = -radius - 1; dy <= radius + 1; dy++) {
@@ -329,10 +337,10 @@ const NewSimulationCanvas: React.FC = () => {
               if (dist <= radius + 0.5) {
                 const pixelIndex = (py * width + px) * 4;
                 
-                // Perfect anti-aliasing for smooth circles
-                let alpha = 1.0;
+                // Perfect anti-aliasing for smooth circles with transparency
+                let alpha = baseAlpha;
                 if (dist > radius - 0.5) {
-                  alpha = Math.max(0, radius + 0.5 - dist); // Anti-aliasing
+                  alpha *= Math.max(0, radius + 0.5 - dist); // Anti-aliasing
                 }
                 
                 // Smooth blending with existing content
